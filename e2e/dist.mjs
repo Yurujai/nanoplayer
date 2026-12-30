@@ -32,6 +32,17 @@ for (const name of PACKAGES) {
   check(imp && existsSync(fileURLToPath(new URL(imp, dir))), `${pkg.name} · exports.import`, imp);
 }
 
+console.log('\nWhat npm shows of each package');
+for (const name of PACKAGES) {
+  const dir = new URL(`${name}/`, root);
+  const pkg = JSON.parse(readFileSync(new URL('package.json', dir), 'utf8'));
+  const missing = ['description', 'license', 'repository', 'homepage'].filter((field) => !pkg[field]);
+  if (pkg.repository?.directory !== `packages/${name}`) missing.push('repository.directory');
+  for (const file of ['README.md', 'NOTICE']) if (!existsSync(new URL(file, dir))) missing.push(file);
+  if (!pkg.files?.includes('NOTICE')) missing.push('NOTICE in files');
+  check(missing.length === 0, pkg.name, missing.length ? `missing: ${missing.join(', ')}` : '');
+}
+
 console.log('\nPublic surface of the core');
 const core = await import('@nanoplayer/core');
 for (const n of ['create', 'createPlayer', 'validateManifest', 'parseManifest',

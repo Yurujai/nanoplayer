@@ -1,12 +1,18 @@
 {
   "name": "@nanoplayer/core",
   "version": "0.0.0",
+  "description": "The headless core of NanoPlayer: manifest, engines, multi-stream sync, live and plugins.",
+  "keywords": ["video", "player", "html5-video", "headless", "hls", "live"],
   "type": "module",
   "license": "Apache-2.0",
+  "author": "Pablo Ogando Ferreira",
+  "homepage": "https://yurujai.github.io/nanoplayer/",
+  "repository": { "type": "git", "url": "git+https://github.com/Yurujai/nanoplayer.git", "directory": "packages/core" },
+  "bugs": "https://github.com/Yurujai/nanoplayer/issues",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
-  "files": ["dist"],
+  "files": ["dist", "NOTICE"],
   "scripts": { "build": "vite build && tsc -p tsconfig.build.json", "typecheck": "tsc --noEmit" },
   "devDependencies": { "vite": "^8.4.6" }
 }

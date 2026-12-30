@@ -1,15 +1,21 @@
 {
   "name": "@nanoplayer/bundle",
   "version": "0.0.0",
+  "description": "NanoPlayer in one file: an accessible, multi-stream web video player for a single script tag.",
+  "keywords": ["video", "player", "html5-video", "accessibility", "hls", "multi-stream"],
   "type": "module",
   "license": "Apache-2.0",
+  "author": "Pablo Ogando Ferreira",
+  "homepage": "https://yurujai.github.io/nanoplayer/",
+  "repository": { "type": "git", "url": "git+https://github.com/Yurujai/nanoplayer.git", "directory": "packages/bundle" },
+  "bugs": "https://github.com/Yurujai/nanoplayer/issues",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
     "./nanoplayer.css": "./dist/nanoplayer.css"
   },
-  "files": ["dist"],
+  "files": ["dist", "NOTICE"],
   "scripts": { "build": "vite build && tsc -p tsconfig.build.json && node ../ui/emit-css.mjs dist/nanoplayer.css", "typecheck": "tsc --noEmit" },
   "dependencies": {
     "@nanoplayer/core": "workspace:*",

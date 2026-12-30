@@ -163,7 +163,7 @@ Requirements: Node 22.12+, pnpm, ffmpeg.
 
 ```bash
 pnpm install
-pnpm test          # 394 unit tests
+pnpm test          # unit tests
 pnpm typecheck
 ```
 
