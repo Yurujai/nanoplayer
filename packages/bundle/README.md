@@ -122,8 +122,8 @@ The bundle carries the HLS engine but **not hls.js**: loading it is one more
 tag, from any CDN or your own server, before the bundle.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.17/dist/hls.min.js"
-        integrity="sha384-A+DTEBcAPU1Pk7Lby1xo6mi1AwflNlm+ojz8+BPFLErHgB1ZIgxfykSGIG+sPtC5"
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"
+        integrity="sha384-OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2"
         crossorigin="anonymous"></script>
 <script src="nanoplayer.min.js"></script>
 ```
@@ -137,7 +137,7 @@ tag, from any CDN or your own server, before the bundle.
 - **Why not inside.** It is far heavier than the whole player, and MP4-only
   pages would pay for it; and each site can pick the version and where it comes from: its own
   server, if its CSP allows no third parties.
-- **Any 1.x.** Tested with 1.6. The example pins a version so the `integrity`
+- **Any 1.x.** Tested with 1.7. The example pins a version so the `integrity`
   hash holds.
 - **`defer` and `async` work.** The engine is chosen when playback starts, not
   when the player is created, so hls.js only has to be there by then.

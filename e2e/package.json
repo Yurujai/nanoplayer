@@ -26,5 +26,5 @@
     "@nanoplayer/plugin-sign-language": "workspace:*",
     "@nanoplayer/plugin-analytics": "workspace:*"
   },
-  "devDependencies": { "axe-core": "^4.14.1", "hls.js": "^1.5.0", "playwright": "^1.66.1" }
+  "devDependencies": { "axe-core": "^4.14.1", "hls.js": "^1.7.5", "playwright": "^1.66.1" }
 }
