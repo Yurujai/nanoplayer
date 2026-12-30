@@ -203,9 +203,20 @@ create('#player', {
         <code>X-Experience-API-Version: 1.0.3</code>, your
         <code>Authorization</code> header and <code>keepalive</code>, so the last
         one survives closing the tab.</li>
+    <li><strong>Nothing is lost if the LRS fails.</strong> Statements go one at
+        a time, in order, and a failed one is retried after 1&nbsp;s, then
+        2&nbsp;s, 4&nbsp;s… up to a minute, or as soon as the connection comes
+        back. With an <code>actor</code> they also wait in
+        <code>localStorage</code>, so that viewer's next player delivers what an
+        earlier page left. Without one they are only retried while the page is
+        open: on a shared computer they would go out as the next viewer's. A
+        <code>409</code> counts as delivered (the LRS already has that id) and a
+        <code>400</code> drops the statement, since sending it again cannot help.</li>
     <li><strong>With <code>send</code>,</strong> your function gets each
         statement instead: the usual way when the LMS records through its own
-        channel (cmi5, a backend that adds the actor).</li>
+        channel (cmi5, a backend that adds the actor). Return a promise and a
+        rejection is retried the same way; reject with
+        <code>StatementRejected</code> to drop the statement instead.</li>
     <li><strong>The actor</strong> comes from you: the player does not know who
         is watching.</li>
   </ul>

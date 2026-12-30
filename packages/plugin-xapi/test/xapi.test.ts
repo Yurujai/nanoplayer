@@ -17,7 +17,23 @@ const lecture: Manifest = {
 const ext = (name: string) => `https://w3id.org/xapi/video/extensions/${name}`;
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
-beforeEach(() => { document.body.innerHTML = ''; });
+/** Node 25 defines its own `localStorage`, undefined without a file, hiding happy-dom's. */
+function memoryStorage(): Storage {
+  const data = new Map<string, string>();
+  return {
+    get length() { return data.size; },
+    key: (i) => [...data.keys()][i] ?? null,
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => { data.set(k, String(v)); },
+    removeItem: (k) => { data.delete(k); },
+    clear: () => data.clear(),
+  };
+}
+
+beforeEach(() => {
+  document.body.innerHTML = '';
+  vi.stubGlobal('localStorage', memoryStorage());
+});
 
 async function mount(config: XapiConfig | false = {}) {
   const statements: Statement[] = [];
@@ -61,6 +77,7 @@ describe('xAPI plugin', () => {
     drive.play();
     drive.to(30);
     drive.pause();
+    await settle();
     expect(verbs()).toEqual(['initialized', 'played', 'paused']);
     const paused = last('paused')!;
     expect(paused.object.id).toBe('urn:nanoplayer:video:thermo-1');
@@ -81,6 +98,7 @@ describe('xAPI plugin', () => {
     drive.seek(80);
     drive.to(90);
     drive.pause();
+    await settle();
     expect(last('seeked')!.result.extensions).toEqual({ [ext('time-from')]: 10, [ext('time-to')]: 80 });
     expect(last('paused')!.result.extensions).toMatchObject({
       [ext('played-segments')]: '0[.]10[,]80[.]90', [ext('progress')]: 0.2,
@@ -94,6 +112,7 @@ describe('xAPI plugin', () => {
     expect(verbs()).not.toContain('completed');
     drive.to(51);
     drive.to(60);
+    await settle();
     expect(verbs().filter((v) => v === 'completed')).toHaveLength(1);
     expect(last('completed')!.result).toMatchObject({ completion: true, duration: 'PT100S' });
   });
@@ -142,6 +161,32 @@ describe('xAPI plugin', () => {
     expect(init.keepalive).toBe(true);
     expect(init.headers).toMatchObject({ 'X-Experience-API-Version': '1.0.3', Authorization: 'Basic abc' });
     expect(JSON.parse(init.body as string).actor).toEqual({ mbox: 'mailto:s@example.org' });
+    player.destroy();
+    vi.unstubAllGlobals();
+  });
+
+  it('a 409 is delivered, a 400 is dropped, and anything else is kept to retry', async () => {
+    const statuses = [409, 400, 503];
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: statuses.shift() ?? 200 })));
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const player: Player = create(host, {
+      manifest: lecture, engines, registry: false,
+      plugins: { xapi: { endpoint: 'https://lrs.example/xapi', actor: { mbox: 'mailto:s@example.org' } } },
+    });
+    await player.resolve();
+    await settle();
+    player.bus.emit('play', { at: 0 });
+    player.bus.emit('pause', { at: 0 });
+    for (let i = 0; i < 5; i++) await settle();
+    const stored = [localStorage.key(0), localStorage.key(1)].filter(Boolean)
+      .map((k) => JSON.parse(localStorage.getItem(k!)!));
+    expect(stored).toHaveLength(1);
+    expect(JSON.parse(stored[0].owner)).toEqual([
+      'https://lrs.example/xapi/statements', { mbox: 'mailto:s@example.org' }]);
+    expect(stored[0].statements.map((s: Statement) => (s['verb'] as { id: string }).id))
+      .toEqual(['https://w3id.org/xapi/video/verbs/paused']);
+    player.destroy();
     vi.unstubAllGlobals();
   });
 });

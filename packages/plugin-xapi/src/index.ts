@@ -10,12 +10,18 @@
  */
 import { plugins, type PluginContext, type PluginImpl } from '@nanoplayer/core';
 import { PlayedSegments } from './segments.js';
+import { Outbox, StatementRejected } from './outbox.js';
 
 export { PlayedSegments } from './segments.js';
+export { StatementRejected } from './outbox.js';
 
 /** A type, not an interface, so it fits `plugins: { xapi: config }` as it is. */
 export type XapiConfig = {
-  /** Gets every statement: the LMS's own channel (cmi5, a backend). Wins over `endpoint`. */
+  /**
+   * Gets every statement: the LMS's own channel (cmi5, a backend). Wins over
+   * `endpoint`. A rejected promise is retried; reject with `StatementRejected`
+   * to drop the statement instead.
+   */
   send?: (statement: Statement) => void | Promise<void>;
   /** The LRS base URL; statements go to `<endpoint>/statements`. */
   endpoint?: string;
@@ -60,9 +66,12 @@ function uuid(): string {
 /** ISO 8601, as xAPI wants durations, in seconds: `PT62.5S`. */
 const isoDuration = (seconds: number) => `PT${round(seconds)}S`;
 
-/** Statements over HTTP to an LRS. `keepalive` so the last one survives closing the tab. */
-function lrsSender(endpoint: string, auth?: string) {
-  const url = `${endpoint.replace(/\/+$/, '')}/statements`;
+/**
+ * Statements over HTTP to an LRS. `keepalive` so the last one survives closing
+ * the tab. A 409 means the LRS already has this id, so it counts as delivered;
+ * a 400 means it refuses the statement itself, so it is not retried.
+ */
+function lrsSender(url: string, auth?: string) {
   return (statement: Statement) => fetch(url, {
     method: 'POST',
     keepalive: true,
@@ -72,16 +81,22 @@ function lrsSender(endpoint: string, auth?: string) {
       ...(auth ? { Authorization: auth } : {}),
     },
     body: JSON.stringify(statement),
-  }).then(() => undefined);
+  }).then((response) => {
+    if (response.ok || response.status === 409) return;
+    if (response.status === 400) throw new StatementRejected(`LRS refused the statement: ${response.status}`);
+    throw new Error(`LRS answered ${response.status}`);
+  });
 }
 
 class Xapi implements PluginImpl {
   #unsubscribe: Array<() => void> = [];
   #terminate: (() => void) | null = null;
+  #outbox: Outbox | null = null;
 
   activate(ctx: PluginContext): void {
     const config = ctx.config as XapiConfig;
-    const send = config.send ?? (config.endpoint ? lrsSender(config.endpoint, config.auth) : null);
+    const url = config.endpoint ? `${config.endpoint.replace(/\/+$/, '')}/statements` : null;
+    const send = config.send ?? (url ? lrsSender(url, config.auth) : null);
     const player = ctx.player;
     const manifest = player.manifest;
     if (!send || !manifest) return;
@@ -89,6 +104,9 @@ class Xapi implements PluginImpl {
     const threshold = config.completionThreshold ?? DEFAULT_THRESHOLD;
     const activityId = config.activityId ?? `urn:nanoplayer:video:${encodeURIComponent(manifest.id)}`;
     const session = uuid();
+    const owner = config.actor ? JSON.stringify([config.send ? 'send' : url, config.actor]) : null;
+    const outbox = new Outbox(send, owner, session);
+    this.#outbox = outbox;
     const segments = new PlayedSegments();
     let initialized = false;
     let completed = false;
@@ -120,10 +138,7 @@ class Xapi implements PluginImpl {
         },
         timestamp: new Date().toISOString(),
       };
-      try {
-        const sent = send(statement);
-        if (sent instanceof Promise) sent.catch(() => {});
-      } catch { /* the LRS failing must never stop the lecture */ }
+      outbox.push(statement);
     };
 
     const now = () => player.currentTime;
@@ -180,7 +195,10 @@ class Xapi implements PluginImpl {
       segments.end(now());
       emit('terminated', {}, state());
     };
-    const onHide = () => this.#terminate?.();
+    const onHide = () => {
+      this.#terminate?.();
+      outbox.leave();
+    };
     window.addEventListener('pagehide', onHide);
     this.#unsubscribe.push(() => window.removeEventListener('pagehide', onHide));
   }
@@ -188,6 +206,9 @@ class Xapi implements PluginImpl {
   deactivate(): void {
     this.#terminate?.();
     this.#terminate = null;
+    this.#outbox?.leave();
+    this.#outbox?.close();
+    this.#outbox = null;
     for (const off of this.#unsubscribe) off();
     this.#unsubscribe = [];
   }

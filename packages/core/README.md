@@ -296,7 +296,9 @@ create('#player', {
 ```
 
 The activity id defaults to `urn:nanoplayer:video:<manifest id>`. A failing
-LRS never stops playback.
+LRS never stops playback, and nothing is lost: statements are retried in
+order, and with an `actor` they are kept in `localStorage` until delivered, so
+that viewer's next player sends what an earlier page left.
 
 ### Analytics
 
