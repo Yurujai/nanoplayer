@@ -1,15 +1,15 @@
-# @nanoplayer/plugin-h5p
+# @sweetamp/plugin-h5p
 
-H5P activities in NanoPlayer: the video pauses and the activity opens over it.
+H5P activities in SweetAmp: the video pauses and the activity opens over it.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/ui @nanoplayer/plugin-h5p
+npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-h5p
 ```
 
 ```ts
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-h5p';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-h5p';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the manifest has `h5p` annotations. `plugins: { h5p: false }` turns it off.
 
-Already included in [`@nanoplayer/bundle`](../bundle/).
+Already included in [`@sweetamp/bundle`](../bundle/).
 
 ## What it does
 

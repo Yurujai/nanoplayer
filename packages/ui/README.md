@@ -1,14 +1,14 @@
-# @nanoplayer/ui
+# @sweetamp/ui
 
-NanoPlayer's default interface: an accessible control bar.
+SweetAmp's default interface: an accessible control bar.
 
 A separate package on purpose. The core stays *headless* (some will want their
 own interface), and the "batteries included" bundle ships both, so the
 `<script>` case is still a single tag.
 
 ```ts
-import { createPlayer } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
+import { createPlayer } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
 
 const player = createPlayer({ container, manifest: '/api/video/123', lang: 'es' });
 await player.attach();
@@ -29,10 +29,10 @@ attachControls(player, { timeDisplay: 'remaining', aspectRatio: '16:9' });
 | `lang`, `strings` | the player's | Labels; see [Languages](#languages) |
 | `label` | "Video player" | Accessible name of the player region |
 | `poster` | `true` | Poster and play button until there is media |
-| `injectStyles` | `true` | Off when importing `nanoplayer.css` instead |
+| `injectStyles` | `true` | Off when importing `sweetamp.css` instead |
 
 With the bundle, the same options go under `controls`:
-`NanoPlayer.create('#p', { manifest, controls: { aspectRatio: '16:9' } })`.
+`SweetAmp.create('#p', { manifest, controls: { aspectRatio: '16:9' } })`.
 
 ## Any size
 
@@ -162,12 +162,12 @@ A site sets its defaults with variables; whatever the viewer changes wins over
 them, and what they leave alone keeps the site's:
 
 ```css
-.np {
-  --np-cue-color: #fff;
-  --np-cue-bg: rgba(0, 0, 0, .78);
-  --np-cue-font: inherit;
+.sa {
+  --sa-cue-color: #fff;
+  --sa-cue-bg: rgba(0, 0, 0, .78);
+  --sa-cue-font: inherit;
 }
-.np .np__cue { --np-cue-size: 1.4rem; }   /* scales with width by default */
+.sa .sa__cue { --sa-cue-size: 1.4rem; }   /* scales with width by default */
 ```
 
 ## Inside an iframe
@@ -289,11 +289,11 @@ Everything customisable is a CSS variable. The whole player can be redesigned
 without forking:
 
 ```css
-.np {
-  --np-color-accent: #c8102e;
-  --np-control-size: 3rem;
-  --np-bar-height: 6px;
-  --np-radius: 0;
+.sa {
+  --sa-color-accent: #c8102e;
+  --sa-control-size: 3rem;
+  --sa-bar-height: 6px;
+  --sa-radius: 0;
 }
 ```
 
@@ -309,7 +309,7 @@ A plugin draws its own icons with the same rules through the core's `icon`
 helpers, so they match the bar without copying numbers:
 
 ```ts
-import { icon } from '@nanoplayer/core';
+import { icon } from '@sweetamp/core';
 
 const ON = icon.svg(icon.solid('M5 5h14v14H5z'));
 const OFF = icon.svg(icon.outline('M5 5h14v14H5z'));

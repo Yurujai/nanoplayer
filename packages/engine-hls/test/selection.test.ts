@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { nativeEngineFactory, selectEngine, type Stream } from '@nanoplayer/core';
+import { nativeEngineFactory, selectEngine, type Stream } from '@sweetamp/core';
 import { enginesWithHls, hlsEngineFactory } from '../src/index.js';
 
 const g = globalThis as { MediaSource?: unknown; ManagedMediaSource?: unknown };

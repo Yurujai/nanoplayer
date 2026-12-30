@@ -1,15 +1,15 @@
-# @nanoplayer/plugin-cast
+# @sweetamp/plugin-cast
 
-Chromecast and AirPlay for NanoPlayer, through the Remote Playback API.
+Chromecast and AirPlay for SweetAmp, through the Remote Playback API.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/ui @nanoplayer/plugin-cast
+npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-cast
 ```
 
 ```ts
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-cast';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-cast';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself and shows its button only when a device is available. `plugins: { cast: false }` turns it off.
 
-Already included in [`@nanoplayer/bundle`](../bundle/).
+Already included in [`@sweetamp/bundle`](../bundle/).
 
 ## What it does
 

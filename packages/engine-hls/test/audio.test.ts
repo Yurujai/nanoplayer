@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
-import type { Stream } from '@nanoplayer/core';
+import type { Stream } from '@sweetamp/core';
 
 /** Fake hls.js with two audio renditions, one describing the video. */
 const instances: FakeHls[] = [];

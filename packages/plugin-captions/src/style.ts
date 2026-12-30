@@ -64,7 +64,7 @@ export const DEFAULT_STYLE: Readonly<CaptionStyle> = {
 
 /**
  * The CSS variables for a style, `null` meaning "leave the stylesheet's".
- * Untouched settings write nothing, so a site's theme of `--np-cue-*` still
+ * Untouched settings write nothing, so a site's theme of `--sa-cue-*` still
  * applies until the viewer changes that very setting.
  */
 export function cssVariables(style: CaptionStyle): Record<string, string | null> {
@@ -73,16 +73,16 @@ export function cssVariables(style: CaptionStyle): Record<string, string | null>
     ? `rgba(${COLORS[style.background]},${Number(style.opacity) / 100})`
     : null;
   return {
-    '--np-cue-scale': changed('size') ? String(Number(style.size) / 100) : null,
-    '--np-cue-color': changed('color') ? `rgb(${COLORS[style.color]})` : null,
-    '--np-cue-bg': background,
-    '--np-cue-font': FONTS[style.font] || null,
-    '--np-cue-variant': style.font === 'small-caps' ? 'small-caps' : null,
-    '--np-cue-edge': EDGES[style.edge] || null,
+    '--sa-cue-scale': changed('size') ? String(Number(style.size) / 100) : null,
+    '--sa-cue-color': changed('color') ? `rgb(${COLORS[style.color]})` : null,
+    '--sa-cue-bg': background,
+    '--sa-cue-font': FONTS[style.font] || null,
+    '--sa-cue-variant': style.font === 'small-caps' ? 'small-caps' : null,
+    '--sa-cue-edge': EDGES[style.edge] || null,
   };
 }
 
-const STORAGE_KEY = 'nanoplayer:caption-style';
+const STORAGE_KEY = 'sweetamp:caption-style';
 
 /** Anything stored that is not a known value falls back to the default. */
 function sanitize(raw: unknown): CaptionStyle {

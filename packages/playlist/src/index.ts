@@ -11,7 +11,7 @@
  *     create: (el, manifest) => { const p = create(el, { manifest }); attachControls(p); return p; },
  *   });
  */
-import { icon, strings, type Manifest, type Player, type UiSlots } from '@nanoplayer/core';
+import { icon, strings, type Manifest, type Player, type UiSlots } from '@sweetamp/core';
 
 strings.register('es', {
   'playlist.label': 'Lista de reproducción',

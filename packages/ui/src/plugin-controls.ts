@@ -1,4 +1,4 @@
-import type { BarControlDecl, Translate } from '@nanoplayer/core';
+import type { BarControlDecl, Translate } from '@sweetamp/core';
 import { createButton } from './dom.js';
 import type { SettingsMenu } from './settings-menu.js';
 
@@ -28,7 +28,7 @@ export class PluginControls {
     private readonly reserve: () => number = () => 0,
   ) {
     this.element = doc.createElement('span');
-    this.element.className = 'np__plugins';
+    this.element.className = 'sa__plugins';
   }
 
   add(control: BarControlDecl): () => void {
@@ -93,8 +93,8 @@ export class PluginControls {
     let taken = this.reserve() + gap * (row.children.length - 1);
     for (const child of row.children) {
       // The chapter title shrinks to nothing; buttons should not give way to it.
-      if (child === this.element || child.classList.contains('np__spacer')
-        || child.classList.contains('np__segment')) continue;
+      if (child === this.element || child.classList.contains('sa__spacer')
+        || child.classList.contains('sa__segment')) continue;
       taken += child.getBoundingClientRect().width;
     }
     return Math.max(0, Math.floor((row.getBoundingClientRect().width - taken) / buttonWidth));

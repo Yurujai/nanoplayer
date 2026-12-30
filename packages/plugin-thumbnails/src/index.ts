@@ -6,7 +6,7 @@
 import {
   parseVtt, plugins,
   type PluginContext, type PluginImpl, type TimelineImage,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 export interface ThumbnailCue {
   /** Media time, as in the file. */

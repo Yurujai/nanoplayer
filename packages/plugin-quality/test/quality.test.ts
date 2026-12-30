@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AUTO_QUALITY, create, type EngineCallbacks, type EngineFactory, type Manifest, type QualityInfo,
   type SettingsChoiceDecl, type SettingsPanelDecl,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import { qualityLabels } from '../src/index.js';
 
 const q = (id: string, height: number | null, bitrate: number | null = null, label = ''): QualityInfo =>

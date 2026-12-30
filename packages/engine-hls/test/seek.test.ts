@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Stream } from '@nanoplayer/core';
+import type { Stream } from '@sweetamp/core';
 
 /** Fake hls.js: parses the playlist on load and records what it is asked. */
 const instances: Array<{ startLoad: ReturnType<typeof vi.fn> }> = [];

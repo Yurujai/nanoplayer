@@ -1,4 +1,4 @@
-import { hasEngine, type Player, type PlayerError, type Translate } from '@nanoplayer/core';
+import { hasEngine, type Player, type PlayerError, type Translate } from '@sweetamp/core';
 
 /**
  * What failed, on screen, with a retry when retrying can help. The live
@@ -17,16 +17,16 @@ export class ErrorDisplay {
     private readonly text: (error: PlayerError) => string,
   ) {
     this.element = doc.createElement('div');
-    this.element.className = 'np__error';
+    this.element.className = 'sa__error';
     this.element.hidden = true;
 
     const box = doc.createElement('div');
-    box.className = 'np__error-box';
+    box.className = 'sa__error-box';
     this.#message = doc.createElement('p');
-    this.#message.className = 'np__error-text';
+    this.#message.className = 'sa__error-text';
     this.#retry = doc.createElement('button');
     this.#retry.type = 'button';
-    this.#retry.className = 'np__error-retry';
+    this.#retry.className = 'sa__error-retry';
     this.#retry.textContent = t('ui.error.retry');
     this.#retry.setAttribute('aria-label', t('ui.error.retry'));
     this.#retry.addEventListener('click', () => this.#onRetry());

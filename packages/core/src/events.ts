@@ -43,7 +43,7 @@ export class EventBus<E extends EventMap> {
     this.#onListenerError =
       options.onListenerError ??
       ((info) => {
-        console.error(`[nanoplayer] a "${info.type}" listener threw:`, info.error);
+        console.error(`[sweetamp] a "${info.type}" listener threw:`, info.error);
       });
   }
 

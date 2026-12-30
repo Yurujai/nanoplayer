@@ -1,4 +1,4 @@
-import { hasEngine, type Player } from '@nanoplayer/core';
+import { hasEngine, type Player } from '@sweetamp/core';
 
 /**
  * A spinner over the video while any content stream has run out of data.
@@ -12,9 +12,9 @@ export class LoadingIndicator {
 
   constructor(doc: Document, private readonly player: Player) {
     this.element = doc.createElement('div');
-    this.element.className = 'np__loading';
+    this.element.className = 'sa__loading';
     this.element.setAttribute('aria-hidden', 'true');
-    this.element.innerHTML = '<span class="np__spinner"></span>';
+    this.element.innerHTML = '<span class="sa__spinner"></span>';
     this.element.hidden = true;
 
     const clear = () => { this.#stalled.clear(); this.#render(); };

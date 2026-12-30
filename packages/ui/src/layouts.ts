@@ -2,7 +2,7 @@
  * How the streams are laid out. Purely visual, so it lives in the UI: CSS does
  * the work from the `data-role` the player puts on each stream box.
  */
-import type { Translate } from '@nanoplayer/core';
+import type { Translate } from '@sweetamp/core';
 
 export type LayoutId = 'side-by-side' | 'presenter' | 'presentation' | 'pip';
 
@@ -21,11 +21,11 @@ export function layoutsFor(streamCount: number, t: Translate): LayoutDef[] {
 }
 
 const LAYOUT_CLASSES: readonly string[] = [
-  'np--layout-side-by-side', 'np--layout-presenter',
-  'np--layout-presentation', 'np--layout-pip',
+  'sa--layout-side-by-side', 'sa--layout-presenter',
+  'sa--layout-presentation', 'sa--layout-pip',
 ];
 
 export function applyLayout(root: HTMLElement, layout: LayoutId): void {
   root.classList.remove(...LAYOUT_CLASSES);
-  root.classList.add(`np--layout-${layout}`);
+  root.classList.add(`sa--layout-${layout}`);
 }

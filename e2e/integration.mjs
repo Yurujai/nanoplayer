@@ -15,9 +15,9 @@ import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 
 const dist = (f) => readFileSync(new URL(`../packages/bundle/dist/${f}`, import.meta.url), 'utf8');
-const IIFE = dist('nanoplayer.min.js');
-const UMD = dist('nanoplayer.umd.js');
-const CSS = dist('nanoplayer.css');
+const IIFE = dist('sweetamp.min.js');
+const UMD = dist('sweetamp.umd.js');
+const CSS = dist('sweetamp.css');
 
 const MANIFEST = `{ id: 'x', streams: [{ id: 'cam', role: 'presenter', audio: true,
   sources: [{ src: '/v.mp4', type: 'video/mp4' }] }] }`;
@@ -38,32 +38,32 @@ const AMD = `
 const PAGES = {
   '/csp': {
     csp: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; img-src 'self' data:",
-    html: `<link rel="stylesheet" href="/nanoplayer.css">
+    html: `<link rel="stylesheet" href="/sweetamp.css">
 <div id="p"></div>
-<script src="/nanoplayer.min.js"></script>
+<script src="/sweetamp.min.js"></script>
 <script>
-  window.__p = NanoPlayer.create('#p', { manifest: ${MANIFEST}, controls: { injectStyles: false } });
+  window.__p = SweetAmp.create('#p', { manifest: ${MANIFEST}, controls: { injectStyles: false } });
 </script>`,
   },
   '/amd-iife': {
     html: `<div id="p"></div><script>${AMD}</script>
-<script src="/nanoplayer.min.js"></script>
-<script>window.__global = typeof NanoPlayer;</script>`,
+<script src="/sweetamp.min.js"></script>
+<script>window.__global = typeof SweetAmp;</script>`,
   },
   '/amd-umd': {
     html: `<div id="p"></div><script>${AMD}</script>
-<script src="/nanoplayer.umd.js"></script>
+<script src="/sweetamp.umd.js"></script>
 <script>window.__module = typeof (window.__modules.anonymous || {}).create;</script>`,
   },
 };
 
 const server = createServer((req, res) => {
   const path = req.url.split('?')[0];
-  if (path === '/nanoplayer.min.js' || path === '/nanoplayer.umd.js') {
+  if (path === '/sweetamp.min.js' || path === '/sweetamp.umd.js') {
     res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
     return res.end(path.includes('umd') ? UMD : IIFE);
   }
-  if (path === '/nanoplayer.css') {
+  if (path === '/sweetamp.css') {
     res.writeHead(200, { 'content-type': 'text/css; charset=utf-8' });
     return res.end(CSS);
   }
@@ -97,16 +97,16 @@ console.log('\nWith a strict CSP (style-src \'self\', no unsafe-inline)');
   await page.waitForTimeout(400);
 
   check(await page.evaluate(() => !!window.__p), 'the player is created');
-  check((await page.locator('#p .np__bar').count()) === 1, 'the bar is attached');
+  check((await page.locator('#p .sa__bar').count()) === 1, 'the bar is attached');
   check(violations.length === 0, 'no CSP violation', violations[0]?.slice(0, 90) ?? '');
 
   const display = await page.evaluate(() => {
-    const bar = document.querySelector('#p .np__bar');
+    const bar = document.querySelector('#p .sa__bar');
     return bar ? getComputedStyle(bar).display : null;
   });
   check(display === 'flex', 'the stylesheet file is applied', `display=${display}`);
 
-  const inline = await page.evaluate(() => !!document.getElementById('nanoplayer-styles'));
+  const inline = await page.evaluate(() => !!document.getElementById('sweetamp-styles'));
   check(!inline, 'no inline <style> was injected');
   await page.close();
 }

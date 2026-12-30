@@ -77,7 +77,7 @@ jobs:
           ./gen-media.sh
           node build.mjs
           mkdir -p "$GITHUB_WORKSPACE/_site/probe"
-          cp dist/nanoplayer-probe.html "$GITHUB_WORKSPACE/_site/probe/index.html"
+          cp dist/sweetamp-probe.html "$GITHUB_WORKSPACE/_site/probe/index.html"
 
       # --- S1: sync bench -------------------------------------------------
       - name: Prepare the sync spike

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { plugins, type Manifest } from '@nanoplayer/core';
-import { create, NanoPlayer } from '../src/index.js';
+import { plugins, type Manifest } from '@sweetamp/core';
+import { create, SweetAmp } from '../src/index.js';
 
 const MANIFEST: Manifest = {
   id: 'lecture-1',
@@ -25,7 +25,7 @@ beforeEach(() => {
 describe('create, batteries included', () => {
   it('attaches the controls without being asked', () => {
     create('#player', { manifest: MANIFEST });
-    expect(host.querySelector('.np__bar')).not.toBeNull();
+    expect(host.querySelector('.sa__bar')).not.toBeNull();
     expect(host.querySelectorAll('button').length).toBeGreaterThan(0);
   });
 
@@ -37,12 +37,12 @@ describe('create, batteries included', () => {
 
   it('accepts an element as well as a selector', () => {
     create(host, { manifest: MANIFEST });
-    expect(host.querySelector('.np__bar')).not.toBeNull();
+    expect(host.querySelector('.sa__bar')).not.toBeNull();
   });
 
   it('`controls: false` leaves the player bare', () => {
     create('#player', { manifest: MANIFEST, controls: false });
-    expect(host.querySelector('.np__bar')).toBeNull();
+    expect(host.querySelector('.sa__bar')).toBeNull();
   });
 
   it('`controls` as an object configures the bar', () => {
@@ -71,20 +71,20 @@ describe('create, batteries included', () => {
 describe('the <script> global', () => {
   it('has what is needed at the top level', () => {
     for (const k of ['create', 'attachControls', 'registry', 'plugins', 'VERSION']) {
-      expect(NanoPlayer, `missing ${k}`).toHaveProperty(k);
+      expect(SweetAmp, `missing ${k}`).toHaveProperty(k);
     }
   });
 
   it('its create is the one with controls, not the headless core one', () => {
-    NanoPlayer.create('#player', { manifest: MANIFEST });
-    expect(host.querySelector('.np__bar')).not.toBeNull();
+    SweetAmp.create('#player', { manifest: MANIFEST });
+    expect(host.querySelector('.sa__bar')).not.toBeNull();
   });
 });
 
 describe('bundle surface', () => {
   it('re-exports every runtime export of the core', async () => {
     // The list is hand-written and once fell behind silently (firstFrame, the chain lead).
-    const core = await import('@nanoplayer/core');
+    const core = await import('@sweetamp/core');
     const bundle = await import('../src/index.js');
     const missing = Object.keys(core).filter((k) => !(k in bundle));
     expect(missing).toEqual([]);

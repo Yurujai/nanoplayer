@@ -1,4 +1,4 @@
-import type { Translate } from '@nanoplayer/core';
+import type { Translate } from '@sweetamp/core';
 import { SHORTCUT_HELP } from './keyboard-shortcuts.js';
 
 /** How a key is shown, and what a screen reader says for a glyph. */
@@ -27,25 +27,25 @@ export class ShortcutsDialog {
   constructor(private readonly root: HTMLElement, private readonly t: Translate) {
     const doc = root.ownerDocument;
     this.#layer = doc.createElement('div');
-    this.#layer.className = 'np__dialog-layer';
+    this.#layer.className = 'sa__dialog-layer';
     this.#layer.hidden = true;
 
     this.#dialog = doc.createElement('div');
-    this.#dialog.className = 'np__dialog';
+    this.#dialog.className = 'sa__dialog';
     this.#dialog.setAttribute('role', 'dialog');
     this.#dialog.setAttribute('aria-modal', 'true');
-    const titleId = `np-keys-${Math.random().toString(36).slice(2)}`;
+    const titleId = `sa-keys-${Math.random().toString(36).slice(2)}`;
     this.#dialog.setAttribute('aria-labelledby', titleId);
 
     const header = doc.createElement('div');
-    header.className = 'np__dialog-header';
+    header.className = 'sa__dialog-header';
     const title = doc.createElement('h2');
     title.id = titleId;
-    title.className = 'np__dialog-title';
+    title.className = 'sa__dialog-title';
     title.textContent = t('ui.keys.title');
     this.#close = doc.createElement('button');
     this.#close.type = 'button';
-    this.#close.className = 'np__dialog-close';
+    this.#close.className = 'sa__dialog-close';
     this.#close.textContent = t('ui.keys.close');
     this.#close.setAttribute('aria-label', t('ui.keys.close'));
     header.append(title, this.#close);
@@ -99,7 +99,7 @@ export class ShortcutsDialog {
   #table(): HTMLElement {
     const doc = this.root.ownerDocument;
     const table = doc.createElement('table');
-    table.className = 'np__keys';
+    table.className = 'sa__keys';
     const head = doc.createElement('thead');
     head.innerHTML = '<tr><th scope="col"></th><th scope="col"></th></tr>';
     const [keysHead, actionHead] = head.querySelectorAll('th');
@@ -142,7 +142,7 @@ export class ShortcutsDialog {
     glyph.setAttribute('aria-hidden', 'true');
     glyph.textContent = text;
     const spoken = doc.createElement('span');
-    spoken.className = 'np__sr';
+    spoken.className = 'sa__sr';
     spoken.textContent = this.t(name.spoken);
     kbd.append(glyph, spoken);
     return kbd;

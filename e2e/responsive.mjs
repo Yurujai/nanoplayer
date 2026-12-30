@@ -50,7 +50,7 @@ const fail = (t) => { console.log(`  ✗ ${t}`); failures++; };
 
 /** What is wrong with the player as laid out now; nothing means all good. */
 const inspect = () => {
-  const root = document.querySelector('.np');
+  const root = document.querySelector('.sa');
   const box = root.getBoundingClientRect();
   const problems = [];
   const doc = document.documentElement;
@@ -59,7 +59,7 @@ const inspect = () => {
     const r = el.getBoundingClientRect();
     return getComputedStyle(el).display !== 'none' && r.width > 0 && r.height > 0;
   };
-  for (const el of root.querySelectorAll('.np__bar button, .np__bar input, .np__time, .np__skip')) {
+  for (const el of root.querySelectorAll('.sa__bar button, .sa__bar input, .sa__time, .sa__skip')) {
     if (!shown(el)) continue;
     const r = el.getBoundingClientRect();
     const name = el.getAttribute('aria-label') ?? el.className;
@@ -67,10 +67,10 @@ const inspect = () => {
     // WCAG 2.5.8: at least 24 × 24 CSS pixels.
     if (el.tagName === 'BUTTON' && (r.width < 24 || r.height < 24)) problems.push(`"${name}" is under 24 px`);
   }
-  for (const row of root.querySelectorAll('.np__row')) {
+  for (const row of root.querySelectorAll('.sa__row')) {
     if (row.scrollWidth > row.clientWidth + 1) problems.push(`a row overflows by ${row.scrollWidth - row.clientWidth} px`);
   }
-  const menu = document.querySelector('.np__menu:not([hidden])');
+  const menu = document.querySelector('.sa__menu:not([hidden])');
   if (menu) {
     const m = menu.getBoundingClientRect();
     if (m.left < box.left - 0.5 || m.right > box.right + 0.5 || m.top < box.top - 0.5 || m.bottom > box.bottom + 0.5) {
@@ -89,8 +89,8 @@ async function open(browser, width, { single = false, bumpers = false } = {}) {
   await page.goto(`${BASE_URL}video/`);
   if (single) await page.click('label:has(#mode-single)');
   if (bumpers) await page.click('#bumpers');
-  await page.click('.np__poster-play');
-  await page.waitForSelector('.np video');
+  await page.click('.sa__poster-play');
+  await page.waitForSelector('.sa video');
   await page.waitForTimeout(800);
   // Paused, so the bar stays shown while it is measured.
   await page.evaluate(() => document.querySelectorAll('video').forEach((v) => v.pause()));
@@ -100,12 +100,12 @@ async function open(browser, width, { single = false, bumpers = false } = {}) {
 
 async function check(page, label) {
   const problems = [...await page.evaluate(inspect)];
-  await page.locator('.np__btn--settings').click({ force: true });
+  await page.locator('.sa__btn--settings').click({ force: true });
   await page.waitForTimeout(150);
   problems.push(...await page.evaluate(inspect));
   await page.keyboard.press('Escape');
   // Hovering the volume opens its slider; it must not push anything out.
-  const mute = await page.locator('.np__volume button').boundingBox();
+  const mute = await page.locator('.sa__volume button').boundingBox();
   await page.mouse.move(mute.x + mute.width / 2, mute.y + mute.height / 2);
   await page.waitForTimeout(250);
   problems.push(...(await page.evaluate(inspect)).map((p) => `${p} (volume open)`));

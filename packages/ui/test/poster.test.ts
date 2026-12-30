@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Player, type EngineFactory } from '@nanoplayer/core';
+import { Player, type EngineFactory } from '@sweetamp/core';
 import { attachControls } from '../src/control-bar.js';
 import '../src/strings.js';
 
@@ -38,14 +38,14 @@ describe('poster', () => {
     const engine = slowEngine();
     const player = new Player({ container: host, manifest: MANIFEST, engines: [engine.factory], lang: 'en' });
     attachControls(player);
-    const layer = host.querySelector<HTMLElement>('.np__poster')!;
-    const button = host.querySelector<HTMLButtonElement>('.np__poster-play')!;
+    const layer = host.querySelector<HTMLElement>('.sa__poster')!;
+    const button = host.querySelector<HTMLButtonElement>('.sa__poster-play')!;
 
     button.click();
     await settle();
     // The player has been through idle, resolving, resolved and attaching by now.
     expect(player.state).toBe('attaching');
-    expect(layer.classList.contains('np__poster--loading')).toBe(true);
+    expect(layer.classList.contains('sa__poster--loading')).toBe(true);
     expect(button.disabled).toBe(true);
     expect(button.getAttribute('aria-label')).toBe('Loading…');
 

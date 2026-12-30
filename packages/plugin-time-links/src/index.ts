@@ -11,7 +11,7 @@
  */
 import {
   plugins, strings, type Player, type PluginContext, type PluginImpl, type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 strings.register('es', {
   'timeLinks.copy': 'Copiar enlace a este momento',
@@ -165,7 +165,7 @@ class TimeLinks implements PluginImpl {
   #notice(ui: UiSlots, text: string, ms: number): void {
     const overlay = ui.addOverlay({ id: 'time-links', position: 'fill' });
     const notice = document.createElement('p');
-    notice.className = 'np__notice';
+    notice.className = 'sa__notice';
     notice.setAttribute('role', 'status');
     notice.textContent = text;
     overlay.element.appendChild(notice);

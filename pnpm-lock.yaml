@@ -23,61 +23,61 @@ importers:
 
   demo:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../packages/core
-      '@nanoplayer/engine-hls':
+      '@sweetamp/engine-hls':
         specifier: workspace:*
         version: link:../packages/engine-hls
-      '@nanoplayer/playlist':
+      '@sweetamp/playlist':
         specifier: workspace:*
         version: link:../packages/playlist
-      '@nanoplayer/plugin-analytics':
+      '@sweetamp/plugin-analytics':
         specifier: workspace:*
         version: link:../packages/plugin-analytics
-      '@nanoplayer/plugin-audio-tracks':
+      '@sweetamp/plugin-audio-tracks':
         specifier: workspace:*
         version: link:../packages/plugin-audio-tracks
-      '@nanoplayer/plugin-captions':
+      '@sweetamp/plugin-captions':
         specifier: workspace:*
         version: link:../packages/plugin-captions
-      '@nanoplayer/plugin-cast':
+      '@sweetamp/plugin-cast':
         specifier: workspace:*
         version: link:../packages/plugin-cast
-      '@nanoplayer/plugin-chapters':
+      '@sweetamp/plugin-chapters':
         specifier: workspace:*
         version: link:../packages/plugin-chapters
-      '@nanoplayer/plugin-h5p':
+      '@sweetamp/plugin-h5p':
         specifier: workspace:*
         version: link:../packages/plugin-h5p
-      '@nanoplayer/plugin-media-session':
+      '@sweetamp/plugin-media-session':
         specifier: workspace:*
         version: link:../packages/plugin-media-session
-      '@nanoplayer/plugin-pip':
+      '@sweetamp/plugin-pip':
         specifier: workspace:*
         version: link:../packages/plugin-pip
-      '@nanoplayer/plugin-quality':
+      '@sweetamp/plugin-quality':
         specifier: workspace:*
         version: link:../packages/plugin-quality
-      '@nanoplayer/plugin-resume':
+      '@sweetamp/plugin-resume':
         specifier: workspace:*
         version: link:../packages/plugin-resume
-      '@nanoplayer/plugin-sign-language':
+      '@sweetamp/plugin-sign-language':
         specifier: workspace:*
         version: link:../packages/plugin-sign-language
-      '@nanoplayer/plugin-thumbnails':
+      '@sweetamp/plugin-thumbnails':
         specifier: workspace:*
         version: link:../packages/plugin-thumbnails
-      '@nanoplayer/plugin-time-links':
+      '@sweetamp/plugin-time-links':
         specifier: workspace:*
         version: link:../packages/plugin-time-links
-      '@nanoplayer/plugin-transcript':
+      '@sweetamp/plugin-transcript':
         specifier: workspace:*
         version: link:../packages/plugin-transcript
-      '@nanoplayer/plugin-xapi':
+      '@sweetamp/plugin-xapi':
         specifier: workspace:*
         version: link:../packages/plugin-xapi
-      '@nanoplayer/ui':
+      '@sweetamp/ui':
         specifier: workspace:*
         version: link:../packages/ui
     devDependencies:
@@ -90,64 +90,64 @@ importers:
 
   e2e:
     dependencies:
-      '@nanoplayer/bundle':
+      '@sweetamp/bundle':
         specifier: workspace:*
         version: link:../packages/bundle
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../packages/core
-      '@nanoplayer/engine-hls':
+      '@sweetamp/engine-hls':
         specifier: workspace:*
         version: link:../packages/engine-hls
-      '@nanoplayer/playlist':
+      '@sweetamp/playlist':
         specifier: workspace:*
         version: link:../packages/playlist
-      '@nanoplayer/plugin-analytics':
+      '@sweetamp/plugin-analytics':
         specifier: workspace:*
         version: link:../packages/plugin-analytics
-      '@nanoplayer/plugin-audio-tracks':
+      '@sweetamp/plugin-audio-tracks':
         specifier: workspace:*
         version: link:../packages/plugin-audio-tracks
-      '@nanoplayer/plugin-captions':
+      '@sweetamp/plugin-captions':
         specifier: workspace:*
         version: link:../packages/plugin-captions
-      '@nanoplayer/plugin-cast':
+      '@sweetamp/plugin-cast':
         specifier: workspace:*
         version: link:../packages/plugin-cast
-      '@nanoplayer/plugin-chapters':
+      '@sweetamp/plugin-chapters':
         specifier: workspace:*
         version: link:../packages/plugin-chapters
-      '@nanoplayer/plugin-h5p':
+      '@sweetamp/plugin-h5p':
         specifier: workspace:*
         version: link:../packages/plugin-h5p
-      '@nanoplayer/plugin-media-session':
+      '@sweetamp/plugin-media-session':
         specifier: workspace:*
         version: link:../packages/plugin-media-session
-      '@nanoplayer/plugin-pip':
+      '@sweetamp/plugin-pip':
         specifier: workspace:*
         version: link:../packages/plugin-pip
-      '@nanoplayer/plugin-quality':
+      '@sweetamp/plugin-quality':
         specifier: workspace:*
         version: link:../packages/plugin-quality
-      '@nanoplayer/plugin-resume':
+      '@sweetamp/plugin-resume':
         specifier: workspace:*
         version: link:../packages/plugin-resume
-      '@nanoplayer/plugin-sign-language':
+      '@sweetamp/plugin-sign-language':
         specifier: workspace:*
         version: link:../packages/plugin-sign-language
-      '@nanoplayer/plugin-thumbnails':
+      '@sweetamp/plugin-thumbnails':
         specifier: workspace:*
         version: link:../packages/plugin-thumbnails
-      '@nanoplayer/plugin-time-links':
+      '@sweetamp/plugin-time-links':
         specifier: workspace:*
         version: link:../packages/plugin-time-links
-      '@nanoplayer/plugin-transcript':
+      '@sweetamp/plugin-transcript':
         specifier: workspace:*
         version: link:../packages/plugin-transcript
-      '@nanoplayer/plugin-xapi':
+      '@sweetamp/plugin-xapi':
         specifier: workspace:*
         version: link:../packages/plugin-xapi
-      '@nanoplayer/ui':
+      '@sweetamp/ui':
         specifier: workspace:*
         version: link:../packages/ui
     devDependencies:
@@ -163,61 +163,61 @@ importers:
 
   packages/bundle:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
-      '@nanoplayer/engine-hls':
+      '@sweetamp/engine-hls':
         specifier: workspace:*
         version: link:../engine-hls
-      '@nanoplayer/playlist':
+      '@sweetamp/playlist':
         specifier: workspace:*
         version: link:../playlist
-      '@nanoplayer/plugin-analytics':
+      '@sweetamp/plugin-analytics':
         specifier: workspace:*
         version: link:../plugin-analytics
-      '@nanoplayer/plugin-audio-tracks':
+      '@sweetamp/plugin-audio-tracks':
         specifier: workspace:*
         version: link:../plugin-audio-tracks
-      '@nanoplayer/plugin-captions':
+      '@sweetamp/plugin-captions':
         specifier: workspace:*
         version: link:../plugin-captions
-      '@nanoplayer/plugin-cast':
+      '@sweetamp/plugin-cast':
         specifier: workspace:*
         version: link:../plugin-cast
-      '@nanoplayer/plugin-chapters':
+      '@sweetamp/plugin-chapters':
         specifier: workspace:*
         version: link:../plugin-chapters
-      '@nanoplayer/plugin-h5p':
+      '@sweetamp/plugin-h5p':
         specifier: workspace:*
         version: link:../plugin-h5p
-      '@nanoplayer/plugin-media-session':
+      '@sweetamp/plugin-media-session':
         specifier: workspace:*
         version: link:../plugin-media-session
-      '@nanoplayer/plugin-pip':
+      '@sweetamp/plugin-pip':
         specifier: workspace:*
         version: link:../plugin-pip
-      '@nanoplayer/plugin-quality':
+      '@sweetamp/plugin-quality':
         specifier: workspace:*
         version: link:../plugin-quality
-      '@nanoplayer/plugin-resume':
+      '@sweetamp/plugin-resume':
         specifier: workspace:*
         version: link:../plugin-resume
-      '@nanoplayer/plugin-sign-language':
+      '@sweetamp/plugin-sign-language':
         specifier: workspace:*
         version: link:../plugin-sign-language
-      '@nanoplayer/plugin-thumbnails':
+      '@sweetamp/plugin-thumbnails':
         specifier: workspace:*
         version: link:../plugin-thumbnails
-      '@nanoplayer/plugin-time-links':
+      '@sweetamp/plugin-time-links':
         specifier: workspace:*
         version: link:../plugin-time-links
-      '@nanoplayer/plugin-transcript':
+      '@sweetamp/plugin-transcript':
         specifier: workspace:*
         version: link:../plugin-transcript
-      '@nanoplayer/plugin-xapi':
+      '@sweetamp/plugin-xapi':
         specifier: workspace:*
         version: link:../plugin-xapi
-      '@nanoplayer/ui':
+      '@sweetamp/ui':
         specifier: workspace:*
         version: link:../ui
     devDependencies:
@@ -233,7 +233,7 @@ importers:
 
   packages/engine-hls:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -246,7 +246,7 @@ importers:
 
   packages/playlist:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -256,7 +256,7 @@ importers:
 
   packages/plugin-analytics:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -266,7 +266,7 @@ importers:
 
   packages/plugin-audio-tracks:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -276,7 +276,7 @@ importers:
 
   packages/plugin-captions:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -286,7 +286,7 @@ importers:
 
   packages/plugin-cast:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -296,7 +296,7 @@ importers:
 
   packages/plugin-chapters:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -306,7 +306,7 @@ importers:
 
   packages/plugin-h5p:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -316,7 +316,7 @@ importers:
 
   packages/plugin-media-session:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -326,7 +326,7 @@ importers:
 
   packages/plugin-pip:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -336,7 +336,7 @@ importers:
 
   packages/plugin-quality:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -346,7 +346,7 @@ importers:
 
   packages/plugin-resume:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -356,7 +356,7 @@ importers:
 
   packages/plugin-sign-language:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -366,7 +366,7 @@ importers:
 
   packages/plugin-thumbnails:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -376,7 +376,7 @@ importers:
 
   packages/plugin-time-links:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -386,7 +386,7 @@ importers:
 
   packages/plugin-transcript:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -396,7 +396,7 @@ importers:
 
   packages/plugin-xapi:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -406,7 +406,7 @@ importers:
 
   packages/ui:
     dependencies:
-      '@nanoplayer/core':
+      '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:

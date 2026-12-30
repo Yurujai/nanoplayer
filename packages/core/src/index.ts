@@ -87,5 +87,5 @@ export type {
 } from './plugins.js';
 
 // --- entry point ------------------------------------------------------------
-export { create, NanoPlayer, registry, VERSION } from './nanoplayer.js';
-export type { CreateConfig } from './nanoplayer.js';
+export { create, SweetAmp, registry, VERSION } from './sweetamp.js';
+export type { CreateConfig } from './sweetamp.js';

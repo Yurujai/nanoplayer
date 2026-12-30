@@ -11,7 +11,7 @@
 import {
   icon, plugins, strings,
   type PluginContext, type PluginImpl, type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 strings.register('es', {
   'cast.start': 'Reproducir en otra pantalla',
@@ -148,7 +148,7 @@ class Cast implements PluginImpl {
     if (this.#removeNotice) return;
     const overlay = ui.addOverlay({ id: 'cast', position: 'center' });
     const notice = document.createElement('p');
-    notice.className = 'np__waiting-text';
+    notice.className = 'sa__waiting-text';
     notice.setAttribute('role', 'status');
     notice.textContent = text;
     overlay.element.appendChild(notice);

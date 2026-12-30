@@ -1,4 +1,4 @@
-import type { Player } from '@nanoplayer/core';
+import type { Player } from '@sweetamp/core';
 import { seekBy } from './seek.js';
 
 const SHORT_SEEK = 5;

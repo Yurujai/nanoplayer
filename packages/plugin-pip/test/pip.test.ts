@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   create, type BarControlDecl, type EngineFactory, type Manifest, type Player,
   type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import '../src/index.js';
 
 /** An engine that mounts a real `<video>` in its box. */

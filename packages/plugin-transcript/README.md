@@ -1,15 +1,15 @@
-# @nanoplayer/plugin-transcript
+# @sweetamp/plugin-transcript
 
-Interactive transcript for NanoPlayer: follow along, click to jump.
+Interactive transcript for SweetAmp: follow along, click to jump.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/ui @nanoplayer/plugin-transcript
+npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-transcript
 ```
 
 ```ts
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-transcript';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-transcript';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the manifest has caption tracks. `plugins: { transcript: false }` turns it off.
 
-Already included in [`@nanoplayer/bundle`](../bundle/).
+Already included in [`@sweetamp/bundle`](../bundle/).
 
 ## What it does
 

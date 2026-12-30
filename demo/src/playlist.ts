@@ -1,12 +1,12 @@
-import { create, type Manifest } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import { createPlaylist } from '@nanoplayer/playlist';
-import '@nanoplayer/plugin-captions';
-import '@nanoplayer/plugin-chapters';
-import '@nanoplayer/plugin-pip';
-import '@nanoplayer/plugin-media-session';
-import '@nanoplayer/plugin-transcript';
-import '@nanoplayer/plugin-thumbnails';
+import { create, type Manifest } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import { createPlaylist } from '@sweetamp/playlist';
+import '@sweetamp/plugin-captions';
+import '@sweetamp/plugin-chapters';
+import '@sweetamp/plugin-pip';
+import '@sweetamp/plugin-media-session';
+import '@sweetamp/plugin-transcript';
+import '@sweetamp/plugin-thumbnails';
 
 // The page lives under /playlist/ and the media at the site root.
 const MEDIA = '../media/';

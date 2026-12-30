@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Player, type EngineFactory, type Manifest } from '@nanoplayer/core';
+import { Player, type EngineFactory, type Manifest } from '@sweetamp/core';
 import { attachControls } from '../src/control-bar.js';
 import { injectStyles } from '../src/styles.js';
 import '../src/strings.js';
@@ -76,16 +76,16 @@ const mount = (manifest: Manifest = MANIFEST) => {
   return { p, engine: (id: string) => byId.get(id) };
 };
 
-const skipButton = () => host.querySelector<HTMLButtonElement>('button.np__skip')!;
+const skipButton = () => host.querySelector<HTMLButtonElement>('button.sa__skip')!;
 const announced = () => host.querySelector('[role="status"]')?.textContent ?? '';
-const progressRow = () => host.querySelector<HTMLInputElement>('.np__range')!.parentElement!;
-const timeText = () => host.querySelector('.np__time')?.textContent;
+const progressRow = () => host.querySelector<HTMLInputElement>('.sa__range')!.parentElement!;
+const timeText = () => host.querySelector('.sa__time')?.textContent;
 
 describe('chain · stage', () => {
   it('intro and outro go into the stage, after the streams', async () => {
     const { p } = mount();
     await p.play();
-    const order = [...host.querySelector('.np__stage')!.children]
+    const order = [...host.querySelector('.sa__stage')!.children]
       .map((c) => (c as HTMLElement).dataset['stream'] ?? (c as HTMLElement).dataset['bumper']);
     expect(order).toEqual(['cam', 'intro', 'outro']);
   });
@@ -116,7 +116,7 @@ describe('chain · skip intro', () => {
 
   it('comes before the bar in tab order', () => {
     mount();
-    const bar = host.querySelector('.np__bar')!;
+    const bar = host.querySelector('.sa__bar')!;
     expect(skipButton().compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { strings } from '@nanoplayer/core';
-import type { BarControlDecl } from '@nanoplayer/core';
+import { strings } from '@sweetamp/core';
+import type { BarControlDecl } from '@sweetamp/core';
 import { SettingsMenu } from '../src/settings-menu.js';
 import { injectStyles } from '../src/styles.js';
 import '../src/strings.js';
@@ -31,9 +31,9 @@ describe('SettingsMenu · contract with plugins', () => {
   });
 
   it('the hidden attribute really hides it', () => {
-    // `button.np__btn` declares inline-flex, which beat the attribute's display:none.
+    // `button.sa__btn` declares inline-flex, which beat the attribute's display:none.
     injectStyles(document);
-    host.classList.add('np');
+    host.classList.add('sa');
     const m = new SettingsMenu(host, t);
     expect(getComputedStyle(m.button).display).toBe('none');
     m.addPanel(panel('speed'));
@@ -70,7 +70,7 @@ describe('SettingsMenu · contract with plugins', () => {
     const m = new SettingsMenu(host, t);
     m.addPanel(panel('speed'));
     m.open();
-    host.querySelector<HTMLElement>('.np__menu-item--parent')?.click();
+    host.querySelector<HTMLElement>('.sa__menu-item--parent')?.click();
     const checked = host.querySelectorAll('[role="menuitemradio"][aria-checked="true"]');
     expect(checked).toHaveLength(1);
     expect(checked[0]?.textContent).toContain('A');
@@ -81,18 +81,18 @@ describe('SettingsMenu · contract with plugins', () => {
     const m = new SettingsMenu(host, t);
     m.addPanel(panel('speed', { onSelect }));
     m.open();
-    host.querySelector<HTMLElement>('.np__menu-item--parent')?.click();
+    host.querySelector<HTMLElement>('.sa__menu-item--parent')?.click();
     const options = host.querySelectorAll<HTMLElement>('[role="menuitemradio"]');
     options[1]?.click();
     expect(onSelect).toHaveBeenCalledWith('b');
-    expect(host.querySelector('.np__menu-back')).toBeNull();
+    expect(host.querySelector('.sa__menu-back')).toBeNull();
   });
 
   describe('groups', () => {
     const group = (over: Record<string, unknown> = {}) => ({
       id: 'style', label: 'Style', panels: [panel('size'), panel('color')], ...over,
     });
-    const press = (key: string) => host.querySelector('.np__menu')!
+    const press = (key: string) => host.querySelector('.sa__menu')!
       .dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 
     it('opens one level deeper and lists its panels with their values', () => {
@@ -101,7 +101,7 @@ describe('SettingsMenu · contract with plugins', () => {
       m.open();
       expect(host.querySelector('[role="menuitem"]')?.getAttribute('aria-label')).toBe('Style');
       host.querySelector<HTMLElement>('[data-panel="style"]')?.click();
-      const rows = [...host.querySelectorAll('.np__menu-item--parent')]
+      const rows = [...host.querySelectorAll('.sa__menu-item--parent')]
         .map((el) => el.getAttribute('aria-label'));
       expect(rows).toEqual(['size: A', 'color: A']);
     });
@@ -203,12 +203,12 @@ describe('panel slot', () => {
   };
 
   async function withBar() {
-    const { Player } = await import('@nanoplayer/core');
+    const { Player } = await import('@sweetamp/core');
     const { attachControls } = await import('../src/control-bar.js');
     const player = new Player({ container: host, manifest: MANIFEST });
     const bar = attachControls(player, { poster: false });
     // happy-dom lays out nothing: without width every bar button overflows to the menu.
-    const row = host.querySelector<HTMLElement>('.np__row:not(.np__row--progress)')!;
+    const row = host.querySelector<HTMLElement>('.sa__row:not(.sa__row--progress)')!;
     row.getBoundingClientRect = () => ({ width: 800, height: 40 }) as DOMRect;
     return { player, bar };
   }
@@ -253,19 +253,19 @@ describe('control bar · shape', () => {
   };
 
   it('a fixed aspect ratio shapes the player', async () => {
-    const { Player } = await import('@nanoplayer/core');
+    const { Player } = await import('@sweetamp/core');
     const { attachControls } = await import('../src/control-bar.js');
     attachControls(new Player({ container: host, manifest: MANIFEST }), { aspectRatio: '4:3' });
     expect(host.style.aspectRatio).toBe('4 / 3');
-    expect(host.classList.contains('np--ratio')).toBe(true);
+    expect(host.classList.contains('sa--ratio')).toBe(true);
   });
 
   it('ignores a ratio it cannot read', async () => {
-    const { Player } = await import('@nanoplayer/core');
+    const { Player } = await import('@sweetamp/core');
     const { attachControls } = await import('../src/control-bar.js');
     attachControls(new Player({ container: host, manifest: MANIFEST }), { aspectRatio: 'wide' });
     expect(host.style.aspectRatio).toBe('');
-    expect(host.classList.contains('np--ratio')).toBe(false);
+    expect(host.classList.contains('sa--ratio')).toBe(false);
   });
 });
 
@@ -276,25 +276,25 @@ describe('control bar · lifetime', () => {
   };
 
   it('goes with its player', async () => {
-    const { Player } = await import('@nanoplayer/core');
+    const { Player } = await import('@sweetamp/core');
     const { attachControls } = await import('../src/control-bar.js');
     const player = new Player({ container: host, manifest: MANIFEST });
     attachControls(player);
     player.destroy();
-    expect(host.querySelector('.np__bar')).toBeNull();
-    expect(host.querySelector('.np__stage')).toBeNull();
-    expect(host.classList.contains('np')).toBe(false);
+    expect(host.querySelector('.sa__bar')).toBeNull();
+    expect(host.querySelector('.sa__stage')).toBeNull();
+    expect(host.classList.contains('sa')).toBe(false);
     expect(host.getAttribute('role')).toBeNull();
   });
 
   it('removed alone, it hands the stream boxes back to the player', async () => {
-    const { Player } = await import('@nanoplayer/core');
+    const { Player } = await import('@sweetamp/core');
     const { attachControls } = await import('../src/control-bar.js');
     const box = document.createElement('div');
     box.dataset['stream'] = 'a';
     host.appendChild(box);
     const bar = attachControls(new Player({ container: host, manifest: MANIFEST }));
-    expect(box.parentElement?.classList.contains('np__stage')).toBe(true);
+    expect(box.parentElement?.classList.contains('sa__stage')).toBe(true);
     bar.destroy();
     expect(box.parentElement).toBe(host);
   });
@@ -302,12 +302,12 @@ describe('control bar · lifetime', () => {
 
 describe('plugin controls · focus', () => {
   it('keeps focus on a toggle pressed from the keyboard, though the bar is rebuilt', async () => {
-    const { Player } = await import('@nanoplayer/core');
+    const { Player } = await import('@sweetamp/core');
     const { attachControls } = await import('../src/control-bar.js');
     const bar = attachControls(new Player({ container: host, manifest: {
       id: 'x', streams: [{ id: 'a', role: 'presenter', audio: true, sources: [{ src: 'a.mp4', type: 'video/mp4' }] }],
     } }), { poster: false });
-    const row = host.querySelector<HTMLElement>('.np__row:not(.np__row--progress)')!;
+    const row = host.querySelector<HTMLElement>('.sa__row:not(.sa__row--progress)')!;
     row.getBoundingClientRect = () => ({ width: 800, height: 40 }) as DOMRect;
     let on = false;
     bar.addBarControl({

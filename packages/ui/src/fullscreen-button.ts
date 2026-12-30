@@ -1,4 +1,4 @@
-import type { Player, Translate } from '@nanoplayer/core';
+import type { Player, Translate } from '@sweetamp/core';
 import { createButton, Listeners } from './dom.js';
 import { ICONS } from './icons.js';
 

@@ -1,12 +1,12 @@
-# @nanoplayer/engine-hls
+# @sweetamp/engine-hls
 
 HLS engine on top of [hls.js](https://github.com/video-dev/hls.js). It is the
 second `MediaEngine` implementation, and proof the abstraction holds: you
 register it and that is all, without touching the core.
 
 ```ts
-import { createPlayer, nativeEngineFactory } from '@nanoplayer/core';
-import { enginesWithHls } from '@nanoplayer/engine-hls';
+import { createPlayer, nativeEngineFactory } from '@sweetamp/core';
+import { enginesWithHls } from '@sweetamp/engine-hls';
 
 createPlayer({
   container,
@@ -30,7 +30,7 @@ with not dragging the library along just in case.
 CDN's `window.Hls` for instance, build the factory with a loader:
 
 ```ts
-import { createHlsEngineFactory } from '@nanoplayer/engine-hls';
+import { createHlsEngineFactory } from '@sweetamp/engine-hls';
 
 const fromPage = createHlsEngineFactory(async () => window.Hls, {
   // Asked at each engine choice: false keeps it out, and the native engine plays.

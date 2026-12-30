@@ -6,7 +6,7 @@
  * docs/browser-quirks.md#native-captions-in-video). So the `<track>` stays in
  * `hidden` mode —the browser still parses WebVTT and handles timing— and the
  * text is drawn in a player-wide overlay. The OS caption preferences lost on
- * the way are made up for with a caption style panel and the `--np-cue-*` CSS
+ * the way are made up for with a caption style panel and the `--sa-cue-*` CSS
  * variables.
  *
  * Description tracks travel the same way but are read out, not drawn.
@@ -15,7 +15,7 @@ import {
   icon, plugins, strings,
   type PluginContext, type PluginImpl, type SettingsChoiceDecl, type TextTrackDef,
   type Translate, type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import { CHOICES, captionStyle, cssVariables, type CaptionStyleKey } from './style.js';
 import { OFF, TrackChoice, trackName } from './track-choice.js';
 
@@ -232,7 +232,7 @@ class Captions implements PluginImpl {
     const overlay = ui.addOverlay({ id: 'descriptions', position: 'fill' });
     this.#removeLayers.push(overlay.remove);
     const region = document.createElement('div');
-    region.className = 'np__sr';
+    region.className = 'sa__sr';
     region.setAttribute('aria-live', 'polite');
     overlay.element.appendChild(region);
     this.#announcer = region;
@@ -271,7 +271,7 @@ class Captions implements PluginImpl {
     if (!this.#inContent()) return;
     for (const cue of cues) {
       const line = document.createElement('div');
-      line.className = 'np__cue';
+      line.className = 'sa__cue';
       const vtt = cue as VTTCue & { getCueAsHTML?: () => DocumentFragment };
       if (typeof vtt.getCueAsHTML === 'function') line.appendChild(vtt.getCueAsHTML());
       else line.textContent = vtt.text ?? '';

@@ -5,7 +5,7 @@
  * with no dependencies: whoever opens it installs nothing, and there is no
  * external resource that could be missing.
  *
- *   node build.mjs   ->   dist/nanoplayer-probe.html
+ *   node build.mjs   ->   dist/sweetamp-probe.html
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +26,7 @@ const payload = { a: b64('probe-a.mp4'), b: b64('probe-b.mp4') };
 const out = html.replace(MARK, `const MEDIA_B64 = ${JSON.stringify(payload)};`);
 
 mkdirSync(join(DIR, 'dist'), { recursive: true });
-const dest = join(DIR, 'dist', 'nanoplayer-probe.html');
+const dest = join(DIR, 'dist', 'sweetamp-probe.html');
 writeFileSync(dest, out);
 
 const kb = (n) => (n / 1024).toFixed(0) + ' KB';

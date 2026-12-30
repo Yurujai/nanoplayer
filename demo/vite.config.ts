@@ -3,45 +3,45 @@ import { fileURLToPath } from 'node:url';
 
 // Points at the packages' source, not their build, so changes show up at once.
 export default defineConfig({
-  // Relative paths: on GitHub Pages the site lives under /nanoplayer/.
+  // Relative paths: on GitHub Pages the site lives under /sweetamp/.
   base: './',
   resolve: {
     alias: {
-      '@nanoplayer/core': fileURLToPath(new URL('../packages/core/src/index.ts', import.meta.url)),
-      '@nanoplayer/ui': fileURLToPath(new URL('../packages/ui/src/index.ts', import.meta.url)),
-      '@nanoplayer/engine-hls': fileURLToPath(
+      '@sweetamp/core': fileURLToPath(new URL('../packages/core/src/index.ts', import.meta.url)),
+      '@sweetamp/ui': fileURLToPath(new URL('../packages/ui/src/index.ts', import.meta.url)),
+      '@sweetamp/engine-hls': fileURLToPath(
         new URL('../packages/engine-hls/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-captions': fileURLToPath(
+      '@sweetamp/plugin-captions': fileURLToPath(
         new URL('../packages/plugin-captions/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-chapters': fileURLToPath(
+      '@sweetamp/plugin-chapters': fileURLToPath(
         new URL('../packages/plugin-chapters/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-pip': fileURLToPath(
+      '@sweetamp/plugin-pip': fileURLToPath(
         new URL('../packages/plugin-pip/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-audio-tracks': fileURLToPath(
+      '@sweetamp/plugin-audio-tracks': fileURLToPath(
         new URL('../packages/plugin-audio-tracks/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-media-session': fileURLToPath(
+      '@sweetamp/plugin-media-session': fileURLToPath(
         new URL('../packages/plugin-media-session/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-quality': fileURLToPath(
+      '@sweetamp/plugin-quality': fileURLToPath(
         new URL('../packages/plugin-quality/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-resume': fileURLToPath(
+      '@sweetamp/plugin-resume': fileURLToPath(
         new URL('../packages/plugin-resume/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-transcript': fileURLToPath(
+      '@sweetamp/plugin-transcript': fileURLToPath(
         new URL('../packages/plugin-transcript/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-thumbnails': fileURLToPath(
+      '@sweetamp/plugin-thumbnails': fileURLToPath(
         new URL('../packages/plugin-thumbnails/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-cast': fileURLToPath(
+      '@sweetamp/plugin-cast': fileURLToPath(
         new URL('../packages/plugin-cast/src/index.ts', import.meta.url)),
-      '@nanoplayer/playlist': fileURLToPath(
+      '@sweetamp/playlist': fileURLToPath(
         new URL('../packages/playlist/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-xapi': fileURLToPath(
+      '@sweetamp/plugin-xapi': fileURLToPath(
         new URL('../packages/plugin-xapi/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-analytics': fileURLToPath(
+      '@sweetamp/plugin-analytics': fileURLToPath(
         new URL('../packages/plugin-analytics/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-h5p': fileURLToPath(
+      '@sweetamp/plugin-h5p': fileURLToPath(
         new URL('../packages/plugin-h5p/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-time-links': fileURLToPath(
+      '@sweetamp/plugin-time-links': fileURLToPath(
         new URL('../packages/plugin-time-links/src/index.ts', import.meta.url)),
-      '@nanoplayer/plugin-sign-language': fileURLToPath(
+      '@sweetamp/plugin-sign-language': fileURLToPath(
         new URL('../packages/plugin-sign-language/src/index.ts', import.meta.url)),
     },
   },

@@ -1,6 +1,6 @@
 /**
  * UI slots: how a plugin contributes interface. The contract lives in the core
- * and the UI layer implements it, so a plugin depends on `@nanoplayer/core`
+ * and the UI layer implements it, so a plugin depends on `@sweetamp/core`
  * only. **The plugin declares; the UI builds**: plugins never inject DOM into
  * the bar, or tab order and accessibility guarantees would go with the first
  * third-party plugin.

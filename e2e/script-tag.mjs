@@ -10,7 +10,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 
-const IIFE = new URL('../packages/bundle/dist/nanoplayer.min.js', import.meta.url);
+const IIFE = new URL('../packages/bundle/dist/sweetamp.min.js', import.meta.url);
 const script = readFileSync(IIFE, 'utf8');
 // Stands in for the CDN: the same build, served locally so the check needs no network.
 const hlsBuild = readFileSync(createRequire(import.meta.url).resolve('hls.js/dist/hls.min.js'), 'utf8');
@@ -23,9 +23,9 @@ const PAGE = `<!doctype html>
 <meta charset="utf-8">
 <body>
 <div id="player" style="width:640px"></div>
-<script src="/nanoplayer.min.js"></script>
+<script src="/sweetamp.min.js"></script>
 <script>
-  window.__p = NanoPlayer.create('#player', { manifest: {
+  window.__p = SweetAmp.create('#player', { manifest: {
     id: 'x',
     streams: [{ id: 'cam', role: 'presenter', audio: true,
                 sources: [{ src: '/not-downloaded.mp4', type: 'video/mp4' }] }],
@@ -44,14 +44,14 @@ const hlsPage = (...streams) => `<!doctype html>
 <body>
 <div id="player" style="width:640px"></div>
 <script src="/hls.min.js"></script>
-<script src="/nanoplayer.min.js"></script>
+<script src="/sweetamp.min.js"></script>
 <script>
-  window.__p = NanoPlayer.create('#player', { manifest: { id: 'x', streams: ${JSON.stringify(streams)} } });
+  window.__p = SweetAmp.create('#player', { manifest: { id: 'x', streams: ${JSON.stringify(streams)} } });
 </script>
 </body></html>`;
 
 const server = createServer((req, res) => {
-  if (req.url === '/nanoplayer.min.js' || req.url === '/hls.min.js') {
+  if (req.url === '/sweetamp.min.js' || req.url === '/hls.min.js') {
     res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
     return res.end(req.url === '/hls.min.js' ? hlsBuild : script);
   }
@@ -86,11 +86,11 @@ await page.goto('http://127.0.0.1:5201/', { waitUntil: 'load' });
 
 console.log('\nOne <script> tag and three lines');
 check(errors.length === 0, 'the page throws no errors', errors[0] ?? '');
-check(await page.evaluate(() => typeof NanoPlayer === 'object'), 'defines the NanoPlayer global');
+check(await page.evaluate(() => typeof SweetAmp === 'object'), 'defines the SweetAmp global');
 check(await page.evaluate(() => !!window.__p), 'create() returns a player');
 
 console.log('\nAnd the controls come attached');
-const bars = await page.locator('.np__bar').count();
+const bars = await page.locator('.sa__bar').count();
 check(bars === 1, 'there is a control bar', `found: ${bars}`);
 
 const buttons = await page.locator('#player button').count();
@@ -116,7 +116,7 @@ if (!existsSync(new URL('presenter.m3u8', HLS_MEDIA))) {
   const hlsErrors = [];
   single.on('pageerror', (e) => hlsErrors.push(String(e)));
   await single.goto('http://127.0.0.1:5201/hls', { waitUntil: 'load' });
-  await single.click('.np__poster-play');
+  await single.click('.sa__poster-play');
   await single.waitForFunction(() => (window.__p.currentTime ?? 0) > 0.5, null, { timeout: 15000 })
     .catch(() => {});
   check(hlsErrors.length === 0, 'the page throws no errors', hlsErrors[0] ?? '');
@@ -132,10 +132,10 @@ if (!existsSync(new URL('presenter.m3u8', HLS_MEDIA))) {
   const dualErrors = [];
   dual.on('pageerror', (e) => dualErrors.push(String(e)));
   await dual.goto('http://127.0.0.1:5201/hls-dual', { waitUntil: 'load' });
-  await dual.click('.np__poster-play');
+  await dual.click('.sa__poster-play');
   // Several samples in a row: two videos drifting apart can still cross once.
   const together = (from) => dual.waitForFunction((min) => {
-    const times = [...document.querySelectorAll('.np video')].map((v) => v.currentTime);
+    const times = [...document.querySelectorAll('.sa video')].map((v) => v.currentTime);
     const ok = times.length === 2 && times.every((t) => t > min) && Math.abs(times[0] - times[1]) < 0.25;
     window.__inSync = ok ? (window.__inSync ?? 0) + 1 : 0;
     return window.__inSync >= 5 && times;

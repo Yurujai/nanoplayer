@@ -12,7 +12,7 @@ import {
   plugins, strings,
   type InteractiveAnnotation, type Manifest, type Player, type PluginContext, type PluginImpl,
   type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 strings.register('es', {
   'h5p.activity': 'Actividad',
@@ -106,27 +106,27 @@ class H5p implements PluginImpl {
     const overlay = ui.addOverlay({ id: 'h5p', position: 'fill', interactive: true });
 
     const dialog = document.createElement('div');
-    dialog.className = 'np-h5p';
+    dialog.className = 'sa-h5p';
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
     dialog.tabIndex = -1;
-    const titleId = `np-h5p-${Math.random().toString(36).slice(2)}`;
+    const titleId = `sa-h5p-${Math.random().toString(36).slice(2)}`;
     dialog.setAttribute('aria-labelledby', titleId);
 
     const header = document.createElement('div');
-    header.className = 'np-h5p__header';
+    header.className = 'sa-h5p__header';
     const title = document.createElement('h2');
-    title.className = 'np-h5p__title';
+    title.className = 'sa-h5p__title';
     title.id = titleId;
     title.textContent = activity.title;
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'np-h5p__continue';
+    button.className = 'sa-h5p__continue';
     button.textContent = continueLabel;
     header.append(title, button);
 
     const frame = document.createElement('iframe');
-    frame.className = 'np-h5p__frame';
+    frame.className = 'sa-h5p__frame';
     frame.title = activity.title;
     frame.src = activity.src;
     frame.allow = 'fullscreen';

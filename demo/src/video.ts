@@ -1,17 +1,17 @@
-import { create, type Manifest, type Player } from '@nanoplayer/core';
-import { attachControls, type ControlBar } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-captions';
-import '@nanoplayer/plugin-chapters';
-import '@nanoplayer/plugin-pip';
-import '@nanoplayer/plugin-audio-tracks';
-import '@nanoplayer/plugin-media-session';
-import '@nanoplayer/plugin-quality';
-import '@nanoplayer/plugin-resume';
-import '@nanoplayer/plugin-transcript';
-import '@nanoplayer/plugin-thumbnails';
-import '@nanoplayer/plugin-cast';
-import '@nanoplayer/plugin-time-links';
-import '@nanoplayer/plugin-sign-language';
+import { create, type Manifest, type Player } from '@sweetamp/core';
+import { attachControls, type ControlBar } from '@sweetamp/ui';
+import '@sweetamp/plugin-captions';
+import '@sweetamp/plugin-chapters';
+import '@sweetamp/plugin-pip';
+import '@sweetamp/plugin-audio-tracks';
+import '@sweetamp/plugin-media-session';
+import '@sweetamp/plugin-quality';
+import '@sweetamp/plugin-resume';
+import '@sweetamp/plugin-transcript';
+import '@sweetamp/plugin-thumbnails';
+import '@sweetamp/plugin-cast';
+import '@sweetamp/plugin-time-links';
+import '@sweetamp/plugin-sign-language';
 
 // The page lives under /video/ and the media at the site root.
 const MEDIA = '../media/';

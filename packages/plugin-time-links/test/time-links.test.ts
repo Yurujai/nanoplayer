@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type EngineFactory, type Manifest, type SettingsActionDecl, type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import { linkTo, parseTime, readLink } from '../src/index.js';
 
 describe('parseTime', () => {
@@ -51,7 +51,7 @@ async function mount(id: string, hash = '') {
   history.replaceState(null, '', `/lecture${hash}`);
   const host = document.createElement('div');
   document.body.appendChild(host);
-  const { create: fresh } = await import('@nanoplayer/core');
+  const { create: fresh } = await import('@sweetamp/core');
   const player = fresh(host, { manifest: lecture(id), engines, registry: false, lang: 'en' });
   players.push(player);
   await player.resolve();
@@ -126,7 +126,7 @@ describe('time links plugin', () => {
     history.replaceState(null, '', '/lecture#t=12:30');
     const host = document.createElement('div');
     document.body.appendChild(host);
-    const { create: fresh } = await import('@nanoplayer/core');
+    const { create: fresh } = await import('@sweetamp/core');
     const player = fresh(host, { manifest: { ...lecture('live'), live: true }, engines, registry: false });
     await player.resolve();
     await settle();

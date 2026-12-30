@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { create, plugins, type Manifest, type Player } from '@nanoplayer/core';
-import { attachControls, type ControlBar } from '@nanoplayer/ui';
+import { create, plugins, type Manifest, type Player } from '@sweetamp/core';
+import { attachControls, type ControlBar } from '@sweetamp/ui';
 import '../src/index.js';
 
 const CHAPTERS = [
@@ -42,9 +42,9 @@ function goTo(p: Player, t: number): void {
 }
 
 const marks = () =>
-  [...host.querySelectorAll<HTMLElement>('.np__mark')].map((m) => m.style.left);
-const progress = () => host.querySelector<HTMLInputElement>('.np__range')!;
-const segment = () => host.querySelector('.np__segment')?.textContent;
+  [...host.querySelectorAll<HTMLElement>('.sa__mark')].map((m) => m.style.left);
+const progress = () => host.querySelector<HTMLInputElement>('.sa__range')!;
+const segment = () => host.querySelector('.sa__segment')?.textContent;
 
 describe('chapters · progress bar', () => {
   it('activates only when the manifest has chapters', async () => {
@@ -72,7 +72,7 @@ describe('chapters · progress bar', () => {
     range.getBoundingClientRect = () => ({ left: 0, width: 400, top: 0, height: 6,
       right: 400, bottom: 6, x: 0, y: 0, toJSON() {} }) as DOMRect;
     range.dispatchEvent(new PointerEvent('pointermove', { clientX: 200 }));
-    const tip = host.querySelector<HTMLElement>('.np__tip')!;
+    const tip = host.querySelector<HTMLElement>('.sa__tip')!;
     expect(tip.hidden).toBe(false);
     expect(tip.textContent).toBe('0:20 · The first law');
     range.dispatchEvent(new PointerEvent('pointerleave'));

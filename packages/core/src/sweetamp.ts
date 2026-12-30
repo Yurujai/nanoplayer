@@ -3,9 +3,9 @@
  *
  * ```html
  * <div id="player"></div>
- * <script src="nanoplayer.min.js"></script>
+ * <script src="sweetamp.min.js"></script>
  * <script>
- *   NanoPlayer.create('#player', { manifest: '/api/video/123' });
+ *   SweetAmp.create('#player', { manifest: '/api/video/123' });
  * </script>
  * ```
  *
@@ -138,9 +138,9 @@ async function autoplay(player: Player, mode: true | 'muted' | 'any'): Promise<v
 
 /**
  * The global for the `<script>` case. No `export default`: mixing it with named
- * exports would make IIFE users write `NanoPlayer.default.create(...)`.
+ * exports would make IIFE users write `SweetAmp.default.create(...)`.
  */
-export const NanoPlayer = {
+export const SweetAmp = {
   VERSION,
   create,
   registry,

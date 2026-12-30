@@ -102,7 +102,7 @@ await page.goto(DEMO_URL, { waitUntil: 'load' });
 await audit('initial state (poster)');
 
 const posterButton = await page.evaluate(() => {
-  const b = document.querySelector('.np__poster-play');
+  const b = document.querySelector('.sa__poster-play');
   return b ? { tag: b.tagName.toLowerCase(), label: b.getAttribute('aria-label') } : null;
 });
 if (posterButton?.tag === 'button' && posterButton.label) {
@@ -116,8 +116,8 @@ const mp4Before = await page.evaluate(() => performance.getEntriesByType('resour
 if (mp4Before === 0) ok('no video downloaded while the poster is showing');
 else fail(`${mp4Before} video requests before any interaction`);
 
-await page.click('.np__poster-play');
-await page.waitForFunction(() => document.querySelectorAll('.np video').length > 0,
+await page.click('.sa__poster-play');
+await page.waitForFunction(() => document.querySelectorAll('.sa video').length > 0,
   null, { timeout: 20000 });
 await page.waitForTimeout(1200);
 await page.hover('#player');
@@ -127,29 +127,29 @@ await audit('with the control bar');
 /* --- settings menu, open -------------------------------------------------- */
 
 // Menu semantics only exist while it is open.
-await page.evaluate(() => document.querySelector('.np__btn--settings')?.focus());
+await page.evaluate(() => document.querySelector('.sa__btn--settings')?.focus());
 await page.keyboard.press('Enter');
 await page.waitForTimeout(300);
 await audit('settings menu open');
 
 console.log('\n[menu] WAI-ARIA menu button pattern');
 const menuRole = await page.evaluate(() =>
-  document.querySelector('.np__menu [role="menu"]') !== null);
+  document.querySelector('.sa__menu [role="menu"]') !== null);
 if (menuRole) ok('the container declares role="menu"');
 else fail('the menu does not declare role="menu"');
 
 const expanded = await page.evaluate(() =>
-  document.querySelector('.np__btn--settings')?.getAttribute('aria-expanded'));
+  document.querySelector('.sa__btn--settings')?.getAttribute('aria-expanded'));
 if (expanded === 'true') ok('aria-expanded reflects that it is open');
 else fail(`aria-expanded is "${expanded}" with the menu open`);
 
 const focusInside = await page.evaluate(() =>
-  !!document.activeElement?.closest('.np__menu'));
+  !!document.activeElement?.closest('.sa__menu'));
 if (focusInside) ok('focus enters the menu when it opens');
 else fail('focus did not enter the menu');
 
 const tabbables = await page.evaluate(() =>
-  [...document.querySelectorAll('.np__menu [role^="menuitem"]')]
+  [...document.querySelectorAll('.sa__menu [role^="menuitem"]')]
     .filter((el) => el.tabIndex === 0).length);
 if (tabbables === 1) ok('only one menu item is tabbable (roving tabindex)');
 else fail(`${tabbables} menu items are tabbable; should be 1`);
@@ -163,14 +163,14 @@ else fail('arrows do not move focus inside the menu');
 await page.keyboard.press('Enter');
 await page.waitForTimeout(250);
 const checked = await page.evaluate(() =>
-  document.querySelectorAll('.np__menu [role="menuitemradio"][aria-checked="true"]').length);
+  document.querySelectorAll('.sa__menu [role="menuitemradio"][aria-checked="true"]').length);
 if (checked === 1) ok('the active option is marked with aria-checked');
 else fail(`${checked} options marked with aria-checked; should be 1`);
 
 const clip = await page.evaluate(() => {
-  const m = document.querySelector('.np__menu');
-  const np = document.querySelector('.np');
-  const a = m.getBoundingClientRect(), b = np.getBoundingClientRect();
+  const m = document.querySelector('.sa__menu');
+  const sa = document.querySelector('.sa');
+  const a = m.getBoundingClientRect(), b = sa.getBoundingClientRect();
   return { overflows: a.top < b.top - 1, height: Math.round(a.height) };
 });
 if (!clip.overflows) ok(`the menu fits inside the player (${clip.height}px)`);
@@ -180,7 +180,7 @@ await page.keyboard.press('Escape');
 await page.keyboard.press('Escape');
 await page.waitForTimeout(250);
 const focusBack = await page.evaluate(() =>
-  document.activeElement?.classList.contains('np__btn--settings'));
+  document.activeElement?.classList.contains('sa__btn--settings'));
 if (focusBack) ok('closing returns focus to the gear');
 else fail('closing does not return focus to the button that opened the menu');
 
@@ -190,10 +190,10 @@ console.log('\n[keyboard] Tab walk');
 const focused = async () => page.evaluate(() => {
   const a = document.activeElement;
   if (!a) return null;
-  return { tag: a.tagName.toLowerCase(), label: a.getAttribute('aria-label'), inside: !!a.closest('.np') };
+  return { tag: a.tagName.toLowerCase(), label: a.getAttribute('aria-label'), inside: !!a.closest('.sa') };
 });
 
-await page.evaluate(() => document.querySelector('.np')?.focus());
+await page.evaluate(() => document.querySelector('.sa')?.focus());
 const reached = [];
 // A ceiling, not the expected count: the walk stops on leaving the player, and
 // each plugin button adds a stop.
@@ -244,37 +244,37 @@ if (!pluginControl) {
 /* --- keyboard operation --------------------------------------------------- */
 
 console.log('\n[keyboard] shortcuts');
-await page.evaluate(() => document.querySelector('.np')?.focus());
+await page.evaluate(() => document.querySelector('.sa')?.focus());
 
 await page.keyboard.press('Space');
 await page.waitForTimeout(700);
-const paused = await page.evaluate(() => document.querySelector('.np video')?.paused);
+const paused = await page.evaluate(() => document.querySelector('.sa video')?.paused);
 if (paused) ok('Space pauses playback');
 else fail('Space did not pause playback');
 await page.keyboard.press('Space');
 await page.waitForTimeout(500);
 
-const before = await page.evaluate(() => document.querySelector('.np video').currentTime);
+const before = await page.evaluate(() => document.querySelector('.sa video').currentTime);
 await page.keyboard.press('ArrowRight');
 await page.waitForTimeout(400);
-const after = await page.evaluate(() => document.querySelector('.np video').currentTime);
+const after = await page.evaluate(() => document.querySelector('.sa video').currentTime);
 if (after > before + 3) ok('Right arrow seeks forward');
 else fail(`Right arrow did not seek (${before.toFixed(2)} → ${after.toFixed(2)})`);
 
 await page.keyboard.press('m');
 await page.waitForTimeout(200);
 const muted = await page.evaluate(() =>
-  document.querySelector('.np__volume input').value === '0');
+  document.querySelector('.sa__volume input').value === '0');
 if (muted) ok('M mutes');
 else fail('M did not mute');
 
 /* --- focus is not lost ---------------------------------------------------- */
 
 console.log('\n[focus] the bar does not hide with focus inside');
-await page.evaluate(() => document.querySelector('.np__bar button')?.focus());
+await page.evaluate(() => document.querySelector('.sa__bar button')?.focus());
 await page.waitForTimeout(3200);   // longer than the inactivity timeout
 const visible = await page.evaluate(() => {
-  const bar = document.querySelector('.np__bar');
+  const bar = document.querySelector('.sa__bar');
   return Number(getComputedStyle(bar).opacity) > 0.5;
 });
 if (visible) ok('the bar stays visible with focus inside');

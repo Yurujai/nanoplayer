@@ -1,11 +1,11 @@
-import { create, type Manifest } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-captions';
-import '@nanoplayer/plugin-chapters';
-import type { AnalyticsConfig } from '@nanoplayer/plugin-analytics';
-import type { XapiConfig } from '@nanoplayer/plugin-xapi';
-import '@nanoplayer/plugin-analytics';
-import '@nanoplayer/plugin-xapi';
+import { create, type Manifest } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-captions';
+import '@sweetamp/plugin-chapters';
+import type { AnalyticsConfig } from '@sweetamp/plugin-analytics';
+import type { XapiConfig } from '@sweetamp/plugin-xapi';
+import '@sweetamp/plugin-analytics';
+import '@sweetamp/plugin-xapi';
 
 const manifest: Manifest = {
   id: 'analytics-demo',

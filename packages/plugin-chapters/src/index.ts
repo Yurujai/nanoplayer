@@ -6,7 +6,7 @@
 import {
   plugins, strings,
   type ChapterAnnotation, type Manifest, type PluginContext, type PluginImpl,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 strings.register('es', {
   'chapters.label': 'Capítulos',

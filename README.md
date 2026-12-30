@@ -1,4 +1,4 @@
-# NanoPlayer
+# SweetAmp
 
 Multi-stream, accessible and extensible web video player.
 
@@ -60,26 +60,26 @@ first time HLS has to play: whoever plays MP4 does not pay for it.
 
 | Package | |
 |---|---|
-| [`@nanoplayer/core`](packages/core/) | Manifest, lifecycle, engines, sync and plugins. No UI |
-| [`@nanoplayer/ui`](packages/ui/) | Accessible control bar, settings menu and layouts |
-| [`@nanoplayer/engine-hls`](packages/engine-hls/) | HLS engine on hls.js |
-| [`@nanoplayer/plugin-captions`](packages/plugin-captions/) | Captions |
-| [`@nanoplayer/plugin-chapters`](packages/plugin-chapters/) | Chapters: marks on the progress bar and a list in settings |
-| [`@nanoplayer/plugin-pip`](packages/plugin-pip/) | Picture in picture: the video in the browser's floating window |
-| [`@nanoplayer/plugin-audio-tracks`](packages/plugin-audio-tracks/) | Audio tracks: audio description and other languages, from the media |
-| [`@nanoplayer/plugin-media-session`](packages/plugin-media-session/) | Lock screen, headphones and media keys, with title, chapter and poster |
-| [`@nanoplayer/plugin-quality`](packages/plugin-quality/) | Quality: HLS levels or MP4 sources, or automatic |
-| [`@nanoplayer/plugin-resume`](packages/plugin-resume/) | Resume where the viewer left off, locally or through an LMS store |
-| [`@nanoplayer/plugin-transcript`](packages/plugin-transcript/) | Interactive transcript below the player: follow along, click to jump |
-| [`@nanoplayer/plugin-xapi`](packages/plugin-xapi/) | Progress and completion to the LMS, as xAPI Video Profile statements |
-| [`@nanoplayer/plugin-thumbnails`](packages/plugin-thumbnails/) | Thumbnails over the progress bar, from a WebVTT sprite file |
-| [`@nanoplayer/plugin-cast`](packages/plugin-cast/) | Chromecast and AirPlay through the Remote Playback API |
-| [`@nanoplayer/playlist`](packages/playlist/) | Several lectures in a row: previous, next, a list, and the next one at the end |
-| [`@nanoplayer/plugin-h5p`](packages/plugin-h5p/) | H5P activities at a time: the video pauses and the activity opens over it |
-| [`@nanoplayer/plugin-time-links`](packages/plugin-time-links/) | Open a lecture at a minute from a link, and copy a link to the current one |
-| [`@nanoplayer/plugin-sign-language`](packages/plugin-sign-language/) | Sign language interpreter: show or hide it, its corner and size, remembered |
-| [`@nanoplayer/plugin-analytics`](packages/plugin-analytics/) | Player events, milestones and time watched to any analytics destination |
-| [`@nanoplayer/bundle`](packages/bundle/) | All of the above in one file, for the `<script>` tag; hls.js comes from its own tag |
+| [`@sweetamp/core`](packages/core/) | Manifest, lifecycle, engines, sync and plugins. No UI |
+| [`@sweetamp/ui`](packages/ui/) | Accessible control bar, settings menu and layouts |
+| [`@sweetamp/engine-hls`](packages/engine-hls/) | HLS engine on hls.js |
+| [`@sweetamp/plugin-captions`](packages/plugin-captions/) | Captions |
+| [`@sweetamp/plugin-chapters`](packages/plugin-chapters/) | Chapters: marks on the progress bar and a list in settings |
+| [`@sweetamp/plugin-pip`](packages/plugin-pip/) | Picture in picture: the video in the browser's floating window |
+| [`@sweetamp/plugin-audio-tracks`](packages/plugin-audio-tracks/) | Audio tracks: audio description and other languages, from the media |
+| [`@sweetamp/plugin-media-session`](packages/plugin-media-session/) | Lock screen, headphones and media keys, with title, chapter and poster |
+| [`@sweetamp/plugin-quality`](packages/plugin-quality/) | Quality: HLS levels or MP4 sources, or automatic |
+| [`@sweetamp/plugin-resume`](packages/plugin-resume/) | Resume where the viewer left off, locally or through an LMS store |
+| [`@sweetamp/plugin-transcript`](packages/plugin-transcript/) | Interactive transcript below the player: follow along, click to jump |
+| [`@sweetamp/plugin-xapi`](packages/plugin-xapi/) | Progress and completion to the LMS, as xAPI Video Profile statements |
+| [`@sweetamp/plugin-thumbnails`](packages/plugin-thumbnails/) | Thumbnails over the progress bar, from a WebVTT sprite file |
+| [`@sweetamp/plugin-cast`](packages/plugin-cast/) | Chromecast and AirPlay through the Remote Playback API |
+| [`@sweetamp/playlist`](packages/playlist/) | Several lectures in a row: previous, next, a list, and the next one at the end |
+| [`@sweetamp/plugin-h5p`](packages/plugin-h5p/) | H5P activities at a time: the video pauses and the activity opens over it |
+| [`@sweetamp/plugin-time-links`](packages/plugin-time-links/) | Open a lecture at a minute from a link, and copy a link to the current one |
+| [`@sweetamp/plugin-sign-language`](packages/plugin-sign-language/) | Sign language interpreter: show or hide it, its corner and size, remembered |
+| [`@sweetamp/plugin-analytics`](packages/plugin-analytics/) | Player events, milestones and time watched to any analytics destination |
+| [`@sweetamp/bundle`](packages/bundle/) | All of the above in one file, for the `<script>` tag; hls.js comes from its own tag |
 
 ## What is missing
 
@@ -171,7 +171,7 @@ The accessibility audit runs on the demo's build, not on the dev server —
 auditing what is actually deployed is more faithful:
 
 ```bash
-pnpm --filter @nanoplayer/demo build
+pnpm --filter @sweetamp/demo build
 cd e2e && node a11y.mjs --serve ../demo/dist
 node keyboard.mjs --serve ../demo/dist
 node responsive.mjs --serve ../demo/dist
@@ -183,7 +183,7 @@ node chaining.mjs --serve ../demo/dist
 ```bash
 cd demo
 ./gen-media.sh     # generates the test videos with ffmpeg
-pnpm --filter @nanoplayer/demo dev      # http://localhost:5180
+pnpm --filter @sweetamp/demo dev      # http://localhost:5180
 ```
 
 It is the public website: a landing page explaining what the player is, a video
@@ -205,7 +205,7 @@ node measure.mjs        # automatic measurement
 # S2 — device probe
 cd spikes/s2-device-matrix
 ./gen-media.sh && pnpm install
-node build.mjs          # -> dist/nanoplayer-probe.html
+node build.mjs          # -> dist/sweetamp-probe.html
 node verify.mjs         # check the probe before handing it out
 
 # S5 — live dual stream
@@ -231,7 +231,7 @@ noticing, which is exactly what this project exists to prevent.
 
 [Apache-2.0](LICENSE). Permissive, with a patent grant.
 
-A deliberate choice: anyone can use NanoPlayer, modify it, build it into
+A deliberate choice: anyone can use SweetAmp, modify it, build it into
 proprietary products and sell it, without asking. In a web player adoption is
 the value, and legal friction is the first thing that rules an option out when
 someone evaluates what to integrate.

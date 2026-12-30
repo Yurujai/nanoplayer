@@ -1,16 +1,16 @@
-# @nanoplayer/playlist
+# @sweetamp/playlist
 
-Playlists for NanoPlayer: previous, next, a list, and the next video when one
+Playlists for SweetAmp: previous, next, a list, and the next video when one
 ends.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/ui @nanoplayer/playlist
+npm install @sweetamp/core @sweetamp/ui @sweetamp/playlist
 ```
 
 ```ts
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import { createPlaylist } from '@nanoplayer/playlist';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import { createPlaylist } from '@sweetamp/playlist';
 
 const list = createPlaylist('#player', {
   items: ['/api/video/1', { manifest: '/api/video/2', title: 'Entropy' }],
@@ -22,7 +22,7 @@ const list = createPlaylist('#player', {
 });
 ```
 
-With [`@nanoplayer/bundle`](../bundle/) it is `NanoPlayer.createPlaylist`, with
+With [`@sweetamp/bundle`](../bundle/) it is `SweetAmp.createPlaylist`, with
 no `create` to write.
 
 The bar gains previous and next, and the settings menu the list. A `title` is

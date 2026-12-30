@@ -3,7 +3,7 @@
  * been downloaded. The big button is also the user gesture that autoplay
  * policies require anyway.
  */
-import { hasEngine, type Player, type Translate } from '@nanoplayer/core';
+import { hasEngine, type Player, type Translate } from '@sweetamp/core';
 import { ICONS } from './icons.js';
 
 export class Poster {
@@ -22,11 +22,11 @@ export class Poster {
     const doc = this.#root.ownerDocument;
 
     this.#layer = doc.createElement('div');
-    this.#layer.className = 'np__poster';
+    this.#layer.className = 'sa__poster';
 
     this.#button = doc.createElement('button');
     this.#button.type = 'button';
-    this.#button.className = 'np__poster-play';
+    this.#button.className = 'sa__poster-play';
     this.#button.innerHTML = ICONS.play;
     this.#button.setAttribute('aria-label', this.#t('ui.poster.play'));
     this.#button.addEventListener('click', () => this.#start());
@@ -34,7 +34,7 @@ export class Poster {
     this.#layer.appendChild(this.#button);
     // Before the bar, so it comes first in tab order: it is the only visible
     // control at this point (test: "the poster button comes before the bar").
-    const bar = this.#root.querySelector('.np__bar');
+    const bar = this.#root.querySelector('.sa__bar');
     if (bar) this.#root.insertBefore(this.#layer, bar);
     else this.#root.appendChild(this.#layer);
 
@@ -50,14 +50,14 @@ export class Poster {
     this.#busy = true;
     this.#button.disabled = true;
     this.#button.setAttribute('aria-label', this.#t('ui.poster.loading'));
-    this.#layer.classList.add('np__poster--loading');
+    this.#layer.classList.add('sa__poster--loading');
     try {
       await this.#player.play();
     } catch {
       // The error travels on the bus; restore the button so the user can retry.
       this.#button.disabled = false;
       this.#button.setAttribute('aria-label', this.#t('ui.poster.play'));
-      this.#layer.classList.remove('np__poster--loading');
+      this.#layer.classList.remove('sa__poster--loading');
     } finally {
       this.#busy = false;
     }
@@ -66,7 +66,7 @@ export class Poster {
   #renderImage(): void {
     const src = this.#player.poster;
     if (src) this.#layer.style.backgroundImage = `url("${src.replace(/"/g, '%22')}")`;
-    this.#root.classList.toggle('np--no-poster', !src);
+    this.#root.classList.toggle('sa--no-poster', !src);
   }
 
   #render(): void {
@@ -78,10 +78,10 @@ export class Poster {
     // Audio only keeps the layer as a backdrop: removing it would leave a black box.
     const audioOnly = this.#player.audioOnly;
     this.#layer.hidden = hasMedia && !audioOnly;
-    this.#layer.classList.toggle('np__poster--backdrop', hasMedia && audioOnly);
+    this.#layer.classList.toggle('sa__poster--backdrop', hasMedia && audioOnly);
     this.#button.hidden = hasMedia && audioOnly;
-    this.#root.classList.toggle('np--audio-only', audioOnly);
-    this.#root.classList.toggle('np--with-poster', !hasMedia);
+    this.#root.classList.toggle('sa--audio-only', audioOnly);
+    this.#root.classList.toggle('sa--with-poster', !hasMedia);
     // Not while a play is starting: the lifecycle passes through states without
     // media on its way, and resetting here dropped the loading state at once.
     // The button looked idle for seconds and viewers pressed it again
@@ -89,7 +89,7 @@ export class Poster {
     if (!hasMedia && !this.#busy) {
       this.#button.disabled = false;
       this.#button.setAttribute('aria-label', this.#t('ui.poster.play'));
-      this.#layer.classList.remove('np__poster--loading');
+      this.#layer.classList.remove('sa__poster--loading');
     }
   }
 
@@ -97,6 +97,6 @@ export class Poster {
     for (const off of this.#unsubscribe) off();
     this.#unsubscribe = [];
     this.#layer.remove();
-    this.#root.classList.remove('np--with-poster');
+    this.#root.classList.remove('sa--with-poster');
   }
 }

@@ -9,7 +9,7 @@ import {
   AUTO_QUALITY, hasMse, isHlsType, MediaElementEngine, playerError,
   type AttachOptions, type AudioTrackInfo, type Confidence, type EngineFactory, type MediaEngine,
   type PlayerError, type QualityInfo, type Source, type Stream,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import type HlsType from 'hls.js';
 
 type Hls = HlsType;

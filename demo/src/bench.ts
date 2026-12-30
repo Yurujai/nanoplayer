@@ -1,14 +1,14 @@
 import {
   createPlayer, nativeEngineFactory, plugins, type Manifest, type Player,
-} from '@nanoplayer/core';
-import { enginesWithHls } from '@nanoplayer/engine-hls';
-import { attachControls, type ControlBar } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-captions';
-import '@nanoplayer/plugin-chapters';
-import '@nanoplayer/plugin-pip';
-import '@nanoplayer/plugin-audio-tracks';
-import '@nanoplayer/plugin-media-session';
-import '@nanoplayer/plugin-quality';
+} from '@sweetamp/core';
+import { enginesWithHls } from '@sweetamp/engine-hls';
+import { attachControls, type ControlBar } from '@sweetamp/ui';
+import '@sweetamp/plugin-captions';
+import '@sweetamp/plugin-chapters';
+import '@sweetamp/plugin-pip';
+import '@sweetamp/plugin-audio-tracks';
+import '@sweetamp/plugin-media-session';
+import '@sweetamp/plugin-quality';
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 

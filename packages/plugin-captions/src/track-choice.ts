@@ -1,4 +1,4 @@
-import type { TextTrackDef } from '@nanoplayer/core';
+import type { TextTrackDef } from '@sweetamp/core';
 
 export const OFF = '__off__';
 

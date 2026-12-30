@@ -1,12 +1,12 @@
 {
-  "name": "nanoplayer-monorepo",
+  "name": "sweetamp-monorepo",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "pnpm -r build",
     "test": "vitest run",
     "typecheck": "pnpm -r typecheck",
-    "a11y": "pnpm --filter @nanoplayer/e2e a11y"
+    "a11y": "pnpm --filter @sweetamp/e2e a11y"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

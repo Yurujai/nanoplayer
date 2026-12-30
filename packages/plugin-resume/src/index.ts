@@ -10,7 +10,7 @@
 import {
   plugins, strings,
   type PluginContext, type PluginImpl, type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 strings.register('es', {
   'resume.notice': 'Continuando desde {time}',
@@ -46,7 +46,7 @@ const finished = (time: number, duration: number) =>
 const SAVE_EVERY = 5;
 const NOTICE_MS = 5000;
 
-const STORAGE_KEY = 'nanoplayer:positions';
+const STORAGE_KEY = 'sweetamp:positions';
 /** One key for all, pruned, so a site with thousands of lectures does not fill the quota. */
 const KEEP = 100;
 
@@ -197,7 +197,7 @@ class Resume implements PluginImpl {
   #notice(ui: UiSlots, text: string): void {
     const overlay = ui.addOverlay({ id: 'resume', position: 'fill' });
     const notice = document.createElement('p');
-    notice.className = 'np__notice';
+    notice.className = 'sa__notice';
     notice.setAttribute('role', 'status');
     notice.textContent = text;
     overlay.element.appendChild(notice);

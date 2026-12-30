@@ -1,4 +1,4 @@
-import type { Player, Translate } from '@nanoplayer/core';
+import type { Player, Translate } from '@sweetamp/core';
 import { createButton, createRange, Listeners } from './dom.js';
 import { formatPercent } from './format.js';
 import { ICONS } from './icons.js';
@@ -23,7 +23,7 @@ export class VolumeControl {
     this.#slider = createRange(doc, t('ui.volume'), 0, 1, 0.01);
     this.#slider.value = '1';
     this.element = doc.createElement('div');
-    this.element.className = 'np__volume';
+    this.element.className = 'sa__volume';
     this.element.append(this.#button, this.#slider);
 
     this.#listeners.on(this.#button, 'click', () => this.toggleMute());
@@ -84,6 +84,6 @@ export class VolumeControl {
     this.#button.innerHTML = muted ? ICONS.volumeMuted : v < 0.5 ? ICONS.volumeLow : ICONS.volumeHigh;
     this.#button.setAttribute('aria-label', muted ? this.t('ui.unmute') : this.t('ui.mute'));
     this.#slider.setAttribute('aria-valuetext', formatPercent(v, this.t.lang));
-    this.#slider.style.setProperty('--np-progress', `${v * 100}%`);
+    this.#slider.style.setProperty('--sa-progress', `${v * 100}%`);
   }
 }

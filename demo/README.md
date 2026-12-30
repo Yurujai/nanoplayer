@@ -21,7 +21,7 @@ fall behind.
 ```bash
 ./gen-media.sh     # needs ffmpeg; generates the videos with a burned-in timecode
 pnpm install
-pnpm --filter @nanoplayer/demo dev    # http://localhost:5180
+pnpm --filter @sweetamp/demo dev    # http://localhost:5180
 ```
 
 The site points at the packages' **source**, not their build: changes show up

@@ -1,15 +1,15 @@
-# @nanoplayer/plugin-quality
+# @sweetamp/plugin-quality
 
-Quality picker for NanoPlayer: HLS levels or MP4 sources, or automatic.
+Quality picker for SweetAmp: HLS levels or MP4 sources, or automatic.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/ui @nanoplayer/plugin-quality
+npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-quality
 ```
 
 ```ts
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-quality';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-quality';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when there are two or more qualities. `plugins: { quality: false }` turns it off.
 
-Already included in [`@nanoplayer/bundle`](../bundle/).
+Already included in [`@sweetamp/bundle`](../bundle/).
 
 ## What it does
 

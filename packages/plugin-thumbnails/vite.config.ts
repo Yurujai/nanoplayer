@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 export default defineConfig({
   resolve: {
     alias: {
-      '@nanoplayer/core': fileURLToPath(new URL('../core/src/index.ts', import.meta.url)),
+      '@sweetamp/core': fileURLToPath(new URL('../core/src/index.ts', import.meta.url)),
     },
   },
   build: {
@@ -15,7 +15,7 @@ export default defineConfig({
     },
     // Core stays external: bundling it gives each package its own plugin
     // registry singleton, and plugins silently never activate (e2e dist.mjs).
-    rollupOptions: { external: ['@nanoplayer/core'] },
+    rollupOptions: { external: ['@sweetamp/core'] },
     sourcemap: true,
     target: 'es2022',
   },

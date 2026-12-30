@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const DIR = fileURLToPath(new URL('.', import.meta.url));
-const FILE = DIR + 'dist/nanoplayer-probe.html';
+const FILE = DIR + 'dist/sweetamp-probe.html';
 const PORT = 8123;
 
 const body = readFileSync(FILE);

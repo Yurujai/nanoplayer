@@ -7,7 +7,7 @@ import {
   icon, parseVtt, plugins, strings,
   type Player, type PluginContext, type PluginImpl, type TextTrackDef, type Translate,
   type VttCue,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 
 strings.register('es', {
@@ -110,21 +110,21 @@ class TranscriptView {
   ) {
     this.#track = initial;
     this.element = document.createElement('div');
-    this.element.className = 'np-transcript';
+    this.element.className = 'sa-transcript';
 
     const header = document.createElement('div');
-    header.className = 'np-transcript__header';
+    header.className = 'sa-transcript__header';
     const title = document.createElement('h2');
-    title.className = 'np-transcript__title';
+    title.className = 'sa-transcript__title';
     title.textContent = t('transcript.label');
     header.appendChild(title);
     if (tracks.length > 1) header.appendChild(this.#languagePicker(tracks));
 
     this.#status = document.createElement('p');
-    this.#status.className = 'np-transcript__status';
+    this.#status.className = 'sa-transcript__status';
     this.#status.setAttribute('role', 'status');
     this.#list = document.createElement('ol');
-    this.#list.className = 'np-transcript__list';
+    this.#list.className = 'sa-transcript__list';
     this.#list.setAttribute('aria-label', t('transcript.label'));
     this.element.append(header, this.#status, this.#list);
 
@@ -212,10 +212,10 @@ class TranscriptView {
       const item = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'np-transcript__cue';
+      button.className = 'sa-transcript__cue';
       button.tabIndex = i === 0 ? 0 : -1;
       const time = document.createElement('span');
-      time.className = 'np-transcript__time';
+      time.className = 'sa-transcript__time';
       time.textContent = clockTime(cue.start);
       const text = document.createElement('span');
       text.textContent = cue.text;

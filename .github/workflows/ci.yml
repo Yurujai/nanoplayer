@@ -19,6 +19,10 @@ jobs:
           node-version: '24'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Renamed before the first release: a leftover would ship a broken import,
+      # an unstyled class or a storage key nobody reads.
+      - name: No trace of the old name
+        run: "! git grep -niP 'nano[-_ ]?player|(?<![a-z0-9_])np(__|-)' -- ':!.github'"
       - run: pnpm typecheck
       - run: pnpm test
 
@@ -67,7 +71,7 @@ jobs:
       # Audit the BUILD, served by the script itself: a background dev server
       # inside an Actions step is fragile.
       - name: Build the demo
-        run: pnpm --filter @nanoplayer/demo build
+        run: pnpm --filter @sweetamp/demo build
 
       - name: Audit accessibility
         run: node a11y.mjs --serve ../demo/dist

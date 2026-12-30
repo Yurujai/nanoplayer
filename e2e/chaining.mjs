@@ -66,8 +66,8 @@ const waitPhase = (page, target, timeout) => page
 async function start(page) {
   await page.goto(PAGE, { waitUntil: 'load' });
   await page.click('label:has(#bumpers)');
-  await page.waitForSelector('#player .np__poster-play');
-  await page.click('#player .np__poster-play');
+  await page.waitForSelector('#player .sa__poster-play');
+  await page.click('#player .sa__poster-play');
 }
 
 for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
@@ -136,7 +136,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
   console.log(`[${name}] skipping the intro`);
   await start(page);
   await waitPhase(page, 'intro', 5000);
-  await page.click('#player .np__skip');
+  await page.click('#player .sa__skip');
   check(await waitPhase(page, 'main', 3000), 'the skip button goes straight to the content');
   check(await page.evaluate(() => document.activeElement === document.querySelector('#player')),
     'focus stays in the player after the button disappears');

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { create, type EngineFactory, type Manifest, type Player, type UiSlots } from '@nanoplayer/core';
+import { create, type EngineFactory, type Manifest, type Player, type UiSlots } from '@sweetamp/core';
 import {
   clockTime, localPositionStore, shouldResume, type PositionStore, type SavedPosition,
 } from '../src/index.js';

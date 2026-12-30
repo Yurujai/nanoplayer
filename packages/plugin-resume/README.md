@@ -1,15 +1,15 @@
-# @nanoplayer/plugin-resume
+# @sweetamp/plugin-resume
 
-Resume playback in NanoPlayer where the viewer left off, locally or through your own store.
+Resume playback in SweetAmp where the viewer left off, locally or through your own store.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/ui @nanoplayer/plugin-resume
+npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-resume
 ```
 
 ```ts
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-resume';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-resume';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself for recorded video. `plugins: { resume: false }` turns it off.
 
-Already included in [`@nanoplayer/bundle`](../bundle/).
+Already included in [`@sweetamp/bundle`](../bundle/).
 
 ## What it does
 

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Player as RealPlayer, type Manifest, type Player } from '@nanoplayer/core';
+import { Player as RealPlayer, type Manifest, type Player } from '@sweetamp/core';
 import { AutoHide } from '../src/auto-hide.js';
 import { attachControls } from '../src/control-bar.js';
 import { VideoGestures } from '../src/video-gestures.js';
@@ -31,7 +31,7 @@ function setup(phase: 'intro' | 'main' = 'main', menuOpen = false) {
     stage.dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true }));
     stage.dispatchEvent(new MouseEvent('click', { clientX: x, bubbles: true }));
   };
-  const hint = () => root.querySelector<HTMLElement>('.np__seek-hint')!;
+  const hint = () => root.querySelector<HTMLElement>('.sa__seek-hint')!;
   return { player, actions, gestures, tap, hint };
 }
 
@@ -107,7 +107,7 @@ describe('AutoHide · focus', () => {
     root.tabIndex = 0;
     root.focus();
     new AutoHide(root, 1000, () => true).sleep();
-    expect(root.classList.contains('np--inactive')).toBe(true);
+    expect(root.classList.contains('sa--inactive')).toBe(true);
   });
 
   it('a control inside holding focus does', () => {
@@ -115,7 +115,7 @@ describe('AutoHide · focus', () => {
     root.appendChild(button);
     button.focus();
     new AutoHide(root, 1000, () => true).sleep();
-    expect(root.classList.contains('np--inactive')).toBe(false);
+    expect(root.classList.contains('sa--inactive')).toBe(false);
   });
 });
 
@@ -133,7 +133,7 @@ describe('control bar · touch', () => {
     const player = new RealPlayer({ container: host, manifest });
     vi.spyOn(player, 'paused', 'get').mockReturnValue(false);
     attachControls(player, { poster: false });
-    const stageEl = host.querySelector<HTMLElement>('.np__stage')!;
+    const stageEl = host.querySelector<HTMLElement>('.sa__stage')!;
     let clock = 0;
     vi.spyOn(performance, 'now').mockImplementation(() => clock);
     const tap = () => {
@@ -147,10 +147,10 @@ describe('control bar · touch', () => {
     // Pointer focus is not keyboard focus; happy-dom says it always is.
     const matches = host.matches.bind(host);
     vi.spyOn(host, 'matches').mockImplementation((q) => q !== ':focus-visible' && matches(q));
-    host.classList.add('np--inactive');
+    host.classList.add('sa--inactive');
     tap();
-    expect(host.classList.contains('np--inactive'), 'shown').toBe(false);
+    expect(host.classList.contains('sa--inactive'), 'shown').toBe(false);
     tap();
-    expect(host.classList.contains('np--inactive'), 'hidden').toBe(true);
+    expect(host.classList.contains('sa--inactive'), 'hidden').toBe(true);
   });
 });

@@ -12,7 +12,7 @@
  * It carries no personal data: a random id per session, the video's `id`, and
  * whatever the integrator adds in `context`.
  */
-import { plugins, type CoreEvents, type PluginContext, type PluginImpl } from '@nanoplayer/core';
+import { plugins, type CoreEvents, type PluginContext, type PluginImpl } from '@sweetamp/core';
 
 export interface AnalyticsEvent {
   type: string;

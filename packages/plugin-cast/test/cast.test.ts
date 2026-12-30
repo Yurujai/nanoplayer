@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   create, type BarControlDecl, type EngineFactory, type Manifest, type Player, type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import '../src/index.js';
 
 /** The browser's RemotePlayback: it reports devices and connection as they come and go. */

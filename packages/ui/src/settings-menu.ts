@@ -5,7 +5,7 @@
  * Escape going back one panel before closing. Panels are declared, never
  * drawn by whoever adds them, so the accessibility holds for third-party plugins.
  */
-import type { Translate } from '@nanoplayer/core';
+import type { Translate } from '@sweetamp/core';
 import { ICONS } from './icons.js';
 
 export interface SettingsOption {
@@ -71,7 +71,7 @@ export class SettingsMenu {
 
     this.#button = doc.createElement('button');
     this.#button.type = 'button';
-    this.#button.className = 'np__btn np__btn--settings';
+    this.#button.className = 'sa__btn sa__btn--settings';
     this.#button.innerHTML = ICONS.settings;
     this.#button.setAttribute('aria-label', this.#t('ui.settings.label'));
     this.#button.setAttribute('aria-haspopup', 'true');
@@ -80,11 +80,11 @@ export class SettingsMenu {
     this.#button.hidden = true;
 
     this.#popup = doc.createElement('div');
-    this.#popup.className = 'np__menu';
+    this.#popup.className = 'sa__menu';
     this.#popup.hidden = true;
 
     const wrapper = doc.createElement('div');
-    wrapper.className = 'np__menu-anchor';
+    wrapper.className = 'sa__menu-anchor';
     wrapper.append(this.#button, this.#popup);
     host.appendChild(wrapper);
 
@@ -164,14 +164,14 @@ export class SettingsMenu {
    * clipped with options out of reach.
    */
   #place(): void {
-    const root = this.#button.closest('.np') as HTMLElement | null;
+    const root = this.#button.closest('.sa') as HTMLElement | null;
     if (!root) return;
     if (this.#popup.parentElement !== root) root.appendChild(this.#popup);
     const box = root.getBoundingClientRect();
-    const row = (this.#button.closest('.np__row') as HTMLElement | null) ?? this.#button;
+    const row = (this.#button.closest('.sa__row') as HTMLElement | null) ?? this.#button;
     const above = row.getBoundingClientRect().top - box.top - MENU_GAP * 2;
     const sheet = above < MIN_MENU_HEIGHT;
-    this.#popup.classList.toggle('np__menu--sheet', sheet);
+    this.#popup.classList.toggle('sa__menu--sheet', sheet);
     this.#popup.style.bottom = sheet ? '' : `${box.bottom - row.getBoundingClientRect().top + MENU_GAP}px`;
     this.#popup.style.maxHeight = sheet ? '' : `${above}px`;
   }
@@ -201,10 +201,10 @@ export class SettingsMenu {
         for (const option of panel.options) {
           const item = doc.createElement('button');
           item.type = 'button';
-          item.className = 'np__menu-item';
+          item.className = 'sa__menu-item';
           item.setAttribute('role', 'menuitemradio');
           item.setAttribute('aria-checked', String(option.value === current));
-          item.innerHTML = `<span class="np__menu-tick" aria-hidden="true">` +
+          item.innerHTML = `<span class="sa__menu-tick" aria-hidden="true">` +
             `${option.value === current ? '✓' : ''}</span><span>${option.label}</span>`;
           item.addEventListener('click', () => {
             panel.onSelect(option.value);
@@ -248,9 +248,9 @@ export class SettingsMenu {
   #backItem(label: string): HTMLElement {
     const back = this.#popup.ownerDocument.createElement('button');
     back.type = 'button';
-    back.className = 'np__menu-back';
+    back.className = 'sa__menu-back';
     back.setAttribute('role', 'menuitem');
-    back.innerHTML = `<span class="np__menu-chevron" aria-hidden="true">‹</span>` +
+    back.innerHTML = `<span class="sa__menu-chevron" aria-hidden="true">‹</span>` +
       `<span>${label}</span>`;
     back.setAttribute('aria-label', `${this.#t('ui.settings.back')}: ${label}`);
     back.addEventListener('click', () => this.#back());
@@ -260,7 +260,7 @@ export class SettingsMenu {
   #resetItem(onReset: () => void): HTMLElement {
     const item = this.#popup.ownerDocument.createElement('button');
     item.type = 'button';
-    item.className = 'np__menu-item';
+    item.className = 'sa__menu-item';
     item.setAttribute('role', 'menuitem');
     item.textContent = this.#t('ui.settings.reset');
     item.addEventListener('click', () => {
@@ -278,7 +278,7 @@ export class SettingsMenu {
     if (isAction(panel)) {
       const item = doc.createElement('button');
       item.type = 'button';
-      item.className = 'np__menu-item';
+      item.className = 'sa__menu-item';
       item.dataset['panel'] = panel.id;
       item.setAttribute('role', 'menuitem');
       item.textContent = panel.label;
@@ -293,14 +293,14 @@ export class SettingsMenu {
       : panel.options.find((o) => o.value === panel.getValue());
     const item = doc.createElement('button');
     item.type = 'button';
-    item.className = 'np__menu-item np__menu-item--parent';
+    item.className = 'sa__menu-item sa__menu-item--parent';
     item.dataset['panel'] = panel.id;
     item.setAttribute('role', 'menuitem');
     item.setAttribute('aria-haspopup', 'true');
     // The space keeps the visible text matching the accessible name; e2e/a11y.mjs checks it.
     item.innerHTML = `<span>${panel.label}</span> ` +
-      `<span class="np__menu-value">${current?.label ?? ''}` +
-      `<span class="np__menu-chevron" aria-hidden="true">›</span></span>`;
+      `<span class="sa__menu-value">${current?.label ?? ''}` +
+      `<span class="sa__menu-chevron" aria-hidden="true">›</span></span>`;
     // The current value is part of the accessible name, so it is known without opening the panel.
     item.setAttribute('aria-label', current ? `${panel.label}: ${current.label}` : panel.label);
     item.addEventListener('click', () => this.#enter(panel.id));

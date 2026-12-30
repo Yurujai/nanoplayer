@@ -2,7 +2,7 @@
  * The bar's icons, drawn with the shared rules in the core's `icon`: filled
  * and rounded, details in a thick round stroke.
  */
-import { icon } from '@nanoplayer/core';
+import { icon } from '@sweetamp/core';
 
 const { svg, solid, line, cut } = icon;
 

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   create, type EngineFactory, type Manifest, type Player, type SettingsChoiceDecl,
   type SettingsGroupDecl, type SettingsPanelDecl, type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import '../src/index.js';
 import { captionStyle, cssVariables, DEFAULT_STYLE } from '../src/style.js';
 
@@ -112,7 +112,7 @@ describe('caption style', () => {
 
   it('keeps the default background colour when only the opacity changes', () => {
     const vars = cssVariables({ ...DEFAULT_STYLE, opacity: '50' });
-    expect(vars['--np-cue-bg']).toBe('rgba(0,0,0,0.5)');
+    expect(vars['--sa-cue-bg']).toBe('rgba(0,0,0,0.5)');
   });
 
   it('offers every setting in one group with a reset', async () => {
@@ -127,8 +127,8 @@ describe('caption style', () => {
     const ui = await mountWithUi();
     ui.choice('size').onSelect('150');
     ui.choice('color').onSelect('yellow');
-    expect(ui.layer.style.getPropertyValue('--np-cue-scale')).toBe('1.5');
-    expect(ui.layer.style.getPropertyValue('--np-cue-color')).toBe('rgb(255,255,0)');
+    expect(ui.layer.style.getPropertyValue('--sa-cue-scale')).toBe('1.5');
+    expect(ui.layer.style.getPropertyValue('--sa-cue-color')).toBe('rgb(255,255,0)');
     expect(ui.choice('size').getValue()).toBe('150');
   });
 
@@ -136,25 +136,25 @@ describe('caption style', () => {
     const ui = await mountWithUi();
     ui.choice('edge').onSelect('outline');
     ui.group().onReset?.();
-    expect(ui.layer.style.getPropertyValue('--np-cue-edge')).toBe('');
+    expect(ui.layer.style.getPropertyValue('--sa-cue-edge')).toBe('');
   });
 
   it('one choice reaches every player on the page', async () => {
     const first = await mountWithUi();
     const second = await mountWithUi();
     first.choice('font').onSelect('mono');
-    expect(second.layer.style.getPropertyValue('--np-cue-font')).toContain('monospace');
+    expect(second.layer.style.getPropertyValue('--sa-cue-font')).toContain('monospace');
   });
 
   it('is remembered between visits', async () => {
     (await mountWithUi()).choice('size').onSelect('200');
     captionStyle.reload();
     const ui = await mountWithUi();
-    expect(ui.layer.style.getPropertyValue('--np-cue-scale')).toBe('2');
+    expect(ui.layer.style.getPropertyValue('--sa-cue-scale')).toBe('2');
   });
 
   it('ignores stored values it does not know', () => {
-    localStorage.setItem('nanoplayer:caption-style', JSON.stringify({ size: '9000', color: 'red' }));
+    localStorage.setItem('sweetamp:caption-style', JSON.stringify({ size: '9000', color: 'red' }));
     captionStyle.reload();
     expect(captionStyle.get()).toEqual({ ...DEFAULT_STYLE, color: 'red' });
   });
@@ -164,7 +164,7 @@ describe('caption style', () => {
     vi.stubGlobal('localStorage', { ...memoryStorage(), getItem: blocked, setItem: blocked });
     const ui = await mountWithUi();
     ui.choice('color').onSelect('cyan');
-    expect(ui.layer.style.getPropertyValue('--np-cue-color')).toBe('rgb(0,255,255)');
+    expect(ui.layer.style.getPropertyValue('--sa-cue-color')).toBe('rgb(0,255,255)');
   });
 });
 
@@ -245,7 +245,7 @@ describe('text descriptions', () => {
     const region = overlays.get('descriptions')!.querySelector('[aria-live]')!;
     expect(region.getAttribute('aria-live')).toBe('polite');
     expect(region.textContent).toBe('A graph of pressure against volume.');
-    expect(region.className, 'visually hidden').toBe('np__sr');
+    expect(region.className, 'visually hidden').toBe('sa__sr');
     expect(overlays.get('captions')!.textContent, 'not mixed into the captions').toBe('');
   });
 

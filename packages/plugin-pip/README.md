@@ -1,15 +1,15 @@
-# @nanoplayer/plugin-pip
+# @sweetamp/plugin-pip
 
-Picture in picture for NanoPlayer: the video in the browser's floating window.
+Picture in picture for SweetAmp: the video in the browser's floating window.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/ui @nanoplayer/plugin-pip
+npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-pip
 ```
 
 ```ts
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-pip';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-pip';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself for anything with video. `plugins: { pip: false }` turns it off.
 
-Already included in [`@nanoplayer/bundle`](../bundle/).
+Already included in [`@sweetamp/bundle`](../bundle/).
 
 ## What it does
 

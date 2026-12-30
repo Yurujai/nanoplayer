@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { type EngineFactory, type Manifest } from '@nanoplayer/core';
+import { type EngineFactory, type Manifest } from '@sweetamp/core';
 import { create } from '../src/index.js';
 
 /** What a CDN tag of hls.js leaves on the page: the class on `window.Hls`. */

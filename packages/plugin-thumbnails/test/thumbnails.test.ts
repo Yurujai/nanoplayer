@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   create, type EngineFactory, type Manifest, type TimelinePreviewDecl, type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import { parseThumbnails } from '../src/index.js';
 
 describe('parseThumbnails', () => {

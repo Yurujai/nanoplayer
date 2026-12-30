@@ -4,39 +4,39 @@
  *
  * ```html
  * <div id="player"></div>
- * <script src="nanoplayer.min.js"></script>
+ * <script src="sweetamp.min.js"></script>
  * <script>
- *   NanoPlayer.create('#player', { manifest: '/api/video/123' });
+ *   SweetAmp.create('#player', { manifest: '/api/video/123' });
  * </script>
  * ```
  *
- * It bundles the core: loading `@nanoplayer/core` separately on the same page
+ * It bundles the core: loading `@sweetamp/core` separately on the same page
  * would create a second plugin registry and a second exclusive-playback policy.
  */
 import {
   create as createHeadless, nativeEngineFactory, plugins, registry, Player, PlayerRegistry,
   PluginRegistry, VERSION, type CreateConfig, type EngineFactory,
-} from '@nanoplayer/core';
-import { createHlsEngineFactory, type HlsConstructor } from '@nanoplayer/engine-hls';
+} from '@sweetamp/core';
+import { createHlsEngineFactory, type HlsConstructor } from '@sweetamp/engine-hls';
 import {
   createPlaylist as createPlaylistWith, Playlist, type PlaylistItem,
-} from '@nanoplayer/playlist';
-import { attachControls, type ControlBarOptions } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-captions';
-import '@nanoplayer/plugin-chapters';
-import '@nanoplayer/plugin-pip';
-import '@nanoplayer/plugin-audio-tracks';
-import '@nanoplayer/plugin-media-session';
-import '@nanoplayer/plugin-quality';
-import '@nanoplayer/plugin-resume';
-import '@nanoplayer/plugin-transcript';
-import '@nanoplayer/plugin-xapi';
-import '@nanoplayer/plugin-thumbnails';
-import '@nanoplayer/plugin-cast';
-import '@nanoplayer/plugin-h5p';
-import '@nanoplayer/plugin-time-links';
-import '@nanoplayer/plugin-sign-language';
-import '@nanoplayer/plugin-analytics';
+} from '@sweetamp/playlist';
+import { attachControls, type ControlBarOptions } from '@sweetamp/ui';
+import '@sweetamp/plugin-captions';
+import '@sweetamp/plugin-chapters';
+import '@sweetamp/plugin-pip';
+import '@sweetamp/plugin-audio-tracks';
+import '@sweetamp/plugin-media-session';
+import '@sweetamp/plugin-quality';
+import '@sweetamp/plugin-resume';
+import '@sweetamp/plugin-transcript';
+import '@sweetamp/plugin-xapi';
+import '@sweetamp/plugin-thumbnails';
+import '@sweetamp/plugin-cast';
+import '@sweetamp/plugin-h5p';
+import '@sweetamp/plugin-time-links';
+import '@sweetamp/plugin-sign-language';
+import '@sweetamp/plugin-analytics';
 
 export interface Config extends CreateConfig {
   /** Control bar, on by default. `false` leaves it out; an object configures it. */
@@ -93,7 +93,7 @@ export function createPlaylist(target: string | HTMLElement, config: PlaylistCon
 }
 
 /** The global for the `<script>` case: its `create` is the one with controls. */
-export const NanoPlayer = {
+export const SweetAmp = {
   VERSION,
   create,
   createPlaylist,
@@ -135,7 +135,7 @@ export {
   parseVtt,
   // icons
   icon,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 export type {
   Annotation, Bumper, BumperPhase, ChainPhase, TrimRange, ChapterAnnotation, InteractiveAnnotation, Manifest,
@@ -154,17 +154,17 @@ export type {
   SettingsActionDecl, SettingsChoiceDecl, SettingsGroupDecl, SettingsOptionDecl, SettingsPanelDecl,
   TimelineImage, TimelineMarkerDecl, TimelineMarkersDecl, TimelinePreviewDecl, UiSlots, ActivationResult, PluginConfig, PluginContext, PluginImpl, PluginManifest,
   CreateConfig,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 export {
   ControlBar, Poster, SettingsMenu, applyLayout, layoutsFor,
   formatPercent, formatTime, spokenTime, CSS, injectStyles, ICONS,
-} from '@nanoplayer/ui';
+} from '@sweetamp/ui';
 
 export type {
   ControlBarOptions, SettingsAction, SettingsChoicePanel, SettingsGroupPanel, SettingsOption, SettingsPanel,
   LayoutDef, LayoutId,
-} from '@nanoplayer/ui';
+} from '@sweetamp/ui';
 
 export {
   Player, PlayerRegistry, PluginRegistry, plugins, registry, VERSION, attachControls, Playlist,

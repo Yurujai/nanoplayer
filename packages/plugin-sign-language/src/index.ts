@@ -10,7 +10,7 @@
 import {
   icon, isInterpreter, plugins, strings,
   type PluginContext, type PluginImpl, type SettingsChoiceDecl, type Translate,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 strings.register('es', {
   'signLanguage.label': 'Intérprete de lengua de signos',
@@ -55,7 +55,7 @@ export interface InterpreterPreference {
 }
 
 const DEFAULT: InterpreterPreference = { visible: true, corner: 'bottom-right', size: 'medium' };
-const STORAGE_KEY = 'nanoplayer:interpreter';
+const STORAGE_KEY = 'sweetamp:interpreter';
 
 /** Anything stored that is not a known value falls back to the default. */
 function sanitize(raw: unknown): InterpreterPreference {
@@ -124,14 +124,14 @@ class SignLanguage implements PluginImpl {
       const p = interpreterPreference.get();
       root.dataset['interpreter'] = p.visible ? 'on' : 'off';
       root.dataset['interpreterCorner'] = p.corner;
-      root.style.setProperty('--np-interpreter-width', SIZES[p.size]);
+      root.style.setProperty('--sa-interpreter-width', SIZES[p.size]);
     };
     apply();
     this.#unsubscribe.push(interpreterPreference.subscribe(apply));
     this.#unsubscribe.push(() => {
       delete root.dataset['interpreter'];
       delete root.dataset['interpreterCorner'];
-      root.style.removeProperty('--np-interpreter-width');
+      root.style.removeProperty('--sa-interpreter-width');
     });
 
     ctx.whenUi((ui) => {

@@ -1,15 +1,15 @@
-# @nanoplayer/plugin-captions
+# @sweetamp/plugin-captions
 
-Captions for NanoPlayer, drawn over the whole player and styled by each viewer.
+Captions for SweetAmp, drawn over the whole player and styled by each viewer.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/ui @nanoplayer/plugin-captions
+npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-captions
 ```
 
 ```ts
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-captions';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-captions';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the manifest has caption or description tracks. `plugins: { captions: false }` turns it off.
 
-Already included in [`@nanoplayer/bundle`](../bundle/).
+Already included in [`@sweetamp/bundle`](../bundle/).
 
 ## What it does
 
@@ -35,7 +35,7 @@ Already included in [`@nanoplayer/bundle`](../bundle/).
 ]
 ```
 
-The site sets the starting look with the `--np-cue-*` CSS variables, listed in
-[`@nanoplayer/ui`](../ui/README.md).
+The site sets the starting look with the `--sa-cue-*` CSS variables, listed in
+[`@sweetamp/ui`](../ui/README.md).
 
 More in the core's documentation: [Captions](../core/README.md#captions).

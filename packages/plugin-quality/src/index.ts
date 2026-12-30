@@ -8,7 +8,7 @@ import {
   AUTO_QUALITY, plugins, strings,
   type Player, type PluginContext, type PluginImpl, type QualityInfo, type Translate,
   type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 strings.register('es', {
   'quality.label': 'Calidad',

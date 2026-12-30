@@ -1,15 +1,15 @@
-# @nanoplayer/plugin-audio-tracks
+# @sweetamp/plugin-audio-tracks
 
-Audio track picker for NanoPlayer: audio description and other languages.
+Audio track picker for SweetAmp: audio description and other languages.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/ui @nanoplayer/plugin-audio-tracks
+npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-audio-tracks
 ```
 
 ```ts
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-audio-tracks';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-audio-tracks';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the media reports more than one audio track. `plugins: { 'audio-tracks': false }` turns it off.
 
-Already included in [`@nanoplayer/bundle`](../bundle/).
+Already included in [`@sweetamp/bundle`](../bundle/).
 
 ## What it does
 

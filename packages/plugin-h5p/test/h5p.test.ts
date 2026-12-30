@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   create, type EngineFactory, type Manifest, type OverlayDecl, type TimelineMarkersDecl, type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import { activitiesOf } from '../src/index.js';
 
 const engines: EngineFactory[] = [{

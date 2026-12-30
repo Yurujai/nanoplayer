@@ -1,6 +1,6 @@
-import { create, nativeEngineFactory } from '@nanoplayer/core';
-import { enginesWithHls } from '@nanoplayer/engine-hls';
-import { attachControls } from '@nanoplayer/ui';
+import { create, nativeEngineFactory } from '@sweetamp/core';
+import { enginesWithHls } from '@sweetamp/engine-hls';
+import { attachControls } from '@sweetamp/ui';
 
 /*
  * GitHub Pages only serves static files, so the stream comes from ireplay.tv's

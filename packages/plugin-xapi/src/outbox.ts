@@ -6,7 +6,7 @@
  */
 import type { Statement } from './index.js';
 
-const PREFIX = 'nanoplayer:xapi:';
+const PREFIX = 'sweetamp:xapi:';
 const MAX_PENDING = 500;
 const FIRST_RETRY = 1000;
 const LAST_RETRY = 60_000;

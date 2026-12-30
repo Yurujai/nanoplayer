@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { create, type EngineFactory, type Manifest, type Player } from '@nanoplayer/core';
+import { create, type EngineFactory, type Manifest, type Player } from '@sweetamp/core';
 
 /** The browser's session: it keeps the handlers it is given, as the system's buttons. */
 function fakeSession() {

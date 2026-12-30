@@ -2,7 +2,7 @@
  * Default UI strings. Spanish and English ship with the package; any other
  * language comes in through `strings` when creating the player.
  */
-import { strings } from '@nanoplayer/core';
+import { strings } from '@sweetamp/core';
 
 strings.register('es', {
   'ui.region': 'Reproductor de vídeo',

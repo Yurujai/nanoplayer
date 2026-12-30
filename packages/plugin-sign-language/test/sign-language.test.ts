@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   create, type BarControlDecl, type EngineFactory, type Manifest, type SettingsGroupDecl, type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import { interpreterPreference } from '../src/index.js';
 
 /** Node 25 defines its own `localStorage`, undefined without a file, hiding happy-dom's. */
@@ -68,7 +68,7 @@ describe('sign language plugin', () => {
     const { host } = await mount();
     expect(host.dataset['interpreter']).toBe('on');
     expect(host.dataset['interpreterCorner']).toBe('bottom-right');
-    expect(host.style.getPropertyValue('--np-interpreter-width')).toBe('28%');
+    expect(host.style.getPropertyValue('--sa-interpreter-width')).toBe('28%');
   });
 
   it('a toggle in the bar hides it, its state shown by form and by aria-pressed', async () => {
@@ -90,7 +90,7 @@ describe('sign language plugin', () => {
     panel('position').onSelect('top-left');
     panel('size').onSelect('large');
     expect(host.dataset['interpreterCorner']).toBe('top-left');
-    expect(host.style.getPropertyValue('--np-interpreter-width')).toBe('36%');
+    expect(host.style.getPropertyValue('--sa-interpreter-width')).toBe('36%');
   });
 
   it('is remembered between visits and shared by every player on the page', async () => {
@@ -104,7 +104,7 @@ describe('sign language plugin', () => {
   });
 
   it('ignores stored values it does not know', () => {
-    localStorage.setItem('nanoplayer:interpreter', JSON.stringify({ visible: 'yes', corner: 'middle', size: 'large' }));
+    localStorage.setItem('sweetamp:interpreter', JSON.stringify({ visible: 'yes', corner: 'middle', size: 'large' }));
     interpreterPreference.reload();
     expect(interpreterPreference.get()).toEqual({ visible: true, corner: 'bottom-right', size: 'large' });
   });
@@ -116,6 +116,6 @@ describe('sign language plugin', () => {
     const { player, host } = await mount();
     player.destroy();
     expect(host.dataset['interpreter']).toBeUndefined();
-    expect(host.style.getPropertyValue('--np-interpreter-width')).toBe('');
+    expect(host.style.getPropertyValue('--sa-interpreter-width')).toBe('');
   });
 });

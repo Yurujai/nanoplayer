@@ -8,7 +8,7 @@
  *   plugins: { xapi: { endpoint: 'https://lrs.example/xapi', auth: 'Basic …', actor } }
  *   plugins: { xapi: { send: (statement) => myLms.record(statement) } }
  */
-import { plugins, type PluginContext, type PluginImpl } from '@nanoplayer/core';
+import { plugins, type PluginContext, type PluginImpl } from '@sweetamp/core';
 import { PlayedSegments } from './segments.js';
 import { Outbox, StatementRejected } from './outbox.js';
 
@@ -102,7 +102,7 @@ class Xapi implements PluginImpl {
     if (!send || !manifest) return;
 
     const threshold = config.completionThreshold ?? DEFAULT_THRESHOLD;
-    const activityId = config.activityId ?? `urn:nanoplayer:video:${encodeURIComponent(manifest.id)}`;
+    const activityId = config.activityId ?? `urn:sweetamp:video:${encodeURIComponent(manifest.id)}`;
     const session = uuid();
     const owner = config.actor ? JSON.stringify([config.send ? 'send' : url, config.actor]) : null;
     const outbox = new Outbox(send, owner, session);

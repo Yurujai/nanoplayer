@@ -3,7 +3,7 @@
 export function createButton(doc: Document, label: string, icon: string): HTMLButtonElement {
   const b = doc.createElement('button');
   b.type = 'button';
-  b.className = 'np__btn';
+  b.className = 'sa__btn';
   b.setAttribute('aria-label', label);
   b.innerHTML = icon;
   return b;
@@ -14,7 +14,7 @@ export function createRange(
 ): HTMLInputElement {
   const r = doc.createElement('input');
   r.type = 'range';
-  r.className = 'np__range';
+  r.className = 'sa__range';
   r.min = String(min);
   r.max = String(max);
   r.step = String(step);

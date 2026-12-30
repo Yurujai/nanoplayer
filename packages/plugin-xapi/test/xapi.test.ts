@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { create, type EngineFactory, type Manifest, type Player } from '@nanoplayer/core';
+import { create, type EngineFactory, type Manifest, type Player } from '@sweetamp/core';
 import { PlayedSegments, type Statement, type XapiConfig } from '../src/index.js';
 
 const engines: EngineFactory[] = [{
@@ -80,7 +80,7 @@ describe('xAPI plugin', () => {
     await settle();
     expect(verbs()).toEqual(['initialized', 'played', 'paused']);
     const paused = last('paused')!;
-    expect(paused.object.id).toBe('urn:nanoplayer:video:thermo-1');
+    expect(paused.object.id).toBe('urn:sweetamp:video:thermo-1');
     expect(paused.object.definition).toMatchObject({
       type: 'https://w3id.org/xapi/video/activity-type/video', name: { en: 'Thermodynamics' },
     });

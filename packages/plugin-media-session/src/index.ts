@@ -9,7 +9,7 @@
 import {
   plugins,
   type ChapterAnnotation, type Manifest, type Player, type PluginContext, type PluginImpl,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 const SEEK_OFFSET = 10;
 /** Past this far into a chapter, "previous" restarts it, as music players do. */

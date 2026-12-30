@@ -1,15 +1,15 @@
-# @nanoplayer/plugin-thumbnails
+# @sweetamp/plugin-thumbnails
 
-Progress bar thumbnails for NanoPlayer, from a WebVTT sprite file.
+Progress bar thumbnails for SweetAmp, from a WebVTT sprite file.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/ui @nanoplayer/plugin-thumbnails
+npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-thumbnails
 ```
 
 ```ts
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-thumbnails';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-thumbnails';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the manifest has `thumbnails`. `plugins: { thumbnails: false }` turns it off.
 
-Already included in [`@nanoplayer/bundle`](../bundle/).
+Already included in [`@sweetamp/bundle`](../bundle/).
 
 ## What it does
 

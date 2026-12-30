@@ -1,6 +1,6 @@
 import type {
   Player, TimelineImage, TimelineMarkerDecl, TimelinePreviewDecl, Translate,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import { createRange, Listeners } from './dom.js';
 import { formatTime, spokenTime } from './format.js';
 
@@ -53,24 +53,24 @@ export class ProgressBar {
     private readonly onUse: () => void,
   ) {
     this.row = doc.createElement('div');
-    this.row.className = 'np__row np__row--progress';
+    this.row.className = 'sa__row sa__row--progress';
     this.#range = createRange(doc, t('ui.progress'), 0, 1, 0.001);
     // Marks and hover label are visual: a screen reader gets the segment from
     // the slider's aria-valuetext, which is where its focus is.
     this.#marks = doc.createElement('div');
-    this.#marks.className = 'np__marks';
+    this.#marks.className = 'sa__marks';
     this.#marks.setAttribute('aria-hidden', 'true');
     this.#tip = doc.createElement('div');
-    this.#tip.className = 'np__tip';
+    this.#tip.className = 'sa__tip';
     this.#tip.setAttribute('aria-hidden', 'true');
     this.#tip.hidden = true;
     this.row.append(this.#range, this.#marks, this.#tip);
 
     this.time = doc.createElement('span');
-    this.time.className = 'np__time';
+    this.time.className = 'sa__time';
     this.#timeNow = doc.createElement('span');
     this.#timeTotal = doc.createElement('span');
-    this.#timeTotal.className = 'np__time-total';
+    this.#timeTotal.className = 'sa__time-total';
     this.time.append(this.#timeNow, this.#timeTotal);
     // Already spoken through the slider's aria-valuetext; repeating it in a live
     // region would be a constant, unbearable drip.
@@ -79,7 +79,7 @@ export class ProgressBar {
     // Not hidden from screen readers like the time: it does not change every
     // second, and it is the only way to know the chapter without going to the bar.
     this.segment = doc.createElement('span');
-    this.segment.className = 'np__segment';
+    this.segment.className = 'sa__segment';
 
     // `input` while dragging, `change` on release: seeking on every pixel would
     // be a storm of seeks.
@@ -136,14 +136,14 @@ export class ProgressBar {
     const t = p.currentTime;
     const frac = d > 0 ? Math.min(1, t / d) : 0;
     this.#range.value = String(frac);
-    this.#range.style.setProperty('--np-progress', `${frac * 100}%`);
+    this.#range.style.setProperty('--sa-progress', `${frac * 100}%`);
     this.#layOutSegments(d);
     this.#describe(t);
 
     const buffered = p.master?.buffered;
     if (buffered && buffered.length > 0 && d > 0) {
       const end = buffered.end(buffered.length - 1);
-      this.#range.style.setProperty('--np-buffered', `${Math.min(100, (end / d) * 100)}%`);
+      this.#range.style.setProperty('--sa-buffered', `${Math.min(100, (end / d) * 100)}%`);
     }
   }
 
@@ -170,7 +170,7 @@ export class ProgressBar {
       const behind = p.behindLive;
       const frac = Math.max(0, Math.min(1, 1 - behind / window));
       this.#range.value = String(frac);
-      this.#range.style.setProperty('--np-progress', `${frac * 100}%`);
+      this.#range.style.setProperty('--sa-progress', `${frac * 100}%`);
       this.#range.setAttribute('aria-label', this.t('ui.live.window'));
       this.#range.setAttribute('aria-valuetext', p.atLiveEdge
         ? this.t('ui.live.badge')
@@ -190,7 +190,7 @@ export class ProgressBar {
    * "LIVE" while showing something from five minutes ago breeds distrust.
    */
   #renderBadge(visible: boolean): void {
-    let badge = this.time.parentElement?.querySelector<HTMLButtonElement>('.np__live') ?? null;
+    let badge = this.time.parentElement?.querySelector<HTMLButtonElement>('.sa__live') ?? null;
     if (!visible) {
       badge?.remove();
       return;
@@ -198,7 +198,7 @@ export class ProgressBar {
     if (!badge) {
       badge = this.doc.createElement('button');
       badge.type = 'button';
-      badge.className = 'np__live';
+      badge.className = 'sa__live';
       badge.addEventListener('click', () => {
         this.player.seekToLive();
         this.onUse();
@@ -207,7 +207,7 @@ export class ProgressBar {
     }
     const atEdge = this.player.atLiveEdge;
     badge.textContent = atEdge ? this.t('ui.live.badge') : this.t('ui.live.goTo');
-    badge.classList.toggle('np__live--behind', !atEdge);
+    badge.classList.toggle('sa__live--behind', !atEdge);
     badge.disabled = atEdge;
     badge.setAttribute('aria-label', atEdge
       ? this.t('ui.live.badge')
@@ -234,7 +234,7 @@ export class ProgressBar {
 
   #preview(): void {
     this.#describe(Number(this.#range.value) * (this.player.duration || 0));
-    this.#range.style.setProperty('--np-progress', `${Number(this.#range.value) * 100}%`);
+    this.#range.style.setProperty('--sa-progress', `${Number(this.#range.value) * 100}%`);
   }
 
   #commit(): void {
@@ -285,7 +285,7 @@ export class ProgressBar {
    * room above the bar, and left out when that would make it a postage stamp.
    */
   #fitThumb(thumb: HTMLElement): void {
-    const root = this.row.closest('.np');
+    const root = this.row.closest('.sa');
     if (!root) return;
     const room = this.#tip.getBoundingClientRect().bottom - root.getBoundingClientRect().top - 8;
     const tall = this.#tip.getBoundingClientRect().height;
@@ -299,14 +299,14 @@ export class ProgressBar {
   /** A sprite region as a background, so one sheet serves many points. */
   #thumb(image: TimelineImage): HTMLElement {
     const thumb = this.doc.createElement('span');
-    thumb.className = 'np__thumb';
+    thumb.className = 'sa__thumb';
     thumb.style.backgroundImage = `url("${image.url.replace(/"/g, '%22')}")`;
     if (image.width && image.height) {
       thumb.style.width = `${image.width}px`;
       thumb.style.height = `${image.height}px`;
       thumb.style.backgroundPosition = `-${image.x ?? 0}px -${image.y ?? 0}px`;
     } else {
-      thumb.classList.add('np__thumb--whole');
+      thumb.classList.add('sa__thumb--whole');
     }
     return thumb;
   }
@@ -359,7 +359,7 @@ export class ProgressBar {
     for (const { start } of this.#segments) {
       if (start <= 0) continue;
       const mark = this.doc.createElement('span');
-      mark.className = 'np__mark';
+      mark.className = 'sa__mark';
       mark.style.left = `${(start / duration) * 100}%`;
       this.#marks.appendChild(mark);
     }

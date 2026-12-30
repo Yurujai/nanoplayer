@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NanoPlayer · Analytics and xAPI</title>
-<meta name="description" content="How NanoPlayer sends viewing data to an analytics service or an LMS, and what it sends.">
+<title>SweetAmp · Analytics and xAPI</title>
+<meta name="description" content="How SweetAmp sends viewing data to an analytics service or an LMS, and what it sends.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/src/site.css">
 <style>
@@ -16,7 +16,7 @@
 </head>
 <body>
 <main class="wide">
-  <p class="breadcrumb"><a href="../">← NanoPlayer</a></p>
+  <p class="breadcrumb"><a href="../">← SweetAmp</a></p>
   <h1>Analytics and xAPI</h1>
   <p class="lead">
     Two plugins send viewing data out of the player: <strong>analytics</strong>
@@ -55,7 +55,7 @@
   </div>
 
   <h2 id="sending">How analytics sends</h2>
-  <pre><code>import '@nanoplayer/plugin-analytics';
+  <pre><code>import '@sweetamp/plugin-analytics';
 
 create('#player', {
   manifest,
@@ -179,12 +179,12 @@ create('#player', {
 
   <h2 id="xapi">xAPI</h2>
   <p>
-    For a learning platform, <code>@nanoplayer/plugin-xapi</code> reports what
+    For a learning platform, <code>@sweetamp/plugin-xapi</code> reports what
     was watched and whether the lecture was completed, as
     <a href="https://w3id.org/xapi/video">xAPI Video Profile</a> statements that
     any LRS understands.
   </p>
-<pre><code>import '@nanoplayer/plugin-xapi';
+<pre><code>import '@sweetamp/plugin-xapi';
 
 create('#player', {
   manifest,
@@ -235,7 +235,7 @@ create('#player', {
     Every statement carries the profile in <code>context.contextActivities</code>,
     and <code>session-id</code>, <code>length</code> and
     <code>completion-threshold</code> as context extensions. The activity id is
-    <code>activityId</code>, or <code>urn:nanoplayer:video:&lt;manifest id&gt;</code>.
+    <code>activityId</code>, or <code>urn:sweetamp:video:&lt;manifest id&gt;</code>.
     The intro and outro are not the lecture: they neither count nor report.
   </p>
   <div class="table-wrap"><table class="ref">
@@ -252,7 +252,7 @@ create('#player', {
 
   <footer>
     <p>The manifest's fields are in the <a href="../manifest/">manifest reference</a>.
-       Source on <a href="https://github.com/Yurujai/nanoplayer">GitHub</a>.</p>
+       Source on <a href="https://github.com/Yurujai/sweetamp">GitHub</a>.</p>
   </footer>
 </main>
 <script type="module" src="/src/analytics.ts"></script>

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { strings, type Player } from '@nanoplayer/core';
+import { strings, type Player } from '@sweetamp/core';
 import { ProgressBar } from '../src/progress-bar.js';
 import '../src/strings.js';
 
@@ -16,7 +16,7 @@ function bar(player: Partial<Player>) {
   document.body.appendChild(progress.row);
   const range = progress.row.querySelector<HTMLInputElement>('input')!;
   range.getBoundingClientRect = () => ({ left: 0, width: 200, top: 0, height: 6 }) as DOMRect;
-  const tip = progress.row.querySelector<HTMLElement>('.np__tip')!;
+  const tip = progress.row.querySelector<HTMLElement>('.sa__tip')!;
   const hover = (x: number) => range.dispatchEvent(new PointerEvent('pointermove', { clientX: x }));
   return { progress, tip, hover };
 }
@@ -67,7 +67,7 @@ describe('progress bar · thumbnails', () => {
     });
     hover(50);
     expect(asked, 'media time, past the trim').toEqual([162]);
-    const thumb = tip.querySelector<HTMLElement>('.np__thumb')!;
+    const thumb = tip.querySelector<HTMLElement>('.sa__thumb')!;
     expect(thumb.style.backgroundImage).toContain('sheet.jpg');
     expect(thumb.style.backgroundPosition).toBe('-160px -90px');
     expect(thumb.style.width).toBe('160px');
@@ -78,7 +78,7 @@ describe('progress bar · thumbnails', () => {
     const { progress, tip, hover } = bar({});
     progress.setPreview({ id: 'thumbs', imageAt: () => null });
     hover(50);
-    expect(tip.querySelector('.np__thumb')).toBeNull();
+    expect(tip.querySelector('.sa__thumb')).toBeNull();
     expect(tip.textContent).toBe('2:30');
   });
 });

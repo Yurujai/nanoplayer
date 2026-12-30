@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { create, playerError, type EngineFactory, type Manifest } from '@nanoplayer/core';
+import { create, playerError, type EngineFactory, type Manifest } from '@sweetamp/core';
 import '../src/index.js';
 import type { AnalyticsConfig, AnalyticsEvent } from '../src/index.js';
 

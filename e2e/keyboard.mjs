@@ -64,8 +64,8 @@ async function walk(page, steps = 14) {
       if (!a || a === document.body) return { what: 'body', inside: false, root: false };
       return {
         what: a.getAttribute('aria-label') || a.tagName.toLowerCase(),
-        inside: !!a.closest('.np'),
-        root: a.classList?.contains('np') ?? false,
+        inside: !!a.closest('.sa'),
+        root: a.classList?.contains('sa') ?? false,
       };
     }));
   }
@@ -115,11 +115,11 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
   }
 
   if (name === 'Chromium') {
-    await page.evaluate(() => document.querySelector('.np')?.focus());
+    await page.evaluate(() => document.querySelector('.sa')?.focus());
     await page.keyboard.press('Space');
     await page.waitForTimeout(1200);
     const playing = await page.evaluate(() =>
-      [...document.querySelectorAll('.np video')].some((v) => !v.paused));
+      [...document.querySelectorAll('.sa video')].some((v) => !v.paused));
     if (playing) ok('Space on the container starts playback');
     else fail('Space on the container does not start playback');
   }

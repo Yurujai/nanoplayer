@@ -1,15 +1,15 @@
-# @nanoplayer/plugin-chapters
+# @sweetamp/plugin-chapters
 
-Chapters for NanoPlayer: marks on the progress bar and a list to jump from.
+Chapters for SweetAmp: marks on the progress bar and a list to jump from.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/ui @nanoplayer/plugin-chapters
+npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-chapters
 ```
 
 ```ts
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-chapters';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-chapters';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the manifest has chapters. `plugins: { chapters: false }` turns it off.
 
-Already included in [`@nanoplayer/bundle`](../bundle/).
+Already included in [`@sweetamp/bundle`](../bundle/).
 
 ## What it does
 

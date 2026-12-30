@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Player, type Manifest } from '@nanoplayer/core';
+import { Player, type Manifest } from '@sweetamp/core';
 import { attachControls } from '../src/control-bar.js';
 import '../src/strings.js';
 

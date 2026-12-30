@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { create, type EngineFactory, type Manifest, type PanelDecl, type UiSlots } from '@nanoplayer/core';
+import { create, type EngineFactory, type Manifest, type PanelDecl, type UiSlots } from '@sweetamp/core';
 import '../src/index.js';
 
 const VTT = {
@@ -55,7 +55,7 @@ async function mount(manifest: Manifest = lecture, lang = 'en') {
   vi.spyOn(player, 'currentTime', 'get').mockImplementation(() => now);
   const at = (t: number) => { now = t; player.bus.emit('time', { current: t, duration: 60 }); };
   const open = async () => { decl!.onOpen!(); await settle(); await settle(); };
-  const phrases = () => [...element.querySelectorAll<HTMLButtonElement>('.np-transcript__cue')];
+  const phrases = () => [...element.querySelectorAll<HTMLButtonElement>('.sa-transcript__cue')];
   return { player, decl: () => decl, element, at, open, phrases };
 }
 

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   create, strings, type AudioTrackInfo, type EngineCallbacks, type EngineFactory, type Manifest,
   type SettingsChoiceDecl, type SettingsPanelDecl,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import { trackLabel } from '../src/index.js';
 
 /** An engine whose media carries audio tracks, and can be told they changed. */

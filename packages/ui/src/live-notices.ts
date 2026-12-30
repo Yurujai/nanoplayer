@@ -1,4 +1,4 @@
-import type { Player, Translate } from '@nanoplayer/core';
+import type { Player, Translate } from '@sweetamp/core';
 
 export interface LiveNoticesContext {
   root: HTMLElement;
@@ -36,7 +36,7 @@ export class LiveNotices {
     // twenty minutes must not read that it has not started.
     const text = t(status === 'interrupted' ? 'ui.live.interrupted' : 'ui.live.waiting');
     if (existing) {
-      existing.querySelector('.np__waiting-text')!.textContent = text;
+      existing.querySelector('.sa__waiting-text')!.textContent = text;
       return;
     }
     const box = root.querySelector<HTMLElement>(`[data-stream="${CSS.escape(stream)}"]`);
@@ -47,13 +47,13 @@ export class LiveNotices {
   #notice(stream: string, text: string): HTMLElement {
     const doc = this.ctx.root.ownerDocument;
     const layer = doc.createElement('div');
-    layer.className = 'np__waiting';
+    layer.className = 'sa__waiting';
     layer.dataset['waiting'] = stream;
     layer.setAttribute('role', 'status');
     const image = this.ctx.player.liveWaitingImage;
     if (image) layer.style.backgroundImage = `url("${image.replace(/"/g, '%22')}")`;
     const p = doc.createElement('p');
-    p.className = 'np__waiting-text';
+    p.className = 'sa__waiting-text';
     p.textContent = text;
     layer.appendChild(p);
     return layer;

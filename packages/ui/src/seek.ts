@@ -1,4 +1,4 @@
-import type { Player } from '@nanoplayer/core';
+import type { Player } from '@sweetamp/core';
 
 /** A relative seek kept inside the content. */
 export function seekBy(player: Player, delta: number): void {

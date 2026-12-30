@@ -11,7 +11,7 @@
 import {
   icon, isAudioOnlyManifest, plugins, strings,
   type Player, type PluginContext, type PluginImpl,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 strings.register('es', {
   'pip.enter': 'Abrir en una ventana flotante',

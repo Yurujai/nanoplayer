@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import { BASE_LANGUAGE, strings } from '@nanoplayer/core';
+import { BASE_LANGUAGE, strings } from '@sweetamp/core';
 // Lives here, not in `ui`: importing the bundle loads every catalogue it ships,
 // the UI's and each included plugin's.
 import '../src/index.js';

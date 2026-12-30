@@ -1,4 +1,4 @@
-import type { Player } from '@nanoplayer/core';
+import type { Player } from '@sweetamp/core';
 import { Listeners } from './dom.js';
 import { seekBy } from './seek.js';
 
@@ -43,7 +43,7 @@ export class VideoGestures {
   ) {
     const doc = root.ownerDocument;
     this.#hint = doc.createElement('div');
-    this.#hint.className = 'np__seek-hint';
+    this.#hint.className = 'sa__seek-hint';
     this.#hint.setAttribute('aria-hidden', 'true');
     this.#hint.hidden = true;
     root.appendChild(this.#hint);

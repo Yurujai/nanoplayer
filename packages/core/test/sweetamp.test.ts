@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { EngineFactory } from '../src/engine.js';
-import { create, NanoPlayer, VERSION, registry } from '../src/nanoplayer.js';
+import { create, SweetAmp, VERSION, registry } from '../src/sweetamp.js';
 import { Player } from '../src/player.js';
 import { PlayerRegistry } from '../src/registry.js';
 
@@ -46,7 +46,7 @@ beforeEach(() => {
   for (const p of registry.players()) registry.unregister(p);
 });
 
-describe('NanoPlayer.create', () => {
+describe('SweetAmp.create', () => {
   it('accepts a selector', () => {
     const p = create('#p', { manifest: MANIFEST as never, registry: false });
     expect(p.container.id).toBe('p');
@@ -101,7 +101,7 @@ describe('NanoPlayer.create', () => {
 describe('public surface', () => {
   it('exposes what the <script> case needs', () => {
     for (const k of ['create', 'registry', 'plugins', 'Player', 'VERSION']) {
-      expect(NanoPlayer, k).toHaveProperty(k);
+      expect(SweetAmp, k).toHaveProperty(k);
     }
   });
 
@@ -112,7 +112,7 @@ describe('public surface', () => {
   });
 });
 
-describe('NanoPlayer.create · autoplay and loop', () => {
+describe('SweetAmp.create · autoplay and loop', () => {
   const blocked = Object.assign(new Error('blocked'), { code: 'media/blocked', retryable: false });
   const settle = () => new Promise((r) => setTimeout(r, 0));
 
@@ -169,7 +169,7 @@ describe('NanoPlayer.create · autoplay and loop', () => {
   });
 });
 
-describe('NanoPlayer.create · leaving the container clean', () => {
+describe('SweetAmp.create · leaving the container clean', () => {
   it('destroying takes the chain\'s phase off the container, for whoever uses it next', async () => {
     const withIntro = { ...MANIFEST, intro: { sources: [{ src: 'intro.mp4', type: 'video/mp4' }] } };
     const p = create('#p', { manifest: withIntro as never, registry: false });
@@ -180,7 +180,7 @@ describe('NanoPlayer.create · leaving the container clean', () => {
   });
 });
 
-describe('NanoPlayer.create · attaching streams', () => {
+describe('SweetAmp.create · attaching streams', () => {
   it('prepares the streams together, so the waits do not add up, in their order', async () => {
     const started: string[] = [];
     const arrive: Array<() => void> = [];

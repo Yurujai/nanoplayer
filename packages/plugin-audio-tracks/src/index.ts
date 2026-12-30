@@ -10,7 +10,7 @@
 import {
   plugins, strings,
   type AudioTrackInfo, type PluginContext, type PluginImpl, type Translate, type UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 
 strings.register('es', {
   'audio.label': 'Audio',

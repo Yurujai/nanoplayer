@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
-import type { Player } from '@nanoplayer/core';
+import type { Player } from '@sweetamp/core';
 import { KeyboardShortcuts, SHORTCUT_HELP } from '../src/keyboard-shortcuts.js';
 
 const SEEK_KEYS = ['ArrowLeft', 'ArrowRight', 'j', 'J', 'l', 'L', 'Home', 'End',

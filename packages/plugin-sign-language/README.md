@@ -1,15 +1,15 @@
-# @nanoplayer/plugin-sign-language
+# @sweetamp/plugin-sign-language
 
-Sign language interpreter controls for NanoPlayer: show, hide, move and resize.
+Sign language interpreter controls for SweetAmp: show, hide, move and resize.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/ui @nanoplayer/plugin-sign-language
+npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-sign-language
 ```
 
 ```ts
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-sign-language';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-sign-language';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the manifest has an interpreter. `plugins: { 'sign-language': false }` turns it off.
 
-Already included in [`@nanoplayer/bundle`](../bundle/).
+Already included in [`@sweetamp/bundle`](../bundle/).
 
 ## What it does
 

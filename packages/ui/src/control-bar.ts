@@ -5,12 +5,12 @@
  *
  * It composes the bar's components and implements the plugin slots.
  */
-import { hasEngine, mainStreams, strings } from '@nanoplayer/core';
+import { hasEngine, mainStreams, strings } from '@sweetamp/core';
 import type {
   BarControlDecl, Catalogues, OverlayDecl, OverlayHandle, PanelDecl, PanelHandle,
   Player, PlayerError,
   SettingsPanelDecl, TimelineMarkersDecl, TimelinePreviewDecl, Translate, UiSlots,
-} from '@nanoplayer/core';
+} from '@sweetamp/core';
 import { AutoHide } from './auto-hide.js';
 import { createButton, Listeners } from './dom.js';
 import { ErrorDisplay } from './error-display.js';
@@ -102,7 +102,7 @@ export class ControlBar implements UiSlots {
     const ratio = options.aspectRatio ? cssRatio(options.aspectRatio) : null;
     if (ratio) {
       this.#root.style.aspectRatio = ratio;
-      this.#root.classList.add('np--ratio');
+      this.#root.classList.add('sa--ratio');
     }
     this.#connect();
     this.#render();
@@ -122,7 +122,7 @@ export class ControlBar implements UiSlots {
 
   #build(label?: string): void {
     const doc = this.#root.ownerDocument;
-    this.#root.classList.add('np');
+    this.#root.classList.add('sa');
     // A named region for landmark navigation; tabindex so shortcuts reach it
     // (WebKit does not tab to buttons, see docs/browser-quirks.md#webkit-tab).
     this.#root.setAttribute('role', 'region');
@@ -130,12 +130,12 @@ export class ControlBar implements UiSlots {
     if (!this.#root.hasAttribute('tabindex')) this.#root.tabIndex = 0;
 
     this.#stage = doc.createElement('div');
-    this.#stage.className = 'np__stage';
+    this.#stage.className = 'sa__stage';
     this.#root.appendChild(this.#stage);
     this.#collectStreams();
 
     this.#liveRegion = doc.createElement('div');
-    this.#liveRegion.className = 'np__sr';
+    this.#liveRegion.className = 'sa__sr';
     this.#liveRegion.setAttribute('role', 'status');
     this.#liveRegion.setAttribute('aria-live', 'polite');
     this.#liveRegion.setAttribute('aria-label', this.#t('ui.status.region'));
@@ -146,16 +146,16 @@ export class ControlBar implements UiSlots {
     this.#root.append(this.#loading.element, this.#error.element);
 
     this.#bar = doc.createElement('div');
-    this.#bar.className = 'np__bar';
+    this.#bar.className = 'sa__bar';
     this.#progress = new ProgressBar(doc, this.#player, this.#t, () => this.#wake());
     this.#playButton = createButton(doc, this.#t('ui.play'), ICONS.play);
     this.#volume = new VolumeControl(doc, this.#player, this.#t);
     this.#fullscreen = new FullscreenButton(this.#root, this.#player, this.#t);
 
     const spacer = doc.createElement('span');
-    spacer.className = 'np__spacer';
+    spacer.className = 'sa__spacer';
     const row = doc.createElement('div');
-    row.className = 'np__row';
+    row.className = 'sa__row';
     row.append(this.#playButton, this.#volume.element, this.#progress.time,
       this.#progress.segment, spacer);
     this.#pluginControls = new PluginControls(doc, () => this.#menu, this.#t, () => this.#volume.growth());
@@ -167,7 +167,7 @@ export class ControlBar implements UiSlots {
     // Before the bar in the DOM, so Tab reaches it first during the intro.
     this.#skipButton = doc.createElement('button');
     this.#skipButton.type = 'button';
-    this.#skipButton.className = 'np__skip';
+    this.#skipButton.className = 'sa__skip';
     this.#skipButton.hidden = true;
     this.#skipButton.setAttribute('aria-label', this.#t('ui.chain.skip'));
     const skipText = doc.createElement('span');
@@ -204,8 +204,8 @@ export class ControlBar implements UiSlots {
    */
   addOverlay(decl: OverlayDecl): OverlayHandle {
     const el = this.#root.ownerDocument.createElement('div');
-    el.className = `np__overlay np__overlay--${decl.position ?? 'fill'}`;
-    if (decl.interactive) el.classList.add('np__overlay--interactive');
+    el.className = `sa__overlay sa__overlay--${decl.position ?? 'fill'}`;
+    if (decl.interactive) el.classList.add('sa__overlay--interactive');
     el.dataset['overlay'] = decl.id;
     this.#root.insertBefore(el, this.#bar);
     return { element: el, remove: () => el.remove() };
@@ -218,7 +218,7 @@ export class ControlBar implements UiSlots {
    */
   addPanel(decl: PanelDecl): PanelHandle {
     const section = this.#root.ownerDocument.createElement('section');
-    section.className = 'np-panel';
+    section.className = 'sa-panel';
     section.dataset['panel'] = decl.id;
     section.setAttribute('aria-label', decl.label);
     section.hidden = !decl.open;
@@ -379,7 +379,7 @@ export class ControlBar implements UiSlots {
       togglePlay: () => this.#togglePlay(),
       toggleFullscreen: () => this.#fullscreen.toggle(),
       toggleControls: () => {
-        if (this.#root.classList.contains('np--inactive')) this.#wake();
+        if (this.#root.classList.contains('sa--inactive')) this.#wake();
         else this.#autoHide.sleep();
       },
       isMenuOpen: () => this.#menu.isOpen,
@@ -466,7 +466,7 @@ export class ControlBar implements UiSlots {
     // The stream boxes go back to the container: a player can outlive its controls.
     for (const box of [...this.#stage.children]) this.#root.insertBefore(box, this.#stage);
     this.#stage.remove();
-    this.#root.classList.remove('np', 'np--ratio');
+    this.#root.classList.remove('sa', 'sa--ratio');
     this.#root.style.removeProperty('aspect-ratio');
     this.#root.removeAttribute('role');
     this.#root.removeAttribute('aria-label');

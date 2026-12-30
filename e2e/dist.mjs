@@ -44,109 +44,109 @@ for (const name of PACKAGES) {
 }
 
 console.log('\nPublic surface of the core');
-const core = await import('@nanoplayer/core');
+const core = await import('@sweetamp/core');
 for (const n of ['create', 'createPlayer', 'validateManifest', 'parseManifest',
                  'EventBus', 'Synchronizer', 'PlayerRegistry', 'plugins', 'registry']) {
-  check(n in core, `@nanoplayer/core exports ${n}`);
+  check(n in core, `@sweetamp/core exports ${n}`);
 }
 
 console.log('\nA single core instance');
-await import('@nanoplayer/plugin-captions');
+await import('@sweetamp/plugin-captions');
 check(core.plugins.has('captions'),
   'the plugin registers in the core registry',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-chapters');
+await import('@sweetamp/plugin-chapters');
 check(core.plugins.has('chapters'),
   'the chapters plugin too',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-pip');
+await import('@sweetamp/plugin-pip');
 check(core.plugins.has('pip'),
   'and the picture-in-picture plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-audio-tracks');
+await import('@sweetamp/plugin-audio-tracks');
 check(core.plugins.has('audio-tracks'),
   'and the audio tracks plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-media-session');
+await import('@sweetamp/plugin-media-session');
 check(core.plugins.has('media-session'),
   'and the media session plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-quality');
+await import('@sweetamp/plugin-quality');
 check(core.plugins.has('quality'),
   'and the quality plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-resume');
+await import('@sweetamp/plugin-resume');
 check(core.plugins.has('resume'),
   'and the resume plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-transcript');
+await import('@sweetamp/plugin-transcript');
 check(core.plugins.has('transcript'),
   'and the transcript plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-xapi');
+await import('@sweetamp/plugin-xapi');
 check(core.plugins.has('xapi'),
   'and the xAPI plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-thumbnails');
+await import('@sweetamp/plugin-thumbnails');
 check(core.plugins.has('thumbnails'),
   'and the thumbnails plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-cast');
+await import('@sweetamp/plugin-cast');
 check(core.plugins.has('cast'),
   'and the cast plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-h5p');
+await import('@sweetamp/plugin-h5p');
 check(core.plugins.has('h5p'),
   'and the H5P plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-time-links');
+await import('@sweetamp/plugin-time-links');
 check(core.plugins.has('time-links'),
   'and the time links plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-sign-language');
+await import('@sweetamp/plugin-sign-language');
 check(core.plugins.has('sign-language'),
   'and the sign language plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@nanoplayer/plugin-analytics');
+await import('@sweetamp/plugin-analytics');
 check(core.plugins.has('analytics'),
   'and the analytics plugin',
   `registered: [${core.plugins.registered.join(', ')}]`);
 
-const hls = await import('@nanoplayer/engine-hls');
-check(typeof hls.enginesWithHls === 'function', '@nanoplayer/engine-hls exports enginesWithHls');
+const hls = await import('@sweetamp/engine-hls');
+check(typeof hls.enginesWithHls === 'function', '@sweetamp/engine-hls exports enginesWithHls');
 
 console.log('\nFiles for build-free integration');
-for (const [pkg, file] of [['ui', 'nanoplayer.css'], ['bundle', 'nanoplayer.css'],
-                           ['bundle', 'nanoplayer.min.js'], ['bundle', 'nanoplayer.umd.js']]) {
+for (const [pkg, file] of [['ui', 'sweetamp.css'], ['bundle', 'sweetamp.css'],
+                           ['bundle', 'sweetamp.min.js'], ['bundle', 'sweetamp.umd.js']]) {
   const path = new URL(`${pkg}/dist/${file}`, root);
   const exists = existsSync(fileURLToPath(path));
   const size = exists ? readFileSync(path, 'utf8').length : 0;
   check(exists && size > 1000, `${pkg}/dist/${file}`, exists ? `${(size / 1024).toFixed(1)} KB` : 'missing');
 }
 {
-  const css = readFileSync(new URL('bundle/dist/nanoplayer.css', root), 'utf8');
-  check(css.includes('.np__bar'), 'the CSS carries the bar rules');
+  const css = readFileSync(new URL('bundle/dist/sweetamp.css', root), 'utf8');
+  check(css.includes('.sa__bar'), 'the CSS carries the bar rules');
 }
 
 console.log('\nThe batteries-included bundle');
-const batteries = await import('@nanoplayer/bundle');
-check(typeof batteries.create === 'function', '@nanoplayer/bundle exports create');
+const batteries = await import('@sweetamp/bundle');
+check(typeof batteries.create === 'function', '@sweetamp/bundle exports create');
 // A star export once let the core's headless `create` win over the one with controls.
 check(batteries.create !== core.create, "its create is not the core's headless one");
 check(typeof batteries.attachControls === 'function', 're-exports attachControls');
 check(typeof batteries.validateManifest === 'function', 're-exports the rest of the core');
 
 console.log('\nIIFE bundle for the <script> tag');
-const iife = readFileSync(new URL('bundle/dist/nanoplayer.min.js', root), 'utf8');
+const iife = readFileSync(new URL('bundle/dist/sweetamp.min.js', root), 'utf8');
 const ctx = createContext({ self: {}, window: {}, document: { documentElement: {} } });
 try {
   runInContext(iife, ctx);
 } catch (error) {
   check(false, 'the IIFE evaluates', error.message);
 }
-check(typeof ctx.NanoPlayer === 'object', 'defines the NanoPlayer global');
+check(typeof ctx.SweetAmp === 'object', 'defines the SweetAmp global');
 for (const n of ['create', 'attachControls', 'plugins', 'registry', 'validateManifest']) {
-  check(ctx.NanoPlayer?.[n] !== undefined, `NanoPlayer.${n} at the top level`);
+  check(ctx.SweetAmp?.[n] !== undefined, `SweetAmp.${n} at the top level`);
 }
 
 console.log(failures === 0 ? '\nAll good.\n' : `\n${failures} check(s) failed.\n`);

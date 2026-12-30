@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { create, type EngineFactory, type Manifest } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
+import { create, type EngineFactory, type Manifest } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
 import { createPlaylist } from '../src/index.js';
 
 const engines: EngineFactory[] = [{
@@ -50,7 +50,7 @@ describe('playlist', () => {
     expect(list.index).toBe(1);
     expect(made).toHaveLength(2);
     expect(made[0]!.state).toBe('destroyed');
-    expect(host.querySelectorAll('.np__bar')).toHaveLength(1);
+    expect(host.querySelectorAll('.sa__bar')).toHaveLength(1);
     expect(made[1]!.play).toHaveBeenCalled();
   });
 
@@ -80,9 +80,9 @@ describe('playlist', () => {
 
   it('lists every item by its title, in the settings menu', () => {
     playlist();
-    const menu = host.querySelector('.np__btn--settings') as HTMLButtonElement;
+    const menu = host.querySelector('.sa__btn--settings') as HTMLButtonElement;
     menu.click();
-    const row = [...host.querySelectorAll('.np__menu [role="menuitem"]')]
+    const row = [...host.querySelectorAll('.sa__menu [role="menuitem"]')]
       .find((el) => el.getAttribute('aria-label')?.startsWith('Playlist'));
     expect(row?.getAttribute('aria-label')).toBe('Playlist: 1. Lecture 1');
     (row as HTMLElement).click();

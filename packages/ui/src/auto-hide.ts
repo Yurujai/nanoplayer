@@ -15,7 +15,7 @@ export class AutoHide {
 
   /** Shows the controls and, if something is playing, schedules hiding them. */
   wake(isPlaying: boolean): void {
-    this.root.classList.remove('np--inactive');
+    this.root.classList.remove('sa--inactive');
     this.#clear();
     if (isPlaying) this.schedule();
   }
@@ -32,12 +32,12 @@ export class AutoHide {
     // inside it holding focus keeps the bar up, or a click disabled hiding.
     const active = this.root.ownerDocument.activeElement;
     if (active !== this.root && this.root.contains(active)) return;
-    this.root.classList.add('np--inactive');
+    this.root.classList.add('sa--inactive');
   }
 
   destroy(): void {
     this.#clear();
-    this.root.classList.remove('np--inactive');
+    this.root.classList.remove('sa--inactive');
   }
 
   #clear(): void {

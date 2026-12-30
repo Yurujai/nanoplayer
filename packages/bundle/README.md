@@ -1,4 +1,4 @@
-# @nanoplayer/bundle
+# @sweetamp/bundle
 
 The whole player in one file, with the interface, captions, chapters, picture
 in picture, cast, audio tracks, quality, media session, resume, transcript,
@@ -11,9 +11,9 @@ build, no tooling and no npm.
 
 ```html
 <div id="player"></div>
-<script src="nanoplayer.min.js"></script>
+<script src="sweetamp.min.js"></script>
 <script>
-  NanoPlayer.create('#player', { manifest: '/api/video/123' });
+  SweetAmp.create('#player', { manifest: '/api/video/123' });
 </script>
 ```
 
@@ -24,7 +24,7 @@ layouts, and captions if the manifest has tracks.
 
 ## How it differs from the core
 
-`@nanoplayer/core` is *headless* on purpose — some people want their own
+`@sweetamp/core` is *headless* on purpose — some people want their own
 interface — so its `create()` attaches no controls. This one does:
 
 ```js
@@ -41,26 +41,26 @@ loading this file in a real browser.
 ## One or the other, not both
 
 This bundle **contains the core**. If the same page also loads
-`@nanoplayer/core` separately, there will be two plugin registries and two
+`@sweetamp/core` separately, there will be two plugin registries and two
 exclusive-playback policies, and neither will see the other. Plugins would not
 activate and two players could play at once.
 
 With your own build, use the individual packages:
 
 ```js
-import { create } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-captions';
+import { create } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-captions';
 ```
 
 ## What is published
 
 | File | What for |
 |---|---|
-| `nanoplayer.min.js` | IIFE. Leaves the global `NanoPlayer`. **The one for the `<script>` tag** |
-| `nanoplayer.umd.js` | UMD. For AMD loaders —RequireJS, Moodle— and CommonJS |
+| `sweetamp.min.js` | IIFE. Leaves the global `SweetAmp`. **The one for the `<script>` tag** |
+| `sweetamp.umd.js` | UMD. For AMD loaders —RequireJS, Moodle— and CommonJS |
 | `index.js` | ESM, for your own build |
-| `nanoplayer.css` | The stylesheet as a file, for a strict CSP |
+| `sweetamp.css` | The stylesheet as a file, for a strict CSP |
 
 **UMD does not replace the IIFE**, even if it looks like it. UMD checks
 `define.amd` first: on a page that already loads RequireJS, a UMD
@@ -78,11 +78,11 @@ install.
 The way out is to serve the stylesheet as one more resource:
 
 ```html
-<link rel="stylesheet" href="/path/nanoplayer.css">
+<link rel="stylesheet" href="/path/sweetamp.css">
 <div id="player"></div>
-<script src="/path/nanoplayer.min.js"></script>
+<script src="/path/sweetamp.min.js"></script>
 <script>
-  NanoPlayer.create('#player', {
+  SweetAmp.create('#player', {
     manifest: '/api/video/123',
     controls: { injectStyles: false },
   });
@@ -92,7 +92,7 @@ The way out is to serve the stylesheet as one more resource:
 Through npm, import the stylesheet like this:
 
 ```js
-import '@nanoplayer/bundle/nanoplayer.css';
+import '@sweetamp/bundle/sweetamp.css';
 ```
 
 Checked in CI with the CSP really set by header, not simulated: zero violations
@@ -103,7 +103,7 @@ and the styles applied.
 Several lectures in a row, each with the same configuration:
 
 ```js
-const list = NanoPlayer.createPlaylist('#player', {
+const list = SweetAmp.createPlaylist('#player', {
   items: ['/api/video/1', '/api/video/2', { manifest: '/api/video/3', title: 'Entropy' }],
   // start: 0, autoAdvance: true, loop: false, and any create() option
 });
@@ -113,7 +113,7 @@ list.next(); list.previous(); list.go(2); list.player;  // the current Player
 The bar gains previous and next, and the settings menu the list. When a
 lecture ends the next one starts; `loop` goes from the last back to the first.
 Each item is a fresh player in the same container: a player belongs to one
-manifest. With npm, `@nanoplayer/playlist` does the same given a `create`
+manifest. With npm, `@sweetamp/playlist` does the same given a `create`
 function.
 
 ## HLS
@@ -125,7 +125,7 @@ tag, from any CDN or your own server, before the bundle.
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"
         integrity="sha384-OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2"
         crossorigin="anonymous"></script>
-<script src="nanoplayer.min.js"></script>
+<script src="sweetamp.min.js"></script>
 ```
 
 | | HLS |
@@ -152,9 +152,9 @@ hls.js plays the stream, and the bundle contains none of it.
 Spanish and English out of the box; the rest is configuration:
 
 ```js
-NanoPlayer.create('#player', { manifest, lang: 'eu', strings: {
+SweetAmp.create('#player', { manifest, lang: 'eu', strings: {
   eu: { 'ui.play': 'Erreproduzitu' },
 } });
 ```
 
-See [`@nanoplayer/ui`](../ui/README.md#languages).
+See [`@sweetamp/ui`](../ui/README.md#languages).

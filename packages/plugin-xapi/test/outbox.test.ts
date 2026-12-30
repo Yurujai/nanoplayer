@@ -122,7 +122,7 @@ describe('xAPI outbox', () => {
     first.push(statement('1'));
     await flush();
     first.close();
-    localStorage.setItem('nanoplayer:xapi:broken', '{');
+    localStorage.setItem('sweetamp:xapi:broken', '{');
 
     const up = lrs();
     open(up.deliver, 'ana', 'second');

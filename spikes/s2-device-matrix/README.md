@@ -21,11 +21,11 @@ Safari and two iPhones (Safari 26 and Chrome iOS).
 ```bash
 ./gen-media.sh      # requires ffmpeg
 pnpm install
-node build.mjs      # -> dist/nanoplayer-probe.html  (self-contained, ~558 KB)
+node build.mjs      # -> dist/sweetamp-probe.html  (self-contained, ~558 KB)
 node verify.mjs     # checks the probe against local Chrome before handing it out
 ```
 
-`dist/nanoplayer-probe.html` is **a single file with no external resources**. It
+`dist/sweetamp-probe.html` is **a single file with no external resources**. It
 can be put on any static hosting, or opened locally. The videos are embedded
 in base64 and turned into `blob:` URLs at run time, because Safari on iOS
 handles `data:` URIs badly in media elements.

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Player, strings } from '@nanoplayer/core';
+import { Player, strings } from '@sweetamp/core';
 import { VolumeControl } from '../src/volume-control.js';
 import '../src/strings.js';
 
@@ -29,7 +29,7 @@ describe('volume control', () => {
   it('shows the fill at full volume from the start, not only once moved', () => {
     const { slider } = mount();
     expect(slider.value).toBe('1');
-    expect(slider.style.getPropertyValue('--np-progress')).toBe('100%');
+    expect(slider.style.getPropertyValue('--sa-progress')).toBe('100%');
     expect(slider.getAttribute('aria-valuetext')).toBe('100%');
   });
 
@@ -47,7 +47,7 @@ describe('volume control', () => {
     player.setMuted(false);
     player.setVolume(0.4);
     expect(slider.value).toBe('0.4');
-    expect(slider.style.getPropertyValue('--np-progress')).toBe('40%');
+    expect(slider.style.getPropertyValue('--sa-progress')).toBe('40%');
   });
 
   it('unmuting goes back to the volume there was', () => {

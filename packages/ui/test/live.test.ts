@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Player, playerError, type EngineFactory, type Manifest } from '@nanoplayer/core';
+import { Player, playerError, type EngineFactory, type Manifest } from '@sweetamp/core';
 import { attachControls } from '../src/control-bar.js';
 import '../src/strings.js';
 
@@ -33,13 +33,13 @@ describe('live stream not on air yet', () => {
     const p = new Player({ container: host, manifest: LIVE, engines: [offAir], lang: 'en',
                            liveRetry: { initialMs: 60_000, maxMs: 60_000 } });
     attachControls(p);
-    const poster = host.querySelector<HTMLElement>('.np__poster')!;
+    const poster = host.querySelector<HTMLElement>('.sa__poster')!;
     expect(poster.hidden).toBe(false);
 
     await p.play().catch(() => {});
     expect(p.state).toBe('resolved');
     expect(poster.hidden).toBe(true);
-    expect(host.querySelector('.np__waiting')?.textContent)
+    expect(host.querySelector('.sa__waiting')?.textContent)
       .toBe('The broadcast has not started yet');
     p.destroy();
   });

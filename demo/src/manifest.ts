@@ -1,16 +1,16 @@
-import { create, type Manifest } from '@nanoplayer/core';
-import { attachControls } from '@nanoplayer/ui';
-import '@nanoplayer/plugin-captions';
-import '@nanoplayer/plugin-chapters';
-import '@nanoplayer/plugin-pip';
-import '@nanoplayer/plugin-audio-tracks';
-import '@nanoplayer/plugin-media-session';
-import '@nanoplayer/plugin-quality';
-import '@nanoplayer/plugin-transcript';
-import '@nanoplayer/plugin-thumbnails';
-import '@nanoplayer/plugin-cast';
-import '@nanoplayer/plugin-h5p';
-import '@nanoplayer/plugin-sign-language';
+import { create, type Manifest } from '@sweetamp/core';
+import { attachControls } from '@sweetamp/ui';
+import '@sweetamp/plugin-captions';
+import '@sweetamp/plugin-chapters';
+import '@sweetamp/plugin-pip';
+import '@sweetamp/plugin-audio-tracks';
+import '@sweetamp/plugin-media-session';
+import '@sweetamp/plugin-quality';
+import '@sweetamp/plugin-transcript';
+import '@sweetamp/plugin-thumbnails';
+import '@sweetamp/plugin-cast';
+import '@sweetamp/plugin-h5p';
+import '@sweetamp/plugin-sign-language';
 
 /** Shows each file as served, so the page and the example cannot drift apart. */
 async function show(file: string, into: string): Promise<Manifest> {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NanoPlayer · Playlist demo</title>
+<title>SweetAmp · Playlist demo</title>
 <meta name="description" content="Three lectures in a row: previous, next, a list to pick from, and the next one starting when one ends.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/src/site.css">
@@ -28,7 +28,7 @@
 </head>
 <body>
 <main class="wide">
-  <p class="breadcrumb"><a href="../">← NanoPlayer</a></p>
+  <p class="breadcrumb"><a href="../">← SweetAmp</a></p>
   <h1>Playlist demo</h1>
   <p class="lead">
     Three lectures in a row. Previous and next sit in the bar, the whole list in
@@ -59,9 +59,9 @@
   </ul>
 
   <h2>What it takes</h2>
-  <pre><code>&lt;script src="nanoplayer.min.js"&gt;&lt;/script&gt;
+  <pre><code>&lt;script src="sweetamp.min.js"&gt;&lt;/script&gt;
 &lt;script&gt;
-  const list = NanoPlayer.createPlaylist('#player', {
+  const list = SweetAmp.createPlaylist('#player', {
     items: ['/api/video/1', '/api/video/2', { manifest: '/api/video/3', title: 'Entropy' }],
     // start: 0, autoAdvance: true, loop: false, and any create() option
   });
@@ -69,14 +69,14 @@
 &lt;/script&gt;</code></pre>
   <p>
     Each lecture gets a fresh player in the same container: a player belongs to
-    one manifest. With npm, <code>@nanoplayer/playlist</code> does the same given
+    one manifest. With npm, <code>@sweetamp/playlist</code> does the same given
     a <code>create</code> function, as this page does.
   </p>
 
   <footer>
     <p>
       Source code and documentation on
-      <a href="https://github.com/Yurujai/nanoplayer">GitHub</a> · Apache-2.0
+      <a href="https://github.com/Yurujai/sweetamp">GitHub</a> · Apache-2.0
     </p>
   </footer>
 </main>

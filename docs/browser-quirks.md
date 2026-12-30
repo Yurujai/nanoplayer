@@ -1,6 +1,6 @@
 # Browser quirks
 
-Every workaround in NanoPlayer that exists because a browser does something
+Every workaround in SweetAmp that exists because a browser does something
 surprising. Each entry says what happens, where, what the code does about it,
 which test would catch a regression and where it was measured.
 
@@ -292,7 +292,7 @@ picture they can land inside the small video.
 parses WebVTT and times the cues, and the captions plugin paints the text in
 an overlay as wide as the player. The operating system's caption preferences
 no longer apply, so the plugin offers its own caption style panel, applied
-through CSS variables (`--np-cue-*`) and remembered between visits.
+through CSS variables (`--sa-cue-*`) and remembered between visits.
 
 **Code.** `packages/plugin-captions/src/index.ts`, `packages/plugin-captions/src/style.ts`.
 **Revisit.** If a way appears to honour system caption preferences outside the

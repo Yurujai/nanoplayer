@@ -1,16 +1,16 @@
-# @nanoplayer/plugin-xapi
+# @sweetamp/plugin-xapi
 
-Progress and completion for NanoPlayer as xAPI Video Profile statements.
+Progress and completion for SweetAmp as xAPI Video Profile statements.
 
 ```bash
-npm install @nanoplayer/core @nanoplayer/plugin-xapi
+npm install @sweetamp/core @sweetamp/plugin-xapi
 ```
 
 **Off unless configured**, as it needs somewhere to report to:
 
 ```js
-import { create } from '@nanoplayer/core';
-import '@nanoplayer/plugin-xapi';
+import { create } from '@sweetamp/core';
+import '@sweetamp/plugin-xapi';
 
 create('#player', {
   manifest: '/api/video/123',
@@ -35,7 +35,7 @@ create('#player', {
 | `auth` | The `Authorization` header |
 | `send` | A function that gets each statement, instead of `endpoint` |
 | `actor` | Who is watching: the player does not know |
-| `activityId` | Defaults to `urn:nanoplayer:video:<manifest id>` |
+| `activityId` | Defaults to `urn:sweetamp:video:<manifest id>` |
 | `registration` | The xAPI registration, if there is one |
 | `completionThreshold` | Share watched that completes it; `0.9` by default |
 
@@ -59,6 +59,6 @@ next viewer's.
 
 **Not tried yet against a real LRS.** Reports are welcome.
 
-Already included in [`@nanoplayer/bundle`](../bundle/).
+Already included in [`@sweetamp/bundle`](../bundle/).
 
 More in the core's documentation: [Progress to the LMS (xAPI)](../core/README.md#progress-to-the-lms-xapi).

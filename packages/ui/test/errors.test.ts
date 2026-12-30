@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Player, playerError, strings, type Manifest } from '@nanoplayer/core';
+import { Player, playerError, strings, type Manifest } from '@sweetamp/core';
 import { attachControls } from '../src/control-bar.js';
 import '../src/strings.js';
 
@@ -98,8 +98,8 @@ describe('errors · the diagnostics stay whole', () => {
 });
 
 describe('errors · on screen', () => {
-  const panel = () => host.querySelector<HTMLElement>('.np__error')!;
-  const retry = () => host.querySelector<HTMLButtonElement>('.np__error-retry')!;
+  const panel = () => host.querySelector<HTMLElement>('.sa__error')!;
+  const retry = () => host.querySelector<HTMLButtonElement>('.sa__error-retry')!;
 
   it('shows the same text the screen reader hears', () => {
     const p = mount({ lang: 'es' });
@@ -154,7 +154,7 @@ describe('errors · on screen', () => {
 });
 
 describe('loading indicator', () => {
-  const spinner = () => host.querySelector<HTMLElement>('.np__loading')!;
+  const spinner = () => host.querySelector<HTMLElement>('.sa__loading')!;
   const playing = () => {
     const p = mount();
     vi.spyOn(p, 'state', 'get').mockReturnValue('active');
