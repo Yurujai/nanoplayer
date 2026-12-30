@@ -1,5 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "outDir": "dist", "rootDir": "." },
+  // `node` for the tests, which read files; tsconfig.build.json keeps it out of the source.
+  "compilerOptions": { "outDir": "dist", "rootDir": ".", "types": ["node"] },
   "include": ["src", "test"]
 }
