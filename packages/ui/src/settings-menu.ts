@@ -297,7 +297,8 @@ export class SettingsMenu {
     item.dataset['panel'] = panel.id;
     item.setAttribute('role', 'menuitem');
     item.setAttribute('aria-haspopup', 'true');
-    item.innerHTML = `<span>${panel.label}</span>` +
+    // The space keeps the visible text matching the accessible name; e2e/a11y.mjs checks it.
+    item.innerHTML = `<span>${panel.label}</span> ` +
       `<span class="np__menu-value">${current?.label ?? ''}` +
       `<span class="np__menu-chevron" aria-hidden="true">›</span></span>`;
     // The current value is part of the accessible name, so it is known without opening the panel.
