@@ -159,7 +159,7 @@ gap on Chromium, WebKit and an iPhone 17 Pro with Safari 26.5.
 
 ## Development
 
-Requirements: Node 20+, pnpm, ffmpeg.
+Requirements: Node 22.12+, pnpm, ffmpeg.
 
 ```bash
 pnpm install

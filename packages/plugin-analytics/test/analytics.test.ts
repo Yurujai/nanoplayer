@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { create, playerError, type EngineFactory, type Manifest } from '@nanoplayer/core';
-import { type AnalyticsConfig, type AnalyticsEvent } from '../src/index.js';
+import '../src/index.js';
+import type { AnalyticsConfig, AnalyticsEvent } from '../src/index.js';
 
 const engines: EngineFactory[] = [{
   name: 'fake', canPlay: () => 'probably',

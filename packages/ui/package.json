@@ -12,5 +12,5 @@
   "files": ["dist"],
   "scripts": { "build": "vite build && tsc -p tsconfig.build.json && node emit-css.mjs dist/nanoplayer.css", "typecheck": "tsc --noEmit" },
   "dependencies": { "@nanoplayer/core": "workspace:*" },
-  "devDependencies": { "vite": "^6.0.0" }
+  "devDependencies": { "vite": "^8.4.6" }
 }

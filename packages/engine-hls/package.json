@@ -10,5 +10,5 @@
   "scripts": { "build": "vite build && tsc -p tsconfig.build.json", "typecheck": "tsc --noEmit" },
   "dependencies": { "@nanoplayer/core": "workspace:*" },
   "peerDependencies": { "hls.js": "^1.5.0" },
-  "devDependencies": { "hls.js": "^1.7.5", "vite": "^6.0.0" }
+  "devDependencies": { "hls.js": "^1.7.5", "vite": "^8.4.6" }
 }

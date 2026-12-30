@@ -8,5 +8,5 @@
   "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
   "files": ["dist"],
   "scripts": { "build": "vite build && tsc -p tsconfig.build.json", "typecheck": "tsc --noEmit" },
-  "devDependencies": { "vite": "^6.0.0" }
+  "devDependencies": { "vite": "^8.4.6" }
 }
