@@ -14,6 +14,7 @@ demo/public/media/hls/
 
 # Stray screenshots
 *.png
+!demo/public/apple-touch-icon.png
 
 # Internal working document, never committed (docs/ROADMAP.md too).
 ROADMAP.md

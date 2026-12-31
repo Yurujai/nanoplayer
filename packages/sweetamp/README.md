@@ -5,7 +5,11 @@ recorded, and comes with captions, chapters, a transcript, quality, playlists
 and more. Kept as light as possible, and nothing is downloaded until someone
 presses play.
 
-[See it working](https://sweetamp.com/)
+[![The SweetAmp player with a film on the left, notes about the shot on the right, and one control bar for both](https://sweetamp.com/player.jpg)](https://sweetamp.com/)
+
+**[Try it on sweetamp.com](https://sweetamp.com/)**
+
+<sub>Film: [Sintel](https://durian.blender.org/), © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).</sub>
 
 ```bash
 npm install sweetamp

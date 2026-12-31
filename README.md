@@ -2,6 +2,12 @@
 
 Multi-stream, accessible and extensible web video player.
 
+[![The SweetAmp player with a film on the left, notes about the shot on the right, and one control bar for both](demo/public/player.jpg)](https://sweetamp.com/)
+
+**[Try it on sweetamp.com](https://sweetamp.com/)**
+
+<sub>Film: [Sintel](https://durian.blender.org/), © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).</sub>
+
 ```html
 <div id="player"></div>
 <script src="https://cdn.jsdelivr.net/npm/sweetamp@0.1.1"></script>
@@ -20,7 +26,6 @@ create('#player', { manifest: '/api/video/123' });
 
 Every plugin comes included and switches on from what the manifest brings:
 captions if it has tracks, chapters if it has chapters, HLS if it plays HLS.
-[See it working](https://sweetamp.com/).
 
 > **Status: first versions.** Until 1.0 the API may change between minor
 > versions, so pin the one you use. What changes is in the

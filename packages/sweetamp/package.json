@@ -2,7 +2,7 @@
   "name": "sweetamp",
   "version": "0.1.1",
   "description": "An accessible web video player: several videos in sync, live, captions and plugins that switch on from the video's manifest.",
-  "keywords": ["video", "player", "html5-video", "accessibility", "hls", "live", "multi-stream", "captions"],
+  "keywords": ["video", "player", "video-player", "html5-video", "accessibility", "a11y", "wcag", "hls", "live", "multi-stream", "captions", "transcript", "playlist", "picture-in-picture", "xapi", "h5p"],
   "type": "module",
   "license": "Apache-2.0",
   "author": "Pablo Ogando Ferreira",
