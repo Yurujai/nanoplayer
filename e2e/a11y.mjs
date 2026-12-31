@@ -95,6 +95,13 @@ async function audit(label) {
   if (r.violations.length === 0) ok(`${label}: no violations`);
 }
 
+await page.goto(BASE_URL, { waitUntil: 'load' });
+await audit('home page');
+await page.click('[data-press="panel-transcript"]');
+await page.waitForSelector('.sa video');
+await page.waitForSelector('.sa-transcript__cue');
+await audit('home page, playing with the transcript open');
+
 const DEMO_URL = new URL('video/', BASE_URL).href;
 console.log(`Auditing ${DEMO_URL}\n`);
 await page.goto(DEMO_URL, { waitUntil: 'load' });

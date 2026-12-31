@@ -3,124 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SweetAmp</title>
-<meta name="description" content="An accessible web video player for any site: two videos in sync, live streams, and no forks required.">
-<link rel="icon" href="data:,">
+<title>SweetAmp · Open source web video player for synced, accessible video</title>
+<meta name="description" content="Open source web video player that keeps two videos in sync, plays live and recorded, and is accessible by design. Try it on the page.">
+<link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/src/site.css">
-<style>
-  .rules{margin:0 0 .9rem;padding-left:1.2rem}
-  .rules li{margin:.3rem 0;max-width:64ch}
-  .cases{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-  .case{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
-  .case p{margin:0;color:var(--dim);font-size:.94rem}
-  .entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.75rem}
-  .entry{display:flex;flex-direction:column;gap:.2rem;padding:1rem 1.1rem;border-radius:10px;
-          border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;
-          transition:border-color .15s,transform .15s}
-  .entry:hover{border-color:var(--accent);transform:translateY(-1px)}
-  .entry.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-  .entry b{font-size:1.02rem}
-  .entry span{font-size:.88rem;opacity:.85}
-  @media (max-width:640px){.cases,.entries{grid-template-columns:1fr}}
-  @media (prefers-reduced-motion:reduce){.entry{transition:none}.entry:hover{transform:none}}
-</style>
+<link rel="stylesheet" href="/src/home.css">
 </head>
-<body>
+<body class="home">
+<header class="top">
+  <a class="brand" href="./">
+    <img src="/favicon.svg" width="32" height="32" alt="">
+    SweetAmp
+  </a>
+  <nav aria-label="Main">
+    <a href="#demos">Demos</a>
+    <a href="manifest/">Manifest</a>
+    <a href="https://github.com/Yurujai/sweetamp">GitHub</a>
+  </nav>
+</header>
+
 <main>
-  <header>
-    <h1>SweetAmp</h1>
-    <p class="lead">
-      An accessible web video player for any site. It plays two videos in
-      sync, handles live streams, and never makes you fork it.
+  <section class="hero">
+    <div>
+      <h1>Two videos. One player.</h1>
+      <p>Open source, for any website, and usable by everyone.</p>
+    </div>
+    <div class="get copyable"><code>npm install sweetamp</code><button type="button" data-copy>Copy</button></div>
+  </section>
+
+  <section class="stage" aria-label="Try the player">
+    <div class="tools">
+      <div class="group" role="group" aria-label="Layout">
+        <button type="button" data-layout="side-by-side">Side by side</button>
+        <button type="button" data-layout="pip">Picture in picture</button>
+        <button type="button" data-layout="presenter">One video</button>
+      </div>
+      <div class="group" role="group" aria-label="Features">
+        <button type="button" data-press="captions" aria-pressed="false">Captions</button>
+        <button type="button" data-press="panel-transcript" aria-pressed="false">Transcript</button>
+        <button type="button" data-keys>Shortcuts</button>
+      </div>
+      <div class="group swatches" role="group" aria-label="Player colour">
+        <button type="button" data-colour="#ff85b8" aria-label="Pink"></button>
+        <button type="button" data-colour="#ffc24b" aria-label="Amber"></button>
+        <button type="button" data-colour="#5fe0b0" aria-label="Mint"></button>
+        <button type="button" data-colour="#7db8ff" aria-label="Blue"></button>
+      </div>
+    </div>
+    <div id="player" class="player"></div>
+    <p class="credit">
+      Film: <a href="https://durian.blender.org/">Sintel</a>, © Blender Foundation,
+      <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened. The notes are ours.
     </p>
-    <span class="status">First versions · the API may still change</span>
-  </header>
+  </section>
 
-  <h2>What it is</h2>
-  <p>
-    SweetAmp plays recorded and live video in the browser. It can show two
-    videos at once — a speaker and their slides, two cameras, a screen and the
-    person using it — and keep them in sync. It works entirely from the keyboard
-    and with screen readers, and it fits into any site with a single script tag.
-  </p>
-
-  <h2>Why it exists</h2>
-  <p>It was built from four requirements that came out of running video in production:</p>
-  <ul class="rules">
-    <li><strong>Accessibility you can verify.</strong> WCAG 2.1 AA and EN 301 549,
-        checked automatically on every change.</li>
-    <li><strong>No network until someone presses play.</strong> A page can hold
-        any number of players; loading them downloads nothing.</li>
-    <li><strong>Configuration, not forks.</strong> Every feature is switched on or
-        off at runtime, never with a custom build.</li>
-    <li><strong>Theming without forks.</strong> Documented CSS variables change the
-        look without touching the player.</li>
+  <ul class="points">
+    <li><h2>In sync</h2><p>Two recordings or two live streams, always in step.</p></li>
+    <li><h2>For everyone</h2><p>Keyboard, screen readers, captions. WCAG 2.1 AA, tested on every change.</p></li>
+    <li><h2>Light</h2><p>Nothing downloads until someone presses play.</p></li>
+    <li><h2>Yours</h2><p>Your colours, your language, no fork.</p></li>
   </ul>
 
-  <h2>What it solves</h2>
-  <div class="cases">
-    <div class="case">
-      <h3>Talks, demos and training</h3>
-      <p>Two videos side by side, in sync, with four layouts to choose from.</p>
-    </div>
-    <div class="case">
-      <h3>Pages with many videos</h3>
-      <p>Any number of players on one page share a single request, and only one
-         plays at a time.</p>
-    </div>
-    <div class="case">
-      <h3>Live events</h3>
-      <p>Rewind within the live window, jump back to live, and a clear notice when
-         the stream hasn't started.</p>
-    </div>
-    <div class="case">
-      <h3>Embedding in your CMS or LMS</h3>
-      <p>One script tag. A separate stylesheet for sites with a strict Content
-         Security Policy.</p>
-    </div>
-    <div class="case">
-      <h3>Your own intro and outro</h3>
-      <p>Chained without a black gap. The intro can be skipped; the outro can't.</p>
-    </div>
-    <div class="case">
-      <h3>Captions and any language</h3>
-      <p>Captions switch on by themselves, and the interface can be translated
-         without code.</p>
-    </div>
-  </div>
+  <section class="install">
+    <h2>Three lines and it plays</h2>
+    <div class="codes">
+      <figure class="copyable">
+        <figcaption><span>With npm</span><button type="button" data-copy>Copy</button></figcaption>
+        <pre tabindex="0"><code>import { create } from 'sweetamp';
 
-  <h2>Try it</h2>
-  <nav class="entries" aria-label="Demos">
-    <a class="entry primary" href="video/">
-      <b>Video demo</b><span>Recorded, one or two videos at once</span>
-    </a>
-    <a class="entry" href="live/">
-      <b>Live demo</b><span>Two synced live streams</span>
-    </a>
-    <a class="entry" href="playlist/">
-      <b>Playlist demo</b><span>Three videos in a row</span>
-    </a>
-    <a class="entry" href="bench/">
-      <b>Test bench</b><span>The core, instrumented</span>
-    </a>
-  </nav>
-
-  <h2>Reference</h2>
-  <nav class="entries" aria-label="Reference">
-    <a class="entry" href="manifest/">
-      <b>Manifest</b><span>Every field, with a complete example that plays</span>
-    </a>
-    <a class="entry" href="analytics/">
-      <b>Analytics and xAPI</b><span>How viewing data is sent, and what</span>
-    </a>
-  </nav>
-
-  <footer>
-    <p>
-      Source code and documentation on
-      <a href="https://github.com/Yurujai/sweetamp">GitHub</a> · Apache-2.0
+create('#player', { manifest: '/video.json' });</code></pre>
+      </figure>
+      <figure class="copyable">
+        <figcaption><span>Or with a script tag</span><button type="button" data-copy>Copy</button></figcaption>
+        <pre tabindex="0"><code>&lt;script src="https://cdn.jsdelivr.net/npm/sweetamp@0.1.0"&gt;&lt;/script&gt;
+&lt;script&gt;
+  SweetAmp.create('#player', { manifest: '/video.json' });
+&lt;/script&gt;</code></pre>
+      </figure>
+    </div>
+    <p class="included">
+      <strong>Included, and on only when the video needs it:</strong>
+      captions, chapters, transcript, thumbnails, quality, audio tracks, sign language,
+      floating window, casting, resume, playlists, HLS, H5P and analytics.
     </p>
-  </footer>
+  </section>
+
+  <section id="demos">
+    <h2>More to try</h2>
+    <nav class="demos" aria-label="Demos">
+      <a href="video/"><span class="pic two" aria-hidden="true"><i></i><i></i></span><b>Every option</b><span>Interpreter, intro and outro, chapters</span></a>
+      <a href="live/"><span class="pic live" aria-hidden="true"><i></i><i></i></span><b>Live</b><span>Two live streams, with rewind</span></a>
+      <a href="playlist/"><span class="pic list" aria-hidden="true"><i></i><i></i><i></i></span><b>Playlist</b><span>Three videos in a row</span></a>
+    </nav>
+  </section>
 </main>
+
+<footer>
+  <p>
+    Apache-2.0 · First versions, the API may still change ·
+    <a href="https://github.com/Yurujai/sweetamp#readme">Documentation</a> ·
+    <a href="analytics/">Analytics and xAPI</a> ·
+    <a href="bench/">Test bench</a>
+  </p>
+</footer>
+<script type="module" src="/src/home.ts"></script>
 </body>
 </html>

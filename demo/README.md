@@ -5,7 +5,7 @@ the root of GitHub Pages:
 
 | | |
 |---|---|
-| [`index.html`](index.html) | **Landing page.** What the player is, why it exists and what it solves, and links to the rest |
+| [`index.html`](index.html) | **Landing page.** The player itself, with buttons that show what it does, how to install it, and links to the rest |
 | [`video/`](video/index.html) | **Video demo.** The full player with MP4, single or dual, with or without intro and outro |
 | [`live/`](live/index.html) | **Live demo.** Dual live on a public test channel |
 | [`playlist/`](playlist/index.html) | **Playlist demo.** Three items in a row: a single video, two in sync with chapters and captions, and one with intro and outro |
@@ -26,6 +26,11 @@ pnpm --filter @sweetamp/demo dev    # http://localhost:5180
 
 The site points at the packages' **source**, not their build: changes show up
 at once while developing. Shared styles live in [`src/site.css`](src/site.css).
+
+The landing page's film lives in [`public/film/`](public/film/) and is versioned,
+unlike the generated media: the first 40 seconds of the trailer of
+[Sintel](https://durian.blender.org/) (© Blender Foundation, CC BY 3.0), cropped
+to 16:9, and a second video of our own with notes that change with each shot.
 
 The old addresses (`/demo/` and `/demo/banco.html`) are redirected by the Pages
 workflow, so links already shared keep working.

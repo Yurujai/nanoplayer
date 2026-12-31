@@ -10,28 +10,30 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "sweetamp": "workspace:*",
     "@sweetamp/core": "workspace:*",
-    "@sweetamp/ui": "workspace:*",
-    "@sweetamp/plugin-captions": "workspace:*",
-    "@sweetamp/plugin-chapters": "workspace:*",
-    "@sweetamp/plugin-pip": "workspace:*",
+    "@sweetamp/engine-hls": "workspace:*",
+    "@sweetamp/playlist": "workspace:*",
+    "@sweetamp/plugin-analytics": "workspace:*",
     "@sweetamp/plugin-audio-tracks": "workspace:*",
+    "@sweetamp/plugin-captions": "workspace:*",
+    "@sweetamp/plugin-cast": "workspace:*",
+    "@sweetamp/plugin-chapters": "workspace:*",
+    "@sweetamp/plugin-h5p": "workspace:*",
     "@sweetamp/plugin-media-session": "workspace:*",
+    "@sweetamp/plugin-pip": "workspace:*",
     "@sweetamp/plugin-quality": "workspace:*",
     "@sweetamp/plugin-resume": "workspace:*",
-    "@sweetamp/plugin-transcript": "workspace:*",
-    "@sweetamp/plugin-thumbnails": "workspace:*",
-    "@sweetamp/plugin-cast": "workspace:*",
-    "@sweetamp/playlist": "workspace:*",
-    "@sweetamp/plugin-xapi": "workspace:*",
-    "@sweetamp/plugin-analytics": "workspace:*",
-    "@sweetamp/plugin-h5p": "workspace:*",
-    "@sweetamp/plugin-time-links": "workspace:*",
     "@sweetamp/plugin-sign-language": "workspace:*",
-    "@sweetamp/engine-hls": "workspace:*"
+    "@sweetamp/plugin-thumbnails": "workspace:*",
+    "@sweetamp/plugin-time-links": "workspace:*",
+    "@sweetamp/plugin-transcript": "workspace:*",
+    "@sweetamp/plugin-xapi": "workspace:*",
+    "@sweetamp/ui": "workspace:*"
   },
   "devDependencies": {
-    "vite": "^8.4.6",
-    "hls.js": "^1.7.5"
+    "@fontsource-variable/unbounded": "^6.0.1",
+    "hls.js": "^1.7.5",
+    "vite": "^8.4.6"
   }
 }

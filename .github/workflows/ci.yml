@@ -22,7 +22,7 @@ jobs:
       # Renamed before the first release: a leftover would ship a broken import,
       # an unstyled class or a storage key nobody reads.
       - name: No trace of the old name
-        run: "! git grep -niP 'nano[-_ ]?player|(?<![a-z0-9_])np(__|-)' -- ':!.github'"
+        run: "! git grep -niIP 'nano[-_ ]?player|(?<![a-z0-9_])np(__|-)' -- ':!.github'"
       - run: pnpm typecheck
       - run: pnpm test
 

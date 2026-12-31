@@ -7,6 +7,7 @@ export default defineConfig({
   base: './',
   resolve: {
     alias: {
+      sweetamp: fileURLToPath(new URL('../packages/sweetamp/src/index.ts', import.meta.url)),
       '@sweetamp/core': fileURLToPath(new URL('../packages/core/src/index.ts', import.meta.url)),
       '@sweetamp/ui': fileURLToPath(new URL('../packages/ui/src/index.ts', import.meta.url)),
       '@sweetamp/engine-hls': fileURLToPath(

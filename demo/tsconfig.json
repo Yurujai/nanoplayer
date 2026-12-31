@@ -4,6 +4,7 @@
     "noEmit": true,
     // Same as the aliases in vite.config.ts: the packages' source, not their dist.
     "paths": {
+      "sweetamp": ["../packages/sweetamp/src/index.ts"],
       "@sweetamp/core": ["../packages/core/src/index.ts"],
       "@sweetamp/ui": ["../packages/ui/src/index.ts"],
       "@sweetamp/plugin-captions": ["../packages/plugin-captions/src/index.ts"],

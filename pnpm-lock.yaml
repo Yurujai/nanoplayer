@@ -80,7 +80,13 @@ importers:
       '@sweetamp/ui':
         specifier: workspace:*
         version: link:../packages/ui
+      sweetamp:
+        specifier: workspace:*
+        version: link:../packages/sweetamp
     devDependencies:
+      '@fontsource-variable/unbounded':
+        specifier: ^6.0.1
+        version: 6.0.1
       hls.js:
         specifier: ^1.7.5
         version: 1.7.5
@@ -376,6 +382,9 @@ importers:
         version: 1.66.1
 
 packages:
+
+  '@fontsource-variable/unbounded@6.0.1':
+    resolution: {integrity: sha512-aaDZu2l9bA++xvcAwsgMe38dqDE7Zz6QT9dD4FinDJQQHIxJz6ZzHWJKb3YgB9MMWxa+H68blW2BkupmAdjvKw==}
 
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
@@ -967,6 +976,8 @@ packages:
         optional: true
 
 snapshots:
+
+  '@fontsource-variable/unbounded@6.0.1': {}
 
   '@jridgewell/resolve-uri@3.1.3': {}
 

@@ -1,12 +1,14 @@
+@import '@fontsource-variable/unbounded';
 /* Shared styles for the site: landing page, demos and bench. */
 :root{
-  --bg:#0f1115; --card:#171a20; --line:#262b33; --fg:#e8eaed; --dim:#98a1ac;
-  --ok:#5ddc7a; --bad:#ff6b6b; --warn:#ffb648; --accent:#6aa9ff; --on-accent:#0b1422;
+  --bg:#150d1d; --card:#211530; --line:#3a2a4b; --fg:#f4edf8; --dim:#b7a6c4;
+  --ok:#5ddc7a; --bad:#ff7a7a; --warn:#ffb648; --accent:#ff85b8; --on-accent:#2a0a1b;
+  --display:"Unbounded Variable",system-ui,sans-serif;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){
-  :root{ --bg:#f6f7f9; --card:#fff; --line:#e2e5ea; --fg:#15181d; --dim:#5a636e;
-         --ok:#0a6f31; --bad:#c62828; --warn:#8a4d00; --accent:#0b5fd0; --on-accent:#fff;
+  :root{ --bg:#fbf8fc; --card:#fff; --line:#e6dbeb; --fg:#21112f; --dim:#655373;
+         --ok:#0a6f31; --bad:#c62828; --warn:#8a4d00; --accent:#b81560; --on-accent:#fff;
          color-scheme:light; }
 }
 *{box-sizing:border-box}
@@ -15,6 +17,7 @@ body{margin:0;padding:1.5rem 1rem 4rem;background:var(--bg);color:var(--fg);
 main{max-width:820px;margin:0 auto}
 main.wide{max-width:1000px}
 h1,h2,h3{text-wrap:balance;line-height:1.25}
+h1{font-family:var(--display)}
 h1{font-size:1.9rem;margin:0 0 .4rem;letter-spacing:-.01em}
 h2{font-size:.8rem;margin:2.5rem 0 .8rem;color:var(--dim);font-weight:600;
    text-transform:uppercase;letter-spacing:.08em}
@@ -23,7 +26,7 @@ p{margin:0 0 .9rem;max-width:66ch}
 a{color:var(--accent)}
 a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{
   outline:3px solid var(--accent);outline-offset:3px}
-code{background:color-mix(in srgb,var(--fg) 8%,transparent);padding:.1rem .3rem;
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--fg) 8%,transparent);padding:.1rem .3rem;
      border-radius:4px;font-size:.88em}
 pre{background:var(--card);border:1px solid var(--line);border-radius:10px;
     padding:1rem;overflow-x:auto;font-size:.82rem;line-height:1.5;margin:0}
