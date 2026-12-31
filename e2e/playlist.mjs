@@ -10,14 +10,8 @@
  *
  *   node playlist.mjs        needs `pnpm build` first
  */
-import { createServer } from 'node:http';
-import { readFileSync } from 'node:fs';
 import { chromium, firefox, webkit } from 'playwright';
-
-const FILES = {
-  '/sweetamp.js': ['../packages/sweetamp/dist/sweetamp.min.js', 'text/javascript'],
-  ...Object.fromEntries(['film', 'notes', 'intro'].map((n) => [`/${n}.mp4`, [`../demo/public/film/${n}.mp4`, 'video/mp4']])),
-};
+import { serve } from './server.mjs';
 
 const PAGE = `<!doctype html><meta charset="utf-8"><div id="player" style="width:640px"></div>
 <script src="/sweetamp.js"></script>
@@ -44,21 +38,11 @@ const PAGE = `<!doctype html><meta charset="utf-8"><div id="player" style="width
     videos: document.querySelectorAll('#player video').length })), 200);
 </script>`;
 
-/** With Range support: without it a browser cannot seek in an MP4. */
-const server = createServer((req, res) => {
-  if (req.url === '/') { res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE); return; }
-  const file = FILES[req.url];
-  if (!file) { res.writeHead(404).end(); return; }
-  const body = readFileSync(new URL(file[0], import.meta.url));
-  const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '');
-  const headers = { 'content-type': file[1], 'accept-ranges': 'bytes' };
-  if (!range) { res.writeHead(200, { ...headers, 'content-length': body.length }).end(body); return; }
-  const start = Number(range[1]);
-  const end = range[2] ? Number(range[2]) : body.length - 1;
-  res.writeHead(206, { ...headers, 'content-range': `bytes ${start}-${end}/${body.length}`, 'content-length': end - start + 1 })
-    .end(body.subarray(start, end + 1));
+const server = await serve(5206, (path) => {
+  if (path === '/') return { html: PAGE };
+  const file = path === '/sweetamp.js' ? '../packages/sweetamp/dist/sweetamp.min.js' : `../demo/public/film${path}`;
+  return new URL(file, import.meta.url);
 });
-await new Promise((resolve) => server.listen(5206, '127.0.0.1', resolve));
 
 let failures = 0;
 const results = await Promise.all([['Chromium', chromium], ['Firefox', firefox], ['WebKit', webkit]].map(async ([name, engine]) => {

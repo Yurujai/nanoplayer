@@ -1,16 +1,6 @@
-import type { TextTrackDef } from '@sweetamp/core';
+import { trackName, type TextTrackDef } from '@sweetamp/core';
 
 export const OFF = '__off__';
-
-/** A track's readable name: its label, or else its language name. */
-export function trackName(t: TextTrackDef): string {
-  if (t.label) return t.label;
-  try {
-    return new Intl.DisplayNames([t.lang], { type: 'language' }).of(t.lang) ?? t.lang;
-  } catch {
-    return t.lang;
-  }
-}
 
 /**
  * One kind of text track on the video, at most one of them on, and its cues

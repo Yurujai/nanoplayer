@@ -11,7 +11,9 @@
  *     create: (el, manifest) => { const p = create(el, { manifest }); attachControls(p); return p; },
  *   });
  */
-import { allowNextVideos, icon, strings, type Manifest, type Player, type UiSlots } from '@sweetamp/core';
+import {
+  allowNextVideos, icon, resolveElement, strings, type Manifest, type Player, type UiSlots,
+} from '@sweetamp/core';
 
 strings.register('es', {
   'playlist.label': 'Lista de reproducción',
@@ -190,13 +192,6 @@ export class Playlist {
       onSelect: (value) => this.go(Number(value)),
     });
   }
-}
-
-function resolveElement(target: string | HTMLElement): HTMLElement {
-  if (typeof target !== 'string') return target;
-  const el = document.querySelector<HTMLElement>(target);
-  if (!el) throw new Error(`No element found for "${target}"`);
-  return el;
 }
 
 export function createPlaylist(target: string | HTMLElement, options: PlaylistOptions): Playlist {

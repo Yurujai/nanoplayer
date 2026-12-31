@@ -153,7 +153,6 @@ class H5p implements PluginImpl {
   }
 }
 
-/** Self-registration: on when the manifest has H5P activities. */
 plugins.register({
   id: 'h5p',
   activateWhen: (m) => (m?.annotations ?? []).some((a) => a.kind === 'h5p'),

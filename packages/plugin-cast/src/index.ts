@@ -156,7 +156,7 @@ class Cast implements PluginImpl {
   }
 }
 
-/** Self-registration: always on, audio too (a speaker); the button waits for a device. */
+/** Always on, audio too (a speaker); the button waits for a device. */
 plugins.register({
   id: 'cast',
   activateWhen: (m) => m !== null,

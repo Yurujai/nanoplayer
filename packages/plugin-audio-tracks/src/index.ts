@@ -94,7 +94,7 @@ class AudioTracks implements PluginImpl {
   }
 }
 
-/** Self-registration: always on, since only the media knows whether it has several tracks. */
+/** Always on, since only the media knows whether it has several tracks. */
 plugins.register({
   id: 'audio-tracks',
   activateWhen: (m) => m !== null,

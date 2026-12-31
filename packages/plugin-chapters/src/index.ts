@@ -4,8 +4,8 @@
  * menu to jump to one. It declares; the UI builds.
  */
 import {
-  plugins, strings,
-  type ChapterAnnotation, type Manifest, type PluginContext, type PluginImpl,
+  chaptersOf, plugins, strings,
+  type PluginContext, type PluginImpl,
 } from '@sweetamp/core';
 
 strings.register('es', {
@@ -14,12 +14,6 @@ strings.register('es', {
 strings.register('en', {
   'chapters.label': 'Chapters',
 });
-
-function chaptersOf(m: Manifest | null): ChapterAnnotation[] {
-  return (m?.annotations ?? [])
-    .filter((a): a is ChapterAnnotation => a.kind === 'chapter')
-    .sort((a, b) => a.start - b.start);
-}
 
 class Chapters implements PluginImpl {
   #unsubscribe: Array<() => void> = [];
@@ -74,7 +68,6 @@ class Chapters implements PluginImpl {
   }
 }
 
-/** Self-registration: it switches on by itself when the manifest has chapters. */
 plugins.register({
   id: 'chapters',
   activateWhen: (m) => chaptersOf(m).length > 0,

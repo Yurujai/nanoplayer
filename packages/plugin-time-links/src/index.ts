@@ -10,7 +10,8 @@
  * `#t=23:10&v=video-3`. Without it, the time goes to the first player.
  */
 import {
-  plugins, strings, type Player, type PluginContext, type PluginImpl, type UiSlots,
+  formatTime, plugins, strings,
+  type Player, type PluginContext, type PluginImpl, type UiSlots,
 } from '@sweetamp/core';
 
 strings.register('es', {
@@ -45,15 +46,6 @@ export function parseTime(value: string | null | undefined): number | null {
   return null;
 }
 
-/** "12:30", or "1:02:30" past the hour: how the link and the notice show a time. */
-export function clockTime(seconds: number): string {
-  const s = Math.max(0, Math.floor(seconds));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return h > 0 ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
-}
-
 /** `t` and `v` from the hash first, then the query. */
 export function readLink(
   location: { hash: string; search: string },
@@ -73,7 +65,7 @@ export function readLink(
  */
 export function linkTo(href: string, seconds: number, video: string): string {
   const url = new URL(href);
-  const time = clockTime(seconds);
+  const time = formatTime(seconds);
   const hash = url.hash.replace(/^#/, '');
   if (hash === '' || (!hash.includes('/') && hash.includes('='))) {
     const params = new URLSearchParams(hash);
@@ -157,7 +149,7 @@ class TimeLinks implements PluginImpl {
     const url = linkTo(location.href, seconds, id);
     const copied = await copy(url);
     this.#notice(ui, copied
-      ? t('timeLinks.copied', { time: clockTime(seconds) })
+      ? t('timeLinks.copied', { time: formatTime(seconds) })
       : t('timeLinks.failed', { url }), copied ? NOTICE_MS : FAILED_NOTICE_MS);
   }
 
@@ -173,7 +165,7 @@ class TimeLinks implements PluginImpl {
   }
 }
 
-/** Self-registration: on for recorded video; a live stream has no minute to link to. */
+/** On for recorded video; a live stream has no minute to link to. */
 plugins.register({
   id: 'time-links',
   activateWhen: (m) => m !== null && !m.live,

@@ -12,7 +12,7 @@
  * It carries no personal data: a random id per session, the video's `id`, and
  * whatever the integrator adds in `context`.
  */
-import { plugins, type CoreEvents, type PluginContext, type PluginImpl } from '@sweetamp/core';
+import { plugins, uuid, type CoreEvents, type PluginContext, type PluginImpl } from '@sweetamp/core';
 
 export interface AnalyticsEvent {
   type: string;
@@ -57,11 +57,6 @@ const DEFAULT_FLUSH_SECONDS = 10;
 const MAX_STEP = 2;
 
 const round = (n: number) => Math.round(n * 100) / 100;
-
-function uuid(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-}
 
 /**
  * Payloads as plain JSON: an error's `cause` can be anything, and a whole

@@ -32,10 +32,7 @@ jobs:
       - run: node dist.mjs
         working-directory: e2e
 
-  # Blocks the merge if accessibility regresses.
   e2e:
-    # Required check: the project promises verifiable accessibility, so a change
-    # that breaks it must not merge.
     name: Accessibility and end-to-end
     runs-on: ubuntu-latest
     steps:

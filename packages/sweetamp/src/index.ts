@@ -89,9 +89,8 @@ export const SweetAmp = {
 // `create` beats the core's star-exported one. Guarded by test/create.test.ts.
 export {
   // manifest
-  INTERPRETER_ROLE, isAudioOnly, isAudioOnlyManifest, isInterpreter, mainStreams, masterStream,
-  parseManifest, slaveStreams,
-  trimOf, validateManifest,
+  chaptersOf, INTERPRETER_ROLE, isAudioOnly, isAudioOnlyManifest, isCaption, isInterpreter,
+  mainStreams, masterStream, parseManifest, slaveStreams, trackName, trimOf, validateManifest,
   // strings
   BASE_LANGUAGE, StringRegistry, strings,
   // errors and events
@@ -113,8 +112,8 @@ export {
   topoSort,
   // WebVTT
   parseVtt,
-  // icons
-  icon,
+  // helpers for plugins
+  formatPercent, formatTime, icon, resolveElement, spokenTime, uuid,
 } from '@sweetamp/core';
 
 export type {
@@ -138,7 +137,7 @@ export type {
 
 export {
   ControlBar, Poster, SettingsMenu, applyLayout, layoutsFor,
-  formatPercent, formatTime, spokenTime, CSS, injectStyles, ICONS,
+  CSS, injectStyles, ICONS,
 } from '@sweetamp/ui';
 
 export type {

@@ -167,7 +167,6 @@ class SignLanguage implements PluginImpl {
   }
 }
 
-/** Self-registration: on when the manifest has an interpreter stream. */
 plugins.register({
   id: 'sign-language',
   activateWhen: (m) => !!m?.streams.some(isInterpreter),

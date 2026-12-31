@@ -98,7 +98,7 @@ that gets focus, and **shortcuts keep working from there**. Checked in WebKit
 (space plays, arrows seek, `M` mutes) with focus on the player and without
 entering any control.
 
-Tab order is verified in CI **in both engines, starting from the document**
+Tab order is verified in CI **in three engines, starting from the document**
 (`e2e/keyboard.mjs`), not with a programmatic `focus()`: that shortcut is what
 hid this behaviour.
 

@@ -4,9 +4,8 @@
  * for reading at one's own pace what the captions only flash by.
  */
 import {
-  icon, parseVtt, plugins, strings,
-  type Player, type PluginContext, type PluginImpl, type TextTrackDef, type Translate,
-  type VttCue,
+  formatTime, icon, isCaption, parseVtt, plugins, strings, trackName,
+  type Player, type PluginContext, type PluginImpl, type TextTrackDef, type Translate, type VttCue,
 } from '@sweetamp/core';
 
 
@@ -39,30 +38,12 @@ const ICON_CLOSED = icon.svg(icon.outline(PAGE), icon.outline('M8.5 8.5h3M8.5 12
 /** After the viewer scrolls the list, it is theirs for this long. */
 const HANDS_OFF_MS = 4000;
 
-const isCaption = (t: TextTrackDef) => !t.kind || t.kind === 'subtitles' || t.kind === 'captions';
-
-function trackName(t: TextTrackDef): string {
-  if (t.label) return t.label;
-  try {
-    return new Intl.DisplayNames([t.lang], { type: 'language' }).of(t.lang) ?? t.lang;
-  } catch {
-    return t.lang;
-  }
-}
 
 /** The interface language's track if there is one, else the default, else the first. */
 function initialTrack(tracks: TextTrackDef[], lang: string): TextTrackDef {
   const base = lang.split('-')[0];
   return tracks.find((t) => t.lang.split('-')[0] === base)
     ?? tracks.find((t) => t.default) ?? tracks[0]!;
-}
-
-function clockTime(seconds: number): string {
-  const s = Math.max(0, Math.floor(seconds));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return h > 0 ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
 }
 
 class Transcript implements PluginImpl {
@@ -216,7 +197,7 @@ class TranscriptView {
       button.tabIndex = i === 0 ? 0 : -1;
       const time = document.createElement('span');
       time.className = 'sa-transcript__time';
-      time.textContent = clockTime(cue.start);
+      time.textContent = formatTime(cue.start);
       const text = document.createElement('span');
       text.textContent = cue.text;
       button.append(time, text);
@@ -290,7 +271,6 @@ class TranscriptView {
   }
 }
 
-/** Self-registration: on when the manifest has captions or subtitles to read. */
 plugins.register({
   id: 'transcript',
   activateWhen: (m) => (m?.textTracks ?? []).some(isCaption),

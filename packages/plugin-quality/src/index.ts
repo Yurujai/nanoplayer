@@ -121,7 +121,7 @@ class Quality implements PluginImpl {
   }
 }
 
-/** Self-registration: always on, since only the engine knows whether there is a choice. */
+/** Always on, since only the engine knows whether there is a choice. */
 plugins.register({
   id: 'quality',
   activateWhen: (m) => m !== null,

@@ -12,6 +12,7 @@
  * A player created this way joins the page's shared registry, so exclusive
  * playback works without configuration.
  */
+import { resolveElement } from './dom.js';
 import type { EngineFactory } from './engine.js';
 import type { PlayerError } from './errors.js';
 import type { Catalogues } from './i18n.js';
@@ -71,13 +72,6 @@ export interface CreateConfig {
 
 /** The page's shared registry: exclusive playback, no resource budget by default. */
 export const registry = new PlayerRegistry({ exclusive: true });
-
-function resolveElement(target: string | HTMLElement): HTMLElement {
-  if (typeof target !== 'string') return target;
-  const el = document.querySelector<HTMLElement>(target);
-  if (!el) throw new Error(`No element found for "${target}"`);
-  return el;
-}
 
 /**
  * Creates a player. **It downloads nothing**, not even the manifest, until

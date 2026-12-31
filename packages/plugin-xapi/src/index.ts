@@ -8,7 +8,7 @@
  *   plugins: { xapi: { endpoint: 'https://lrs.example/xapi', auth: 'Basic …', actor } }
  *   plugins: { xapi: { send: (statement) => myLms.record(statement) } }
  */
-import { plugins, type PluginContext, type PluginImpl } from '@sweetamp/core';
+import { plugins, uuid, type PluginContext, type PluginImpl } from '@sweetamp/core';
 import { PlayedSegments } from './segments.js';
 import { Outbox, StatementRejected } from './outbox.js';
 
@@ -54,14 +54,6 @@ const ext = (name: string) => `https://w3id.org/xapi/video/extensions/${name}`;
 const DEFAULT_THRESHOLD = 0.9;
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
-
-function uuid(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = Math.floor(Math.random() * 16);
-    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-  });
-}
 
 /** ISO 8601, as xAPI wants durations, in seconds: `PT62.5S`. */
 const isoDuration = (seconds: number) => `PT${round(seconds)}S`;

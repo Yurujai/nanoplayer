@@ -12,12 +12,12 @@
  * Description tracks travel the same way but are read out, not drawn.
  */
 import {
-  icon, plugins, strings,
-  type PluginContext, type PluginImpl, type SettingsChoiceDecl, type TextTrackDef,
-  type Translate, type UiSlots,
+  icon, isCaption, plugins, strings, trackName,
+  type PluginContext, type PluginImpl, type SettingsChoiceDecl, type TextTrackDef, type Translate,
+  type UiSlots,
 } from '@sweetamp/core';
 import { CHOICES, captionStyle, cssVariables, type CaptionStyleKey } from './style.js';
-import { OFF, TrackChoice, trackName } from './track-choice.js';
+import { OFF, TrackChoice } from './track-choice.js';
 
 /*
  * A caption box: text lines in a frame. On and off differ by fill versus
@@ -123,8 +123,6 @@ function stylePanel(key: CaptionStyleKey, t: Translate): SettingsChoiceDecl {
   };
 }
 
-/** Subtitles and captions; tracks without a kind are subtitles, as in HTML. */
-const isCaption = (t: TextTrackDef) => !t.kind || t.kind === 'subtitles' || t.kind === 'captions';
 const isDescription = (t: TextTrackDef) => t.kind === 'descriptions';
 
 class Captions implements PluginImpl {
@@ -291,7 +289,6 @@ class Captions implements PluginImpl {
   }
 }
 
-/** Self-registration: it switches on by itself when the manifest has captions or descriptions. */
 plugins.register({
   id: 'captions',
   activateWhen: (m) => (m?.textTracks ?? []).some((x) => isCaption(x) || isDescription(x)),

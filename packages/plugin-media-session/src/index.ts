@@ -7,8 +7,8 @@
  * started playing last, as only one plays at a time anyway.
  */
 import {
-  plugins,
-  type ChapterAnnotation, type Manifest, type Player, type PluginContext, type PluginImpl,
+  chaptersOf, plugins,
+  type Player, type PluginContext, type PluginImpl,
 } from '@sweetamp/core';
 
 const SEEK_OFFSET = 10;
@@ -23,12 +23,6 @@ const ACTIONS: readonly Action[] = [
 
 function mediaSession(): MediaSession | null {
   return typeof navigator !== 'undefined' && 'mediaSession' in navigator ? navigator.mediaSession : null;
-}
-
-function chaptersOf(m: Manifest | null): ChapterAnnotation[] {
-  return (m?.annotations ?? [])
-    .filter((a): a is ChapterAnnotation => a.kind === 'chapter')
-    .sort((a, b) => a.start - b.start);
 }
 
 /** The player holding the page's session. */
@@ -184,7 +178,6 @@ function setHandler(
   try { session.setActionHandler(action, handler); } catch { /* not supported here */ }
 }
 
-/** Self-registration: on wherever the browser has a media session. */
 plugins.register({
   id: 'media-session',
   activateWhen: (m) => m !== null && mediaSession() !== null,

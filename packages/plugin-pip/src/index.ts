@@ -119,7 +119,6 @@ class PictureInPicture implements PluginImpl {
   }
 }
 
-/** Self-registration: on for anything with a picture, where the browser can float it. */
 plugins.register({
   id: 'pip',
   activateWhen: (m) => m !== null && !isAudioOnlyManifest(m),

@@ -8,16 +8,9 @@
  *
  *   node announcements.mjs        needs `pnpm build` first
  */
-import { createServer } from 'node:http';
-import { readFileSync } from 'node:fs';
 import { chromium, firefox, webkit } from 'playwright';
+import { serve } from './server.mjs';
 
-const FILES = {
-  '/sweetamp.js': ['../packages/sweetamp/dist/sweetamp.min.js', 'text/javascript'],
-  '/film.mp4': ['../demo/public/film/film.mp4', 'video/mp4'],
-  '/intro.mp4': ['../demo/public/film/intro.mp4', 'video/mp4'],
-  '/en.vtt': ['../demo/public/film/en.vtt', 'text/vtt'],
-};
 const page = (intro) => `<!doctype html><html lang="en"><meta charset="utf-8"><title>Test</title>
 <div id="player" style="width:900px"></div><script src="/sweetamp.js"></script><script>
   SweetAmp.create('#player', { lang: 'en', plugins: { resume: false }, manifest: { id: 'x', title: 'Film',
@@ -29,21 +22,11 @@ const page = (intro) => `<!doctype html><html lang="en"><meta charset="utf-8"><t
   new MutationObserver(() => window.heard.push(region.textContent)).observe(region, { childList: true, characterData: true, subtree: true });
 </script></html>`;
 
-/** With Range support: without it a browser cannot seek in an MP4. */
-const server = createServer((req, res) => {
-  if (req.url === '/' || req.url === '/intro') { res.writeHead(200, { 'content-type': 'text/html' }).end(page(req.url === '/intro')); return; }
-  const file = FILES[req.url];
-  if (!file) { res.writeHead(404).end(); return; }
-  const body = readFileSync(new URL(file[0], import.meta.url));
-  const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '');
-  const headers = { 'content-type': file[1], 'accept-ranges': 'bytes' };
-  if (!range) { res.writeHead(200, { ...headers, 'content-length': body.length }).end(body); return; }
-  const start = Number(range[1]);
-  const end = range[2] ? Number(range[2]) : body.length - 1;
-  res.writeHead(206, { ...headers, 'content-range': `bytes ${start}-${end}/${body.length}`, 'content-length': end - start + 1 })
-    .end(body.subarray(start, end + 1));
+const server = await serve(5207, (path) => {
+  if (path === '/' || path === '/intro') return { html: page(path === '/intro') };
+  const file = path === '/sweetamp.js' ? '../packages/sweetamp/dist/sweetamp.min.js' : `../demo/public/film${path}`;
+  return new URL(file, import.meta.url);
 });
-await new Promise((resolve) => server.listen(5207, '127.0.0.1', resolve));
 
 let failures = 0;
 const results = await Promise.all([['Chromium', chromium], ['Firefox', firefox], ['WebKit', webkit]].map(async ([name, engine]) => {

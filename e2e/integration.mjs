@@ -10,14 +10,8 @@
  *
  *   pnpm build && node integration.mjs
  */
-import { readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { chromium } from 'playwright';
-
-const dist = (f) => readFileSync(new URL(`../packages/sweetamp/dist/${f}`, import.meta.url), 'utf8');
-const IIFE = dist('sweetamp.min.js');
-const UMD = dist('sweetamp.umd.js');
-const CSS = dist('sweetamp.css');
+import { serve } from './server.mjs';
 
 const MANIFEST = `{ id: 'x', streams: [{ id: 'cam', role: 'presenter', audio: true,
   sources: [{ src: '/v.mp4', type: 'video/mp4' }] }] }`;
@@ -57,26 +51,15 @@ const PAGES = {
   },
 };
 
-const server = createServer((req, res) => {
-  const path = req.url.split('?')[0];
-  if (path === '/sweetamp.min.js' || path === '/sweetamp.umd.js') {
-    res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
-    return res.end(path.includes('umd') ? UMD : IIFE);
-  }
-  if (path === '/sweetamp.css') {
-    res.writeHead(200, { 'content-type': 'text/css; charset=utf-8' });
-    return res.end(CSS);
-  }
-  if (path === '/v.mp4') { res.writeHead(404); return res.end(); }
+const DIST = new URL('../packages/sweetamp/dist/', import.meta.url);
+const server = await serve(5203, (path) => {
+  if (path.startsWith('/sweetamp.')) return new URL(path.slice(1), DIST);
   const p = PAGES[path];
-  if (!p) { res.writeHead(404); return res.end('404'); }
-  res.writeHead(200, {
-    'content-type': 'text/html; charset=utf-8',
-    ...(p.csp ? { 'content-security-policy': p.csp } : {}),
-  });
-  res.end(`<!doctype html><html lang="en"><meta charset="utf-8"><body>${p.html}</body></html>`);
+  return p && {
+    html: `<!doctype html><html lang="en"><meta charset="utf-8"><body>${p.html}</body></html>`,
+    headers: p.csp ? { 'content-security-policy': p.csp } : {},
+  };
 });
-await new Promise((r) => server.listen(5203, '127.0.0.1', r));
 
 let failures = 0;
 const check = (ok, what, detail = '') => {

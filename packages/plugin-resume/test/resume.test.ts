@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { create, type EngineFactory, type Manifest, type Player, type UiSlots } from '@sweetamp/core';
 import {
-  clockTime, localPositionStore, shouldResume, type PositionStore, type SavedPosition,
+  localPositionStore, shouldResume, type PositionStore, type SavedPosition,
 } from '../src/index.js';
 
 /** Node 25 defines its own `localStorage`, undefined without a file, hiding happy-dom's. */
@@ -172,10 +172,5 @@ describe('what is worth resuming', () => {
     }
     expect(localPositionStore.load('l0')).toBeNull();
     expect(localPositionStore.load('l104')).not.toBeNull();
-  });
-
-  it('formats like the control bar', () => {
-    expect(clockTime(750)).toBe('12:30');
-    expect(clockTime(3750)).toBe('1:02:30');
   });
 });

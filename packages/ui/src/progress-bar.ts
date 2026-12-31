@@ -1,8 +1,8 @@
-import type {
-  Player, TimelineImage, TimelineMarkerDecl, TimelinePreviewDecl, Translate,
+import {
+  formatTime, spokenTime,
+  type Player, type TimelineImage, type TimelineMarkerDecl, type TimelinePreviewDecl, type Translate,
 } from '@sweetamp/core';
 import { createRange, Listeners } from './dom.js';
-import { formatTime, spokenTime } from './format.js';
 
 /**
  * Minimum DVR window worth showing a bar for, in seconds. Below it there is

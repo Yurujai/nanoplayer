@@ -150,10 +150,7 @@ export class Player {
         this.#trimEndAnnounced = !!this.#timeline().range;
         this.pause();
       },
-      announceEnded: () => {
-        this.bus.emit('time', { current: this.duration, duration: this.duration });
-        this.bus.emit('ended', { at: this.duration });
-      },
+      announceEnded: () => this.#announceEnded(),
       reflectPlay: () => this.#reflectPlay(),
       reflectPause: () => this.#reflectPause(),
       toPlayerError: (error) => this.#toPlayerError(error, 'engine/failed'),
@@ -202,6 +199,7 @@ export class Player {
     }
     return this.#provisional;
   }
+
   get resumeAt(): number { return this.#lc.resumeAt; }
 
   /** Engine of the stream carrying the audio: the one that drives the clock. */
@@ -368,9 +366,8 @@ export class Player {
 
       await this.#chain.attachIntro(m);
 
-      // Together, not one after another: in turn, the slides began loading only
-      // once the speaker had data, and on Pages Safari waited nearly 3 s for
-      // the sum. Each box is added before its first wait, so order holds.
+      // Together: in turn, the viewer waits for the sum of the loads. Each box
+      // is added before its first wait, so order holds.
       const results = await Promise.allSettled(m.streams.map((stream) => this.#attachStream(stream)));
       results.forEach((result, i) => {
         const stream = m.streams[i]!;
@@ -390,8 +387,7 @@ export class Player {
       if (m.live && failed.length === m.streams.length) {
         this.#lc.transition('resolved');
         this.bus.emit('engine:attach:fail', {
-          error: playerError('media/network',
-            'The live stream is not broadcasting yet', undefined),
+          error: playerError('media/network', 'The live stream is not broadcasting yet'),
         });
         return;
       }
@@ -651,6 +647,11 @@ export class Player {
     this.bus.emit('pause', { at: this.currentTime });
   }
 
+  #announceEnded(): void {
+    this.bus.emit('time', { current: this.duration, duration: this.duration });
+    this.bus.emit('ended', { at: this.duration });
+  }
+
   /* ------------------------------------------------------------- internal */
 
   /**
@@ -671,8 +672,7 @@ export class Player {
           if (!this.#trimEndAnnounced) {
             this.#trimEndAnnounced = true;
             this.pause();
-            this.bus.emit('time', { current: this.duration, duration: this.duration });
-            this.bus.emit('ended', { at: this.duration });
+            this.#announceEnded();
           }
           return;
         }
@@ -751,7 +751,6 @@ function closestQuality(qualities: QualityInfo[], height: number | null): Qualit
   return known.find((q) => (q.height ?? 0) <= height) ?? known[known.length - 1]!;
 }
 
-/** Public API entry point. */
 export function createPlayer(options: PlayerOptions): Player {
   return new Player(options);
 }

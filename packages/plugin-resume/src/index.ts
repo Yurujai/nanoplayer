@@ -8,7 +8,7 @@
  *   create('#player', { manifest, plugins: { resume: { store: myLmsStore } } });
  */
 import {
-  plugins, strings,
+  formatTime, plugins, strings,
   type PluginContext, type PluginImpl, type UiSlots,
 } from '@sweetamp/core';
 
@@ -94,15 +94,6 @@ export function shouldResume(saved: SavedPosition | null): saved is SavedPositio
   return !finished(saved.time, saved.duration);
 }
 
-/** "12:30", or "1:02:30" past the hour. */
-export function clockTime(seconds: number): string {
-  const s = Math.floor(seconds);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return h > 0 ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
-}
-
 function isStore(value: unknown): value is PositionStore {
   const v = value as Partial<PositionStore> | null;
   return !!v && typeof v.load === 'function' && typeof v.save === 'function'
@@ -162,7 +153,7 @@ class Resume implements PluginImpl {
     this.#unsubscribe.push(
       player.on('play', () => {
         if (!started && resumedFrom !== null && ui) {
-          this.#notice(ui, ctx.t('resume.notice', { time: clockTime(resumedFrom) }));
+          this.#notice(ui, ctx.t('resume.notice', { time: formatTime(resumedFrom) }));
         }
         started = true;
       }),
@@ -205,7 +196,7 @@ class Resume implements PluginImpl {
   }
 }
 
-/** Self-registration: on for recorded video; live has no position to come back to. */
+/** On for recorded video; live has no position to come back to. */
 plugins.register({
   id: 'resume',
   activateWhen: (m) => m !== null && !m.live,

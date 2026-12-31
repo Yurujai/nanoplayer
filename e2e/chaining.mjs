@@ -8,48 +8,15 @@
  *
  *   node chaining.mjs --serve ../demo/dist
  */
-import { createServer } from 'node:http';
-import { createReadStream, statSync } from 'node:fs';
-import { extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
-
-const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.mp4': 'video/mp4', '.jpg': 'image/jpeg',
-  '.vtt': 'text/vtt; charset=utf-8',
-};
-
-/** Static server with Range support: without it a browser cannot seek in an MP4. */
-function serve(root, port) {
-  const server = createServer((req, res) => {
-    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname))
-      .replace(/^(\.\.[/\\])+/, '');
-    let file = join(root, path);
-    try { if (statSync(file).isDirectory()) file = join(file, 'index.html'); } catch { /* 404 below */ }
-    let size;
-    try { size = statSync(file).size; } catch { res.writeHead(404).end(); return; }
-    const headers = { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'accept-ranges': 'bytes' };
-    const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range ?? '');
-    if (range) {
-      const start = Number(range[1] || 0);
-      const end = range[2] ? Number(range[2]) : size - 1;
-      res.writeHead(206, { ...headers, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': end - start + 1 });
-      createReadStream(file, { start, end }).pipe(res);
-      return;
-    }
-    res.writeHead(200, { ...headers, 'content-length': size });
-    createReadStream(file).pipe(res);
-  });
-  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)));
-}
+import { serveSite } from './server.mjs';
 
 const args = process.argv.slice(2);
 if (args[0] !== '--serve') {
   console.error('Usage: node chaining.mjs --serve <dir>');
   process.exit(2);
 }
-const server = await serve(fileURLToPath(new URL(args[1] ?? '../demo/dist', import.meta.url)), 5204);
+const server = await serveSite(5204, args[1]);
 const PAGE = 'http://127.0.0.1:5204/video/';
 
 let failures = 0;

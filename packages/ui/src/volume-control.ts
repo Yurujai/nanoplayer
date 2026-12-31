@@ -1,6 +1,5 @@
-import type { Player, Translate } from '@sweetamp/core';
+import { formatPercent, type Player, type Translate } from '@sweetamp/core';
 import { createButton, createRange, Listeners } from './dom.js';
-import { formatPercent } from './format.js';
 import { ICONS } from './icons.js';
 
 const VOLUME_STEP = 0.05;

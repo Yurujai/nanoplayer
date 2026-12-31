@@ -90,7 +90,6 @@ class Thumbnails implements PluginImpl {
   }
 }
 
-/** Self-registration: on when the manifest names a thumbnails file. */
 plugins.register({
   id: 'thumbnails',
   activateWhen: (m) => !!m?.thumbnails,

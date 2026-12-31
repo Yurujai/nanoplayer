@@ -324,7 +324,7 @@ by default.
 
 **What we do.** The player container is focusable and receives the keyboard
 shortcuts, so the player is operable from the keyboard in Safari anyway. The
-keyboard e2e checks the container in WebKit and every control in Chromium.
+keyboard e2e checks the container in WebKit and every control in Chromium and Firefox.
 
 **Code.** `packages/ui/src/control-bar.ts`, `packages/ui/src/keyboard-shortcuts.ts`.
 **Tests.** `e2e/keyboard.mjs`.

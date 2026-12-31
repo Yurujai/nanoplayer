@@ -7,50 +7,12 @@
  *   node a11y.mjs --serve ../demo/dist       (static build, what CI uses)
  */
 import { chromium } from 'playwright';
-import { createReadStream, readFileSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { extname, join, normalize } from 'node:path';
+import { serveSite } from './server.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-
-const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.mp4': 'video/mp4',
-  '.vtt': 'text/vtt; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png',
-  '.json': 'application/json; charset=utf-8', '.map': 'application/json',
-};
-
-function serve(root, port) {
-  return new Promise((ready) => {
-    const srv = createServer((req, res) => {
-      const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-      let path = join(root, normalize(url).replace(/^(\.\.[/\\])+/, ''));
-      try { if (statSync(path).isDirectory()) path = join(path, 'index.html'); } catch { /* 404 below */ }
-      let st;
-      try { st = statSync(path); } catch { res.writeHead(404); return res.end('404'); }
-
-      const type = TYPES[extname(path)] ?? 'application/octet-stream';
-      // Without Range support the browser cannot seek inside the video.
-      const range = req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
-      if (range) {
-        const start = Number(range[1] || 0);
-        const end = range[2] ? Number(range[2]) : st.size - 1;
-        res.writeHead(206, {
-          'content-type': type, 'content-length': end - start + 1,
-          'content-range': `bytes ${start}-${end}/${st.size}`, 'accept-ranges': 'bytes',
-        });
-        return createReadStream(path, { start, end }).pipe(res);
-      }
-      res.writeHead(200, {
-        'content-type': type, 'content-length': st.size, 'accept-ranges': 'bytes',
-      });
-      createReadStream(path).pipe(res);
-    });
-    srv.listen(port, '127.0.0.1', () => ready(srv));
-  });
-}
 
 const args = process.argv.slice(2);
 let server = null;
@@ -58,7 +20,7 @@ let BASE_URL;
 if (args[0] === '--serve') {
   const root = args[1];
   if (!root) { console.error('Missing the directory to serve'); process.exit(2); }
-  server = await serve(root, 5199);
+  server = await serveSite(5199, root);
   BASE_URL = 'http://127.0.0.1:5199/';
   console.log(`Serving ${root}`);
 } else {

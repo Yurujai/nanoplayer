@@ -92,7 +92,7 @@ export class PluginRegistry {
   // captions (test: "each player activates its own plugins").
   readonly #active = new Map<Player, Map<string, { impl: PluginImpl; ctx: PluginContext }>>();
 
-  /** Self-registration: called by the plugin, not the core. */
+  /** Called by the plugin, not the core. */
   register(manifest: PluginManifest): void {
     if (this.#manifests.has(manifest.id)) {
       throw new Error(`A plugin with id "${manifest.id}" is already registered`);

@@ -10,35 +10,14 @@
  *   node responsive.mjs --serve ../demo/dist
  *   node responsive.mjs http://127.0.0.1:5180/
  */
-import { createServer } from 'node:http';
-import { createReadStream, statSync } from 'node:fs';
-import { extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
-
-const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.mp4': 'video/mp4', '.jpg': 'image/jpeg',
-  '.m4a': 'audio/mp4', '.vtt': 'text/vtt; charset=utf-8', '.json': 'application/json',
-};
+import { serveSite } from './server.mjs';
 
 const args = process.argv.slice(2);
 let BASE_URL;
 let server = null;
 if (args[0] === '--serve') {
-  const root = fileURLToPath(new URL(args[1] ?? '../demo/dist', import.meta.url));
-  server = createServer((req, res) => {
-    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    const rel = normalize(url).replace(/^(\.\.[/\\])+/, '');
-    let path = join(root, rel === '/' ? 'index.html' : rel);
-    try {
-      if (statSync(path).isDirectory()) path = join(path, 'index.html');
-      statSync(path);
-    } catch { res.writeHead(404).end('404'); return; }
-    res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' });
-    createReadStream(path).pipe(res);
-  });
-  await new Promise((r) => server.listen(5203, '127.0.0.1', r));
+  server = await serveSite(5203, args[1]);
   BASE_URL = 'http://127.0.0.1:5203/';
 } else {
   BASE_URL = args[0] ?? 'http://127.0.0.1:5180/';
