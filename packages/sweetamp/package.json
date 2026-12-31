@@ -1,6 +1,6 @@
 {
   "name": "sweetamp",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "An accessible web video player: several videos in sync, live, captions and plugins that switch on from the video's manifest.",
   "keywords": ["video", "player", "html5-video", "accessibility", "hls", "live", "multi-stream", "captions"],
   "type": "module",
