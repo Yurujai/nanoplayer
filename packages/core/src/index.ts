@@ -44,7 +44,7 @@ export type {
   AttachOptions, AudioTrackInfo, Confidence, EngineCallbacks, EngineFactory, MediaEngine,
   QualityInfo,
 } from './engine.js';
-export { MediaElementEngine, mediaElementError } from './media-element-engine.js';
+export { allowNextVideos, MediaElementEngine, mediaElementError } from './media-element-engine.js';
 export type { MediaElementEngineOptions } from './media-element-engine.js';
 export { NativeEngine, nativeEngineFactory } from './native-engine.js';
 

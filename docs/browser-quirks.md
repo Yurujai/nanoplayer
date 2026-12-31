@@ -18,6 +18,7 @@ change: Safari 26 already relaxed at least one of them.
 | [ios-single-audio](#ios-single-audio) | iPhone | Only one audio track plays at a time |
 | [ios-container-fullscreen](#ios-container-fullscreen) | iPhone | No full screen for a container element |
 | [ios-per-element-autoplay](#ios-per-element-autoplay) | iOS (older) | Permission to play with sound is per element |
+| [webkit-next-video](#webkit-next-video) | Safari | A video after a trimmed one is refused sound |
 | [webkit-hls-seek](#webkit-hls-seek) | WebKit + hls.js | hls.js misses long seeks and freezes |
 | [play-abort](#play-abort) | All | `play()` interrupted by `pause()` rejects |
 | [canplaytype-hls](#canplaytype-hls) | All | `canPlayType` says "maybe" to HLS everywhere |
@@ -115,6 +116,22 @@ without it, no seam was refused or paused (S6 README §5, variant B).
 **Revisit.** Measure variant B of S6 on iOS 17 or 18. If it passes, remove the
 unlock and attach the outro only near the end of the content: it currently
 holds a decoder for the whole video.
+
+## webkit-next-video
+
+**What happens.** A few seconds after the viewer's press, WebKit only lets a new
+`<video>` start with sound if the one before reached the end of its file. In a
+playlist, one that stops earlier, at a trim's end, left the next one waiting for
+another press. An intro has the same problem with the content behind it.
+
+**What we do.** On the first press in a playlist, `allowNextVideos()` calls
+`play()` on three empty elements: intro, content and outro. That permission stays
+with the element, so each video takes them and gives them back emptied.
+
+**Code.** `packages/core/src/media-element-engine.ts`, `packages/playlist/src/index.ts`.
+**Tests.** `e2e/playlist.mjs`. Playwright's `evaluate` counts as a gesture, so
+the test never asks the page anything.
+**Revisit.** If WebKit extends the permission to the whole page.
 
 ## webkit-hls-seek
 

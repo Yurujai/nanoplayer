@@ -100,7 +100,7 @@ export {
   Lifecycle, assertTransition, canTransition, hasEngine, TRANSITIONS, WITH_ENGINE, WITH_MANIFEST,
   // engines
   AUTO_QUALITY, confidenceFor, hasMse, isHlsType, selectEngine,
-  MediaElementEngine, mediaElementError, NativeEngine, nativeEngineFactory,
+  allowNextVideos, MediaElementEngine, mediaElementError, NativeEngine, nativeEngineFactory,
   // sync
   defaultScheduler, detectProfile, SYNC_PROFILES, Synchronizer,
   // player and registry

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { confidenceFor, selectEngine, type EngineFactory } from '../src/engine.js';
+import { allowNextVideos } from '../src/media-element-engine.js';
 import { NativeEngine, nativeEngineFactory } from '../src/native-engine.js';
 import type { Stream } from '../src/manifest.js';
 
@@ -553,5 +554,42 @@ describe('NativeEngine · quality between MP4 sources', () => {
     video.simulateLoad();
     await done;
     expect(e.getQualities()).toEqual([]);
+  });
+});
+
+describe('elements set aside for the next videos', () => {
+  const stream = (audio: boolean): Stream => ({
+    id: 'cam', role: 'presenter', audio, sources: [{ src: 'v.mp4', type: 'video/mp4' }],
+  });
+  /** One video in a player, from attach to detach; returns its element. */
+  function useOne(player: HTMLElement, audio = true, muted = false) {
+    const box = player.appendChild(document.createElement('div'));
+    const engine = new NativeEngine();
+    void engine.attach(box, stream(audio), { muted }).catch(() => {});
+    const el = engine.element!;
+    engine.destroy();
+    return el;
+  }
+
+  it('the next video plays on the same element, emptied and with its sound back', () => {
+    const player = document.createElement('div');
+    allowNextVideos(player);
+    const first = useOne(player, true, true);
+    expect(first.muted).toBe(false);
+    expect(first.children).toHaveLength(0);
+    expect(useOne(player)).toBe(first);
+  });
+
+  it('a silent stream does not use them up', () => {
+    const player = document.createElement('div');
+    allowNextVideos(player);
+    const first = useOne(player);
+    expect(useOne(player, false)).not.toBe(first);
+    expect(useOne(player)).toBe(first);
+  });
+
+  it('without asking for them, every video gets its own', () => {
+    const player = document.createElement('div');
+    expect(useOne(player)).not.toBe(useOne(player));
   });
 });

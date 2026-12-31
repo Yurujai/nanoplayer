@@ -11,7 +11,7 @@
  *     create: (el, manifest) => { const p = create(el, { manifest }); attachControls(p); return p; },
  *   });
  */
-import { icon, strings, type Manifest, type Player, type UiSlots } from '@sweetamp/core';
+import { allowNextVideos, icon, strings, type Manifest, type Player, type UiSlots } from '@sweetamp/core';
 
 strings.register('es', {
   'playlist.label': 'Lista de reproducción',
@@ -67,6 +67,7 @@ export class Playlist {
     if (options.items.length === 0) throw new Error('A playlist needs at least one item');
     this.#container = container;
     this.#options = options;
+    for (const type of ['click', 'keydown']) container.addEventListener(type, this.#onGesture, true);
     this.#show(Math.min(options.items.length - 1, Math.max(0, options.start ?? 0)), false);
   }
 
@@ -110,6 +111,7 @@ export class Playlist {
   }
 
   destroy(): void {
+    for (const type of ['click', 'keydown']) this.#container.removeEventListener(type, this.#onGesture, true);
     this.#player?.destroy();
     this.#player = null;
     this.#listeners.clear();
@@ -125,7 +127,16 @@ export class Playlist {
     return t('playlist.item', { n: index + 1 });
   }
 
+  /** The viewer's first press covers the videos that will start on their own later. */
+  readonly #onGesture = (): void => {
+    // Tab or Escape are not a gesture for the browser.
+    if (this.#container.ownerDocument.defaultView?.navigator.userActivation?.isActive === false) return;
+    allowNextVideos(this.#container);
+  };
+
   #show(index: number, play: boolean): void {
+    // From a list outside the player, the press never reaches the container.
+    if (play) this.#onGesture();
     // The bar the viewer was using is about to go: keep their place in the new one.
     const hadFocus = this.#container.contains(this.#container.ownerDocument.activeElement);
     this.#player?.destroy();

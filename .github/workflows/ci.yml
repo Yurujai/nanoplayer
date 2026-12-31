@@ -106,6 +106,11 @@ jobs:
         run: node script-tag.mjs
         working-directory: e2e
 
+      # Safari refuses sound to a video that starts on its own after a trimmed one.
+      - name: Playlist moving on by itself
+        run: node playlist.mjs
+        working-directory: e2e
+
       # The two ways into an LMS: a strict CSP that forbids inline styles, and a
       # page that already loads RequireJS.
       - name: Check LMS integration

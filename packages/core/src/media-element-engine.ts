@@ -28,6 +28,24 @@ export function mediaElementError(el: HTMLVideoElement): PlayerError {
   }
 }
 
+/** Empty elements allowed to play with sound, by the player's container. */
+const allowed = new WeakMap<HTMLElement, HTMLVideoElement[]>();
+
+/**
+ * Within a user gesture, sets aside the elements that later videos in this
+ * container will play on: intro, content and outro. Safari grants sound per
+ * element. see docs/browser-quirks.md#webkit-next-video
+ */
+export function allowNextVideos(container: HTMLElement): void {
+  if (allowed.has(container)) return;
+  allowed.set(container, Array.from({ length: 3 }, () => {
+    const el = container.ownerDocument.createElement('video');
+    void el.play()?.catch(() => { /* nothing to play yet: asking is what counts */ });
+    el.pause();
+    return el;
+  }));
+}
+
 export abstract class MediaElementEngine implements MediaEngine {
   abstract readonly name: string;
 
@@ -38,6 +56,8 @@ export abstract class MediaElementEngine implements MediaEngine {
   #destroyed = false;
   readonly #now: () => number;
   readonly #createElement: () => HTMLVideoElement;
+  /** The set-aside elements this one came from, to go back to. */
+  #spare: HTMLVideoElement[] | null = null;
 
   constructor(options: MediaElementEngineOptions = {}) {
     this.#now = options.now ?? (() => performance.now());
@@ -87,7 +107,10 @@ export abstract class MediaElementEngine implements MediaEngine {
     if (this.#destroyed) throw new Error('The engine has been destroyed');
     if (this.#el) throw new Error('The engine is already attached: call detach() first');
 
-    const el = this.#createElement();
+    const spare = stream.audio && container.parentElement ? allowed.get(container.parentElement) : undefined;
+    const reused = spare?.pop();
+    this.#spare = reused ? spare! : null;
+    const el = reused ?? this.#createElement();
     this.#el = el;
     this.#cb = options.callbacks ?? {};
 
@@ -167,6 +190,11 @@ export abstract class MediaElementEngine implements MediaEngine {
       el.load();
     } catch { /* the element may already be unusable */ }
     el.remove();
+    if (this.#spare) {
+      el.muted = false;
+      this.#spare.push(el);
+      this.#spare = null;
+    }
 
     this.#el = null;
     this.#cb = {};
