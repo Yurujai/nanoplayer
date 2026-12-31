@@ -3,7 +3,7 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
-## Unreleased
+## 0.1.2
 
 - **Screen readers:** the volume, the position and the buttons that turn things on
   are announced also when changed with a shortcut or the mouse. Playing and pausing
