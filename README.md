@@ -4,7 +4,7 @@ Multi-stream, accessible and extensible web video player.
 
 ```html
 <div id="player"></div>
-<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.1.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.1.1"></script>
 <script>
   SweetAmp.create('#player', { manifest: '/api/video/123' });
 </script>

@@ -3,6 +3,12 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
+## 0.1.1
+
+- **Playlists in Safari:** the video after a trimmed one starts on its own, with
+  sound. It used to wait for another press of play. The same goes for the
+  content behind an intro.
+
 ## 0.1.0
 
 First release.
