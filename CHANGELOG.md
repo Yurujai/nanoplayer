@@ -3,6 +3,14 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
+## 0.1.3
+
+- **Speed:** the speed chosen before playing is applied, and kept when the player
+  releases the video and takes it back. `player.playbackRate` reads it.
+- **Live:** a second video that joins late is kept in sync without pausing first.
+- **Loading:** calling `play()` twice while loading no longer makes one of them fail.
+- **Events:** each seek sends one `seek:end`, not two.
+
 ## 0.1.2
 
 - **Screen readers:** the volume, the position and the buttons that turn things on
