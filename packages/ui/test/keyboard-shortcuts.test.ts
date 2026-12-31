@@ -11,7 +11,7 @@ function setup(phase: 'intro' | 'main') {
     & { seek: ReturnType<typeof vi.fn> };
   const actions = {
     togglePlay: vi.fn(), toggleMute: vi.fn(), stepVolume: vi.fn(),
-    toggleFullscreen: vi.fn(), showHelp: vi.fn(), isMenuOpen: () => false, used: vi.fn(),
+    toggleFullscreen: vi.fn(), sought: vi.fn(), showHelp: vi.fn(), isMenuOpen: () => false, used: vi.fn(),
   };
   const shortcuts = new KeyboardShortcuts(player, actions);
   const press = (key: string) => shortcuts.handle(new KeyboardEvent('keydown', { key }));

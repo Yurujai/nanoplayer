@@ -19,11 +19,13 @@ strings.register('es', {
   'ui.normal': 'Normal',
   'ui.more': 'Más opciones',
 
-  'ui.status.region': 'Estado del reproductor',
   'ui.status.playing': 'Reproduciendo',
   'ui.status.paused': 'En pausa',
   'ui.status.buffering': 'Cargando',
   'ui.status.ended': 'Vídeo terminado',
+  'ui.status.muted': 'Sonido desactivado',
+  'ui.status.on': '{name}: activado',
+  'ui.status.off': '{name}: desactivado',
 
   'ui.live.badge': 'EN DIRECTO',
   'ui.live.waiting': 'La emisión aún no ha empezado',
@@ -102,11 +104,13 @@ strings.register('en', {
   'ui.normal': 'Normal',
   'ui.more': 'More options',
 
-  'ui.status.region': 'Player status',
   'ui.status.playing': 'Playing',
   'ui.status.paused': 'Paused',
   'ui.status.buffering': 'Buffering',
   'ui.status.ended': 'Video ended',
+  'ui.status.muted': 'Muted',
+  'ui.status.on': '{name}: on',
+  'ui.status.off': '{name}: off',
 
   'ui.live.badge': 'LIVE',
   'ui.live.waiting': 'The broadcast has not started yet',

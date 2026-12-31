@@ -16,7 +16,7 @@ export class PluginControls {
   /** Where the buttons go: between the spacer and the settings gear. */
   readonly element: HTMLElement;
   readonly #controls: BarControlDecl[] = [];
-  readonly #buttons = new Map<string, HTMLButtonElement>();
+  readonly #buttons = new Map<string, { element: HTMLButtonElement; icon: string }>();
   #removeOverflow: (() => void) | null = null;
 
   constructor(
@@ -26,6 +26,7 @@ export class PluginControls {
     private readonly t: Translate,
     /** Room other controls may still take, as the volume slider opening on hover. */
     private readonly reserve: () => number = () => 0,
+    private readonly say: (message: string) => void = () => {},
   ) {
     this.element = doc.createElement('span');
     this.element.className = 'sa__plugins';
@@ -37,7 +38,7 @@ export class PluginControls {
     return () => {
       const i = this.#controls.indexOf(control);
       if (i >= 0) this.#controls.splice(i, 1);
-      this.#buttons.get(control.id)?.remove();
+      this.#buttons.get(control.id)?.element.remove();
       this.#buttons.delete(control.id);
       this.render();
     };
@@ -49,22 +50,15 @@ export class PluginControls {
       .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
     const fit = this.#howManyFit();
 
-    // Rebuilding drops the focused button, and focus fell to <body>: pressing a
-    // toggle from the keyboard lost the viewer's place (test: "keeps focus").
-    const focused = this.doc.activeElement instanceof HTMLElement
-      && this.element.contains(this.doc.activeElement)
-      ? this.doc.activeElement.dataset['control'] : undefined;
-    this.element.textContent = '';
-    this.#buttons.clear();
-    for (const c of available.slice(0, fit)) {
-      const b = createButton(this.doc, text(c.label), text(c.icon));
-      b.dataset['control'] = c.id;
-      if (c.pressed) b.setAttribute('aria-pressed', String(c.pressed()));
-      b.addEventListener('click', () => { c.onActivate(); this.render(); });
-      this.element.appendChild(b);
-      this.#buttons.set(c.id, b);
+    // The same button is updated, never replaced: a screen reader does not speak
+    // the new state of a button that is gone, and the keyboard lost its place
+    // (tests: "keeps the button", "keeps focus").
+    const shown = available.slice(0, fit).map((c) => this.#button(c));
+    const focused = this.doc.activeElement;
+    if (shown.length !== this.element.children.length || shown.some((b, i) => b !== this.element.children[i])) {
+      this.element.replaceChildren(...shown);
+      if (focused instanceof HTMLElement && shown.includes(focused as HTMLButtonElement)) focused.focus();
     }
-    if (focused) this.#buttons.get(focused)?.focus();
 
     this.#removeOverflow?.();
     this.#removeOverflow = null;
@@ -77,10 +71,39 @@ export class PluginControls {
       options: overflow.map((c) => ({ value: c.id, label: text(c.label) })),
       getValue: () => '',
       onSelect: (id) => {
-        this.#controls.find((c) => c.id === id)?.onActivate();
-        this.render();
+        const control = this.#controls.find((c) => c.id === id);
+        if (control) this.#activate(control);
       },
     });
+  }
+
+  #button(c: BarControlDecl): HTMLButtonElement {
+    const icon = text(c.icon);
+    let known = this.#buttons.get(c.id);
+    if (!known) {
+      const element = createButton(this.doc, text(c.label), icon);
+      element.dataset['control'] = c.id;
+      element.addEventListener('click', () => this.#activate(c, element));
+      known = { element, icon };
+      this.#buttons.set(c.id, known);
+    }
+    if (known.icon !== icon) {
+      known.element.innerHTML = icon;
+      known.icon = icon;
+    }
+    known.element.setAttribute('aria-label', text(c.label));
+    if (c.pressed) known.element.setAttribute('aria-pressed', String(c.pressed()));
+    return known.element;
+  }
+
+  /** A focused button speaks its own state; pressed from anywhere else, nobody would. */
+  #activate(c: BarControlDecl, button?: HTMLButtonElement): void {
+    const before = c.pressed?.();
+    c.onActivate();
+    this.render();
+    const now = c.pressed?.();
+    if (now === before || (button && this.doc.activeElement === button)) return;
+    this.say(this.t(now ? 'ui.status.on' : 'ui.status.off', { name: text(c.label) }));
   }
 
   /** Free width in the row, measured from what the other controls really take. */

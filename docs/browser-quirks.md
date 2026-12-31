@@ -31,6 +31,7 @@ change: Safari 26 already relaxed at least one of them.
 | [iframe-fullscreen](#iframe-fullscreen) | All (iframes) | Full screen refused without `allow="fullscreen"` |
 | [native-captions-in-video](#native-captions-in-video) | All | Native captions are drawn inside the `<video>` box |
 | [webkit-tab](#webkit-tab) | Safari | Tab does not reach buttons by default |
+| [voiceover-silence](#voiceover-silence) | Safari + VoiceOver | Changes go unannounced, or the live region's name is read every time |
 | [safari-ua-frozen](#safari-ua-frozen) | Safari 26+ | The user agent reports a frozen OS version |
 
 ---
@@ -327,6 +328,26 @@ keyboard e2e checks the container in WebKit and every control in Chromium.
 
 **Code.** `packages/ui/src/control-bar.ts`, `packages/ui/src/keyboard-shortcuts.ts`.
 **Tests.** `e2e/keyboard.mjs`.
+**Revisit.** Never.
+
+## voiceover-silence
+
+**What happens.** VoiceOver reads the name of a live region before each of its
+messages. And it speaks a control's new state only while it is on that control:
+Safari does not focus a button or a slider when clicked, and a button replaced
+by another with the new state is not the one it was on.
+
+**Where.** VoiceOver in Safari on a Mac (2026-12-31): "Player status, player
+status, paused", and silence on the volume, the position and the toggles.
+
+**What we do.** The live region has no name. The bar updates its buttons instead
+of making them again. A change made with a shortcut, by dragging or from a button
+without focus goes through the live region; from a focused control it does not,
+as it would be said twice.
+
+**Code.** `packages/ui/src/announcer.ts`, `packages/ui/src/plugin-controls.ts`,
+`packages/ui/src/volume-control.ts`, `packages/ui/src/progress-bar.ts`.
+**Tests.** `e2e/announcements.mjs`, `packages/ui/test/announcer.test.ts`.
 **Revisit.** Never.
 
 ## safari-ua-frozen

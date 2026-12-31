@@ -108,6 +108,11 @@ jobs:
         run: node script-tag.mjs
         working-directory: e2e
 
+      # Changes used to go unannounced, or be said twice, and axe saw nothing wrong.
+      - name: What screen readers are given to say
+        run: node announcements.mjs
+        working-directory: e2e
+
       # Safari refuses sound to a video that starts on its own after a trimmed one.
       - name: Playlist moving on by itself
         run: node playlist.mjs

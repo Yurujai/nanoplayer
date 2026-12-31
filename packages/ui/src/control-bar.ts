@@ -11,6 +11,7 @@ import type {
   Player, PlayerError,
   SettingsPanelDecl, TimelineMarkersDecl, TimelinePreviewDecl, Translate, UiSlots,
 } from '@sweetamp/core';
+import { Announcer } from './announcer.js';
 import { AutoHide } from './auto-hide.js';
 import { createButton, Listeners } from './dom.js';
 import { ErrorDisplay } from './error-display.js';
@@ -57,6 +58,9 @@ function cssRatio(ratio: string): string | null {
   return m && Number(m[1]) > 0 && Number(m[2]) > 0 ? `${m[1]} / ${m[2]}` : null;
 }
 
+/** A seek always stalls for a moment: only a wait worth mentioning is announced. */
+const BUFFERING_AFTER_MS = 1000;
+
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 export class ControlBar implements UiSlots {
@@ -69,7 +73,10 @@ export class ControlBar implements UiSlots {
   #stage!: HTMLElement;
   #playButton!: HTMLButtonElement;
   #skipButton!: HTMLButtonElement;
-  #liveRegion!: HTMLElement;
+  #announcer!: Announcer;
+  #buffering: ReturnType<typeof setTimeout> | null = null;
+  /** The viewer moved the position: say where it lands. */
+  #saySeek = false;
   #menu!: SettingsMenu;
   #fullscreen!: FullscreenButton;
   #volume!: VolumeControl;
@@ -134,12 +141,8 @@ export class ControlBar implements UiSlots {
     this.#root.appendChild(this.#stage);
     this.#collectStreams();
 
-    this.#liveRegion = doc.createElement('div');
-    this.#liveRegion.className = 'sa__sr';
-    this.#liveRegion.setAttribute('role', 'status');
-    this.#liveRegion.setAttribute('aria-live', 'polite');
-    this.#liveRegion.setAttribute('aria-label', this.#t('ui.status.region'));
-    this.#root.appendChild(this.#liveRegion);
+    this.#announcer = new Announcer(doc);
+    this.#root.appendChild(this.#announcer.element);
 
     this.#loading = new LoadingIndicator(doc, this.#player);
     this.#error = new ErrorDisplay(doc, this.#player, this.#t, (e) => this.#errorText(e));
@@ -147,9 +150,10 @@ export class ControlBar implements UiSlots {
 
     this.#bar = doc.createElement('div');
     this.#bar.className = 'sa__bar';
-    this.#progress = new ProgressBar(doc, this.#player, this.#t, () => this.#wake());
+    this.#progress = new ProgressBar(doc, this.#player, this.#t, () => this.#wake(),
+      () => { this.#saySeek = true; });
     this.#playButton = createButton(doc, this.#t('ui.play'), ICONS.play);
-    this.#volume = new VolumeControl(doc, this.#player, this.#t);
+    this.#volume = new VolumeControl(doc, this.#player, this.#t, (m) => this.#announcer.say(m));
     this.#fullscreen = new FullscreenButton(this.#root, this.#player, this.#t);
 
     const spacer = doc.createElement('span');
@@ -158,7 +162,8 @@ export class ControlBar implements UiSlots {
     row.className = 'sa__row';
     row.append(this.#playButton, this.#volume.element, this.#progress.time,
       this.#progress.segment, spacer);
-    this.#pluginControls = new PluginControls(doc, () => this.#menu, this.#t, () => this.#volume.growth());
+    this.#pluginControls = new PluginControls(doc, () => this.#menu, this.#t, () => this.#volume.growth(),
+      (m) => this.#announcer.say(m));
     row.append(this.#pluginControls.element);
     this.#menu = new SettingsMenu(row, this.#t);
     row.append(this.#fullscreen.element);
@@ -337,7 +342,7 @@ export class ControlBar implements UiSlots {
     }));
     const notices = new LiveNotices({
       root: this.#root, stage: this.#stage, player: p, t: this.#t,
-      announce: (m) => this.#announce(m),
+      announce: (m) => this.#announcer.say(m),
       collectStreams: () => this.#collectStreams(),
     });
     l.add(p.on('live:status', ({ stream, status }) => {
@@ -349,26 +354,40 @@ export class ControlBar implements UiSlots {
     l.add(p.on('destroy', () => this.destroy()));
     l.add(p.on('time', () => this.#progress.render()));
     l.add(p.on('play', () => {
-      this.#announce(this.#t(p.phase === 'intro' ? 'ui.chain.intro' : 'ui.status.playing'));
+      this.#announcer.say(this.#t(p.phase === 'intro' ? 'ui.chain.intro' : 'ui.status.playing'));
       this.#render();
     }));
     l.add(p.on('chain:phase', ({ to, skipped }) => {
       this.#progress.resetBumperTime();
-      if (to === 'outro') this.#announce(this.#t('ui.chain.outro'));
-      else if (skipped) this.#announce(this.#t('ui.chain.skipped'));
+      if (to === 'outro') this.#announcer.say(this.#t('ui.chain.outro'));
+      else if (skipped) this.#announcer.say(this.#t('ui.chain.skipped'));
       this.#render();
     }));
     l.add(p.on('chain:time', ({ current, duration }) => this.#progress.setBumperTime(current, duration)));
-    l.add(p.on('pause', () => { this.#announce(this.#t('ui.status.paused')); this.#render(); }));
-    l.add(p.on('ended', () => { this.#announce(this.#t('ui.status.ended')); this.#render(); }));
-    l.add(p.on('stall:start', () => this.#announce(this.#t('ui.status.buffering'))));
-    l.add(p.on('error', ({ error }) => this.#announce(this.#errorText(error))));
+    l.add(p.on('pause', () => { this.#announcer.say(this.#t('ui.status.paused')); this.#render(); }));
+    l.add(p.on('ended', () => { this.#announcer.say(this.#t('ui.status.ended')); this.#stopBuffering(); this.#render(); }));
+    l.add(p.on('stall:start', () => {
+      this.#buffering ??= setTimeout(() => this.#announcer.say(this.#t('ui.status.buffering')), BUFFERING_AFTER_MS);
+    }));
+    l.add(p.on('stall:end', () => this.#stopBuffering()));
+    l.add(p.on('engine:detach', () => this.#stopBuffering()));
+    l.add(p.on('error', ({ error }) => {
+      this.#stopBuffering();
+      this.#announcer.interrupt(this.#errorText(error));
+    }));
+    l.add(p.on('seek:end', () => {
+      if (!this.#saySeek) return;
+      this.#saySeek = false;
+      this.#progress.render();
+      this.#announcer.say(this.#progress.spoken);
+    }));
 
     const shortcuts = new KeyboardShortcuts(p, {
       togglePlay: () => this.#togglePlay(),
       toggleMute: () => this.#volume.toggleMute(),
       stepVolume: (direction) => this.#volume.step(direction),
       toggleFullscreen: () => this.#fullscreen.toggle(),
+      sought: () => { this.#saySeek = true; },
       showHelp: () => this.#shortcutsDialog.open(),
       isMenuOpen: () => this.#menu.isOpen || this.#shortcutsDialog.isOpen,
       used: () => this.#wake(),
@@ -432,8 +451,9 @@ export class ControlBar implements UiSlots {
     else this.#wake();
   }
 
-  #announce(message: string): void {
-    this.#liveRegion.textContent = message;
+  #stopBuffering(): void {
+    if (this.#buffering !== null) clearTimeout(this.#buffering);
+    this.#buffering = null;
   }
 
   #wake(): void {
@@ -444,6 +464,8 @@ export class ControlBar implements UiSlots {
     if (this.#destroyed) return;
     this.#destroyed = true;
     this.#autoHide.destroy();
+    this.#stopBuffering();
+    this.#announcer.destroy();
     this.#listeners.removeAll();
     this.#poster?.destroy();
     this.#poster = null;
@@ -462,7 +484,7 @@ export class ControlBar implements UiSlots {
     this.#panels = [];
     this.#bar.remove();
     this.#skipButton.remove();
-    this.#liveRegion.remove();
+    this.#announcer.element.remove();
     // The stream boxes go back to the container: a player can outlive its controls.
     for (const box of [...this.#stage.children]) this.#root.insertBefore(box, this.#stage);
     this.#stage.remove();

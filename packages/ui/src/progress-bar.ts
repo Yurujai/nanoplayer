@@ -11,6 +11,9 @@ import { formatTime, spokenTime } from './format.js';
 const MIN_DVR_WINDOW = 30;
 /** Smaller than this, a thumbnail shows nothing recognisable. */
 const MIN_THUMB_SCALE = 0.45;
+const STEP = 0.001;
+/** What one press of an arrow on the bar moves, as the player's own shortcut. */
+const NUDGE_SECONDS = 5;
 
 interface Segment { start: number; end: number; label: string }
 
@@ -40,6 +43,9 @@ export class ProgressBar {
   /** Duration the segments were laid out for: they are rebuilt only when it changes. */
   #segmentsFor = -1;
   #dragging = false;
+  /** The bar's position as last painted, and where the viewer is taking it. */
+  #painted = 0;
+  #target: number | null = null;
   /** Count down to the end instead of up from the start. */
   remaining = false;
   /** Seconds left in the intro or outro, from `chain:time`. */
@@ -51,10 +57,12 @@ export class ProgressBar {
     private readonly t: Translate,
     /** Called when the live badge is used, so the bar stays visible. */
     private readonly onUse: () => void,
+    /** Called when the bar is dragged somewhere: from the keyboard it speaks for itself. */
+    private readonly onDrag: () => void = () => {},
   ) {
     this.row = doc.createElement('div');
     this.row.className = 'sa__row sa__row--progress';
-    this.#range = createRange(doc, t('ui.progress'), 0, 1, 0.001);
+    this.#range = createRange(doc, t('ui.progress'), 0, 1, STEP);
     // Marks and hover label are visual: a screen reader gets the segment from
     // the slider's aria-valuetext, which is where its focus is.
     this.#marks = doc.createElement('div');
@@ -135,8 +143,7 @@ export class ProgressBar {
     const d = p.duration || 0;
     const t = p.currentTime;
     const frac = d > 0 ? Math.min(1, t / d) : 0;
-    this.#range.value = String(frac);
-    this.#range.style.setProperty('--sa-progress', `${frac * 100}%`);
+    this.#paint(frac);
     this.#layOutSegments(d);
     this.#describe(t);
 
@@ -169,8 +176,7 @@ export class ProgressBar {
     if (useful) {
       const behind = p.behindLive;
       const frac = Math.max(0, Math.min(1, 1 - behind / window));
-      this.#range.value = String(frac);
-      this.#range.style.setProperty('--sa-progress', `${frac * 100}%`);
+      this.#paint(frac);
       this.#range.setAttribute('aria-label', this.t('ui.live.window'));
       this.#range.setAttribute('aria-valuetext', p.atLiveEdge
         ? this.t('ui.live.badge')
@@ -232,15 +238,48 @@ export class ProgressBar {
     if (this.#timeTotal.textContent !== total) this.#timeTotal.textContent = total;
   }
 
+  #paint(frac: number): void {
+    this.#range.value = String(frac);
+    this.#painted = Number(this.#range.value);
+    this.#range.style.setProperty('--sa-progress', `${frac * 100}%`);
+  }
+
+  /**
+   * An arrow key, or a screen reader's "increase", moves the slider by one step:
+   * a thousandth of the video, too little to change the time it speaks, so it
+   * seemed to do nothing. One step means five seconds instead.
+   */
+  #aim(): number {
+    const value = Number(this.#range.value);
+    const moved = value - this.#painted;
+    const span = this.player.manifest?.live ? this.player.dvrWindow : this.player.duration;
+    if (this.#dragging || moved === 0 || Math.abs(moved) > STEP * 1.5 || !(span > 0)) return value;
+    const from = this.player.manifest?.live
+      ? 1 - this.player.behindLive / span : this.player.currentTime / span;
+    return Math.min(1, Math.max(0, from + Math.sign(moved) * (NUDGE_SECONDS / span)));
+  }
+
   #preview(): void {
-    this.#describe(Number(this.#range.value) * (this.player.duration || 0));
-    this.#range.style.setProperty('--sa-progress', `${Number(this.#range.value) * 100}%`);
+    const frac = this.#aim();
+    this.#target = frac;
+    this.#paint(frac);
+    if (!this.player.manifest?.live) {
+      // A hair under a whole second would be spoken as the one before.
+      this.#describe(Math.round(frac * (this.player.duration || 0) * 1000) / 1000);
+    }
+  }
+
+  /** The position as a screen reader should say it. */
+  get spoken(): string {
+    return this.#range.getAttribute('aria-valuetext') ?? '';
   }
 
   #commit(): void {
+    if (this.#dragging) this.onDrag();
     this.#dragging = false;
     const p = this.player;
-    const frac = Number(this.#range.value);
+    const frac = this.#target ?? Number(this.#range.value);
+    this.#target = null;
     if (p.manifest?.live) {
       // In a live stream 100 % is the edge.
       p.seek(Math.max(0, p.liveEdge - (1 - frac) * p.dvrWindow));

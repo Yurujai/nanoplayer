@@ -3,6 +3,15 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
+## Unreleased
+
+- **Screen readers:** the volume, the position and the buttons that turn things on
+  are announced also when changed with a shortcut or the mouse. Playing and pausing
+  are said once, without "Player status" in front.
+- **Progress bar:** an arrow key moves five seconds. In most videos it moved so
+  little that it seemed to do nothing.
+- **Subtitles button:** it is called the same on and off, and says which it is.
+
 ## 0.1.1
 
 - **Playlists in Safari:** the video after a trimmed one starts on its own, with

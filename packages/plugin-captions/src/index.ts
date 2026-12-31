@@ -40,7 +40,6 @@ const ICON_OFF = icon.svg(icon.outline(BOX), icon.outline(LINES));
 strings.register('es', {
   'captions.label': 'Subtítulos',
   'captions.off': 'Desactivados',
-  'captions.on': 'Activar subtítulos',
   'captions.descriptions': 'Descripciones (lector de pantalla)',
   'captions.style': 'Estilo de subtítulos',
   'captions.style.size': 'Tamaño',
@@ -71,7 +70,6 @@ strings.register('es', {
 strings.register('en', {
   'captions.label': 'Subtitles',
   'captions.off': 'Off',
-  'captions.on': 'Turn on subtitles',
   'captions.descriptions': 'Descriptions (screen reader)',
   'captions.style': 'Caption style',
   'captions.style.size': 'Size',
@@ -198,7 +196,9 @@ class Captions implements PluginImpl {
       id: 'captions',
       priority: 30,
       icon: () => (captions.active === OFF ? ICON_OFF : ICON_ON),
-      label: () => t(captions.active === OFF ? 'captions.on' : 'captions.label'),
+      // The same name on and off: `aria-pressed` tells which, and both changing
+      // at once read as "Turn on subtitles, not pressed".
+      label: t('captions.label'),
       pressed: () => captions.active !== OFF,
       onActivate: () => select(captions.active === OFF ? (this.#last ?? captions.defs[0]!.lang) : OFF),
     }));

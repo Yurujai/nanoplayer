@@ -13,11 +13,14 @@ export class VolumeControl {
   readonly #listeners = new Listeners();
   /** What unmuting goes back to. */
   #previous = 1;
+  #dragging = false;
 
   constructor(
     doc: Document,
     private readonly player: Player,
     private readonly t: Translate,
+    /** For a screen reader, when the change did not come from the control it is on. */
+    private readonly say: (message: string) => void = () => {},
   ) {
     this.#button = createButton(doc, t('ui.mute'), ICONS.volumeHigh);
     this.#slider = createRange(doc, t('ui.volume'), 0, 1, 0.01);
@@ -26,8 +29,18 @@ export class VolumeControl {
     this.element.className = 'sa__volume';
     this.element.append(this.#button, this.#slider);
 
-    this.#listeners.on(this.#button, 'click', () => this.toggleMute());
+    this.#listeners.on(this.#button, 'click', () => {
+      this.#toggle();
+      // Safari does not focus a clicked button, so nobody would read its new name.
+      if (doc.activeElement !== this.#button) this.#sayVolume();
+    });
     this.#listeners.on(this.#slider, 'input', () => this.set(Number(this.#slider.value)));
+    // From the keyboard the slider speaks for itself; dragged, it says nothing.
+    this.#listeners.on(this.#slider, 'pointerdown', () => { this.#dragging = true; });
+    this.#listeners.on(this.#slider, 'change', () => {
+      if (this.#dragging) this.#sayVolume();
+      this.#dragging = false;
+    });
     // From the player, not assumed: painted only on change, the full slider showed
     // no fill until moved, and a muted start (autoplay 'muted') showed full volume.
     this.#listeners.add(player.on('volumechange', () => this.#sync()));
@@ -67,16 +80,28 @@ export class VolumeControl {
     this.#render(v);
   }
 
+  /** From a shortcut, with focus elsewhere: it has to be said. */
   toggleMute(): void {
-    this.set(this.value === 0 ? this.#previous : 0);
+    this.#toggle();
+    this.#sayVolume();
   }
 
   step(direction: 1 | -1): void {
     this.set(this.value + direction * VOLUME_STEP);
+    this.#sayVolume();
   }
 
   destroy(): void {
     this.#listeners.removeAll();
+  }
+
+  #toggle(): void {
+    this.set(this.value === 0 ? this.#previous : 0);
+  }
+
+  #sayVolume(): void {
+    this.say(this.value === 0 ? this.t('ui.status.muted')
+      : `${this.t('ui.volume')} ${formatPercent(this.value, this.t.lang)}`);
   }
 
   #render(v: number): void {

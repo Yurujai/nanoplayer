@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { strings, type Player } from '@sweetamp/core';
 import { ProgressBar } from '../src/progress-bar.js';
 import '../src/strings.js';
@@ -91,5 +91,52 @@ describe('progress bar · remaining time', () => {
     progress.remaining = true;
     progress.render();
     expect(progress.time.textContent).toBe('−7:30 / 10:00');
+  });
+});
+
+describe('progress bar · one step from the keyboard or a screen reader', () => {
+  const mount = (player: Record<string, unknown>) => {
+    const seek = vi.fn();
+    const onDrag = vi.fn();
+    const p = { phase: 'main', manifest: { id: 'x', streams: [] }, currentTime: 100, duration: 3600,
+      toVisibleTime: (s: number) => s, toMediaTime: (s: number) => s, master: null, seek, ...player } as unknown as Player;
+    const progress = new ProgressBar(document, p, t, () => {}, onDrag);
+    const range = progress.row.querySelector<HTMLInputElement>('input')!;
+    progress.render();
+    const move = (to: number) => {
+      range.value = String(to);
+      range.dispatchEvent(new Event('input'));
+      range.dispatchEvent(new Event('change'));
+    };
+    return { range, seek, onDrag, move };
+  };
+
+  it('moves five seconds, whatever the length, and the spoken time changes', () => {
+    const { range, seek, onDrag, move } = mount({});
+    move(Number(range.value) + 0.001);
+    expect(seek.mock.lastCall![0]).toBeCloseTo(105);
+    expect(range.getAttribute('aria-valuetext')).toBe('1 minute and 45 seconds');
+    expect(onDrag, 'the slider already speaks it').not.toHaveBeenCalled();
+  });
+
+  it('back too, and never before the start', () => {
+    const { range, seek, move } = mount({ currentTime: 3, duration: 40 });
+    move(Number(range.value) - 0.001);
+    expect(seek).toHaveBeenLastCalledWith(0);
+  });
+
+  it('live, five seconds of the window', () => {
+    const { range, seek, move } = mount({ manifest: { id: 'x', live: true, streams: [] }, liveStatus: 'live',
+      dvrWindow: 100, behindLive: 50, liveEdge: 1000, atLiveEdge: false });
+    move(Number(range.value) - 0.001);
+    expect(seek.mock.lastCall![0]).toBeCloseTo(945);
+  });
+
+  it('dragging goes exactly where it is dropped, and asks to be announced', () => {
+    const { range, seek, onDrag, move } = mount({ currentTime: 0, duration: 1000 });
+    range.dispatchEvent(new Event('pointerdown'));
+    move(0.001);
+    expect(seek).toHaveBeenLastCalledWith(1);
+    expect(onDrag).toHaveBeenCalledOnce();
   });
 });

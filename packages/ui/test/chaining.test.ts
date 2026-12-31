@@ -129,6 +129,7 @@ describe('chain · skip intro', () => {
     expect(p.phase).toBe('main');
     expect(skipButton().hidden).toBe(true);
     expect(document.activeElement).toBe(host);
+    await vi.advanceTimersByTimeAsync(500);
     expect(announced()).toBe('Cabecera saltada');
   });
 
@@ -165,6 +166,7 @@ describe('chain · progress', () => {
     await p.play();
     engine('cam')._set(59.8);
     await vi.advanceTimersByTimeAsync(100);
+    await vi.advanceTimersByTimeAsync(500);
     expect(announced()).toBe('Cierre');
     expect(progressRow().hidden).toBe(true);
     expect(timeText()).toMatch(/^Cierre/);

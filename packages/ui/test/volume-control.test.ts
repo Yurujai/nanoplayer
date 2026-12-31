@@ -18,11 +18,12 @@ beforeEach(() => {
 
 const mount = (options: Record<string, unknown> = {}) => {
   const player = new Player({ container: host, manifest: MANIFEST, ...options });
-  const control = new VolumeControl(document, player, t);
+  const said: string[] = [];
+  const control = new VolumeControl(document, player, t, (m) => said.push(m));
   host.appendChild(control.element);
   const slider = control.element.querySelector('input')!;
   const button = control.element.querySelector('button')!;
-  return { player, control, slider, button };
+  return { player, control, slider, button, said };
 };
 
 describe('volume control', () => {
@@ -57,5 +58,37 @@ describe('volume control', () => {
     control.toggleMute();
     expect(player.muted).toBe(false);
     expect(player.volume).toBe(0.6);
+  });
+
+  it('a shortcut says the volume it leaves, as focus is not on the slider', () => {
+    const { control, said } = mount();
+    control.step(-1);
+    control.toggleMute();
+    control.toggleMute();
+    expect(said).toEqual(['Volume 95%', 'Muted', 'Volume 95%']);
+  });
+
+  it('the slider speaks for itself from the keyboard, but not when dragged', () => {
+    const { slider, said } = mount();
+    const move = (v: string) => {
+      slider.value = v;
+      slider.dispatchEvent(new Event('input'));
+      slider.dispatchEvent(new Event('change'));
+    };
+    move('0.9');
+    expect(said).toEqual([]);
+    slider.dispatchEvent(new Event('pointerdown'));
+    move('0.5');
+    expect(said).toEqual(['Volume 50%']);
+  });
+
+  it('the button speaks for itself only when it has focus', () => {
+    const { button, said } = mount();
+    button.focus();
+    button.click();
+    expect(said).toEqual([]);
+    button.blur();
+    button.click();
+    expect(said).toEqual(['Volume 100%']);
   });
 });

@@ -10,6 +10,8 @@ export interface ShortcutActions {
   toggleMute(): void;
   stepVolume(direction: 1 | -1): void;
   toggleFullscreen(): void;
+  /** A shortcut is about to move the position. */
+  sought(): void;
   showHelp(): void;
   /** A menu or dialog is open: keys belong to it. */
   isMenuOpen(): boolean;
@@ -96,6 +98,7 @@ export class KeyboardShortcuts {
     const shortcut = this.#shortcuts.find((s) => s.keys.includes(ev.key));
     if (!shortcut) return;
     if (shortcut.seeks && this.player.phase === 'intro') return;
+    if (shortcut.seeks) this.actions.sought();
     shortcut.run(this.player);
     ev.preventDefault();
     this.actions.used();

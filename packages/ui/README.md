@@ -60,7 +60,7 @@ of this from 240 to 1440 px in Chromium, Firefox and WebKit.
 
 ## Accessibility
 
-Not an intention: it is checked in CI and **blocks the merge**.
+Not an intention: it is checked in CI on every change.
 
 | Decision | Why |
 |---|---|
@@ -68,9 +68,16 @@ Not an intention: it is checked in CI and **blocks the merge**.
 | `<input type="range">` for progress and volume | They bring keyboard, touch gestures and value announcements |
 | `aria-valuetext` with spoken time | A screen reader would say "735"; with this it says "12 minutes and 15 seconds" |
 | The bar does not hide while focus is inside | Keyboard users would lose sight of the control in use |
-| A `role="status"` region | For what is only perceived by looking: buffering, errors |
+| A `role="status"` region | For what is only perceived by looking: playing, buffering, errors, and any change made away from its control, as the volume with a shortcut or the position by dragging |
+| One message at a time | Starting a video fires play, pause and play again: it is said once. Buffering is only mentioned when it lasts |
 | Buffering and errors are also on screen | A spinner while a stream has no data (after a short delay, so seeks do not flash it), and the error text with **Try again** when retrying can help. Neither is a live region: the status region already said it |
 | No Shadow DOM | ARIA relationships do not cross that boundary well, and it would force a `::part` per element to allow styling |
+
+An arrow key on the progress bar moves five seconds, whatever the length of the
+video, and so does a screen reader's "increase".
+
+What is announced is checked in CI in Chromium, Firefox and WebKit
+(`e2e/announcements.mjs`).
 
 **What the automated check does NOT cover:** axe-core finds about a third of
 real problems. A green run prevents regressions but does not replace a review

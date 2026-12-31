@@ -301,7 +301,7 @@ describe('control bar · lifetime', () => {
 });
 
 describe('plugin controls · focus', () => {
-  it('keeps focus on a toggle pressed from the keyboard, though the bar is rebuilt', async () => {
+  it('keeps focus on a toggle pressed from the keyboard, though the bar is updated', async () => {
     const { Player } = await import('@sweetamp/core');
     const { attachControls } = await import('../src/control-bar.js');
     const bar = attachControls(new Player({ container: host, manifest: {
@@ -319,5 +319,31 @@ describe('plugin controls · focus', () => {
     host.querySelector<HTMLButtonElement>('[data-control="toggle"]')!.click();
     expect(document.activeElement?.getAttribute('data-control')).toBe('toggle');
     expect(document.activeElement?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('keeps the button when its state changes, and says it if focus is elsewhere', async () => {
+    const { Player } = await import('@sweetamp/core');
+    const { attachControls } = await import('../src/control-bar.js');
+    const bar = attachControls(new Player({ container: host, lang: 'en', manifest: {
+      id: 'x', streams: [{ id: 'a', role: 'presenter', audio: true, sources: [{ src: 'a.mp4', type: 'video/mp4' }] }],
+    } }), { poster: false });
+    const row = host.querySelector<HTMLElement>('.sa__row:not(.sa__row--progress)')!;
+    row.getBoundingClientRect = () => ({ width: 800, height: 40 }) as DOMRect;
+    let on = false;
+    bar.addBarControl({ id: 'toggle', icon: () => `<svg data-on="${on}"></svg>`, label: 'Subtitles',
+      pressed: () => on, onActivate: () => { on = !on; } });
+    bar.refresh();
+    const button = host.querySelector<HTMLButtonElement>('[data-control="toggle"]')!;
+    const said = () => host.querySelector('[role="status"]')!.textContent;
+
+    button.focus();
+    button.click();
+    expect(host.querySelector('[data-control="toggle"]')).toBe(button);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(button.querySelector('svg')!.dataset['on']).toBe('true');
+    expect(said(), 'the focused button speaks its own state').toBe('');
+    button.blur();
+    button.click();
+    expect(said()).toBe('Subtitles: off');
   });
 });

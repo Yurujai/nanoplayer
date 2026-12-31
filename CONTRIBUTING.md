@@ -48,6 +48,7 @@ node a11y.mjs --serve ../demo/dist           # accessibility
 node keyboard.mjs --serve ../demo/dist       # keyboard walk
 node responsive.mjs --serve ../demo/dist     # any width
 node chaining.mjs --serve ../demo/dist       # intro and outro
+node announcements.mjs                       # what a screen reader is given to say
 node playlist.mjs                            # a playlist moving on by itself
 node script-tag.mjs                          # the <script> file
 node integration.mjs                         # strict CSP and AMD loaders
