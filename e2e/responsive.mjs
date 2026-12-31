@@ -14,7 +14,7 @@ import { createServer } from 'node:http';
 import { createReadStream, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, webkit } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -115,7 +115,7 @@ async function check(page, label) {
   else for (const p of new Set(problems)) fail(`${label}: ${p}`);
 }
 
-for (const [name, type] of [['Chromium', chromium], ['WebKit', webkit]]) {
+for (const [name, type] of [['Chromium', chromium], ['Firefox', firefox], ['WebKit', webkit]]) {
   const browser = name === 'Chromium'
     ? await type.launch({ channel: 'chrome' }).catch(() => type.launch())
     : await type.launch();

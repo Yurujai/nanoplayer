@@ -62,7 +62,8 @@ jobs:
 
       # fonts-dejavu-core provides the font of the burned-in timecode.
       - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+        run: scripts/install-ffmpeg.sh
+        timeout-minutes: 20
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

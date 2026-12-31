@@ -49,15 +49,17 @@ jobs:
           cache: pnpm
 
       - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+        run: scripts/install-ffmpeg.sh
+        timeout-minutes: 20
 
       - run: pnpm install --frozen-lockfile
 
       # Google Chrome, because Playwright's Chromium may lack H.264 and the video
       # would not decode. WebKit is Safari's and iOS's engine and does not tab to
-      # buttons by default (docs/browser-quirks.md#webkit-tab).
+      # buttons by default (docs/browser-quirks.md#webkit-tab). Firefox decodes H.264
+      # through the libraries that come with ffmpeg, installed above.
       - name: Install browsers
-        run: pnpm exec playwright install --with-deps chrome chromium webkit
+        run: pnpm exec playwright install --with-deps chrome chromium firefox webkit
         working-directory: e2e
 
       - name: Generate demo media
@@ -77,14 +79,14 @@ jobs:
         run: node a11y.mjs --serve ../demo/dist
         working-directory: e2e
 
-      # Focus walked FROM THE DOCUMENT in two engines, not from a programmatic
+      # Focus walked FROM THE DOCUMENT in three engines, not from a programmatic
       # focus(): that shortcut hid that WebKit's Tab does not enter the controls.
       - name: Keyboard walk
         run: node keyboard.mjs --serve ../demo/dist
         working-directory: e2e
 
       # Container queries and the bar's fitting need a real layout: no control
-      # outside the player or out of reach, at any width, in two engines.
+      # outside the player or out of reach, at any width, in three engines.
       - name: Responsive layout
         run: node responsive.mjs --serve ../demo/dist
         working-directory: e2e

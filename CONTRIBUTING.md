@@ -43,7 +43,7 @@ And the browser tests that touch what you changed, on the built website:
 ```bash
 pnpm --filter @sweetamp/demo build
 cd e2e
-pnpm exec playwright install chrome chromium webkit    # once
+pnpm exec playwright install chrome chromium firefox webkit    # once
 node a11y.mjs --serve ../demo/dist           # accessibility
 node keyboard.mjs --serve ../demo/dist       # keyboard walk
 node responsive.mjs --serve ../demo/dist     # any width

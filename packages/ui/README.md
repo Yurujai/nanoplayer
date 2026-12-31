@@ -56,7 +56,7 @@ Plugin buttons that do not fit move to **Settings → More**, never out of
 reach. The settings menu is placed within the player; in one too short for it,
 it covers the player and scrolls. Captions scale with the player's width, and
 thumbnails shrink to the room above the bar. `e2e/responsive.mjs` checks all
-of this from 240 to 1440 px in Chromium and WebKit.
+of this from 240 to 1440 px in Chromium, Firefox and WebKit.
 
 ## Accessibility
 

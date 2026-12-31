@@ -165,7 +165,7 @@ more tag, from any CDN or your own server, before the player.
 - **Without it,** nothing breaks: Safari and iOS play HLS natively, and so do
   browsers that learn to.
 
-Checked in CI on the built file in Chrome (`e2e/script-tag.mjs`): the page's
+Checked in CI on the built file in Chrome and Firefox (`e2e/script-tag.mjs`): the page's
 hls.js plays the stream, and the file contains none of it.
 
 ## Languages

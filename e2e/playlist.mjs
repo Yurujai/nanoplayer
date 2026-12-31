@@ -12,7 +12,7 @@
  */
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
-import { chromium, webkit } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 
 const FILES = {
   '/sweetamp.js': ['../packages/sweetamp/dist/sweetamp.min.js', 'text/javascript'],
@@ -61,7 +61,7 @@ const server = createServer((req, res) => {
 await new Promise((resolve) => server.listen(5206, '127.0.0.1', resolve));
 
 let failures = 0;
-const results = await Promise.all([['Chromium', chromium], ['WebKit', webkit]].map(async ([name, engine]) => {
+const results = await Promise.all([['Chromium', chromium], ['Firefox', firefox], ['WebKit', webkit]].map(async ([name, engine]) => {
   const lines = [`\n[${name}] three trimmed videos, one press of play`];
   const check = (cond, text, detail) => {
     lines.push(`  ${cond ? '✓' : '✗'} ${text}${cond || !detail ? '' : ` — ${detail}`}`);

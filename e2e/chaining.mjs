@@ -12,7 +12,7 @@ import { createServer } from 'node:http';
 import { createReadStream, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, webkit } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -70,7 +70,7 @@ async function start(page) {
   await page.click('#player .sa__poster-play');
 }
 
-for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
+for (const [name, engine] of [['Chromium', chromium], ['Firefox', firefox], ['WebKit', webkit]]) {
   console.log(`\n[${name}] the whole chain`);
   const browser = name === 'Chromium'
     ? await engine.launch({ channel: 'chrome' }).catch(() => engine.launch())

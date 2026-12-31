@@ -77,10 +77,9 @@ example that plays.
 
 | | |
 |---|---|
-| Chrome and Safari's engine, WebKit | Tested automatically on every change |
+| Chrome, Firefox and Safari's engine, WebKit | Tested automatically on every change |
 | Safari on iPhone | Tested by hand. iOS only allows full screen for one of the two videos |
 | Edge and other Chromium browsers | Same engine as Chrome |
-| Firefox | Expected to work, not tested automatically yet |
 
 What each browser does differently, and how the player deals with it, is in
 [browser quirks](docs/browser-quirks.md).

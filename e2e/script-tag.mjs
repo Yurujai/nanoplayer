@@ -8,7 +8,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { chromium } from 'playwright';
+import { chromium, firefox } from 'playwright';
 
 const IIFE = new URL('../packages/sweetamp/dist/sweetamp.min.js', import.meta.url);
 const script = readFileSync(IIFE, 'utf8');
@@ -74,82 +74,87 @@ const check = (ok, what, detail = '') => {
   if (!ok) failures++;
 };
 
-const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
-const page = await browser.newPage();
+for (const [name, engine] of [['Chromium', chromium], ['Firefox', firefox]]) {
+  const browser = name === 'Chromium'
+    ? await engine.launch({ channel: 'chrome' }).catch(() => engine.launch())
+    : await engine.launch();
+  const page = await browser.newPage();
 
-const errors = [];
-page.on('pageerror', (e) => errors.push(String(e)));
-const requests = [];
-page.on('request', (r) => requests.push(r.url()));
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const requests = [];
+  page.on('request', (r) => requests.push(r.url()));
 
-await page.goto('http://127.0.0.1:5201/', { waitUntil: 'load' });
+  await page.goto('http://127.0.0.1:5201/', { waitUntil: 'load' });
 
-console.log('\nOne <script> tag and three lines');
-check(errors.length === 0, 'the page throws no errors', errors[0] ?? '');
-check(await page.evaluate(() => typeof SweetAmp === 'object'), 'defines the SweetAmp global');
-check(await page.evaluate(() => !!window.__p), 'create() returns a player');
+  console.log(`\n[${name}] one <script> tag and three lines`);
+  check(errors.length === 0, 'the page throws no errors', errors[0] ?? '');
+  check(await page.evaluate(() => typeof SweetAmp === 'object'), 'defines the SweetAmp global');
+  check(await page.evaluate(() => !!window.__p), 'create() returns a player');
 
-console.log('\nAnd the controls come attached');
-const bars = await page.locator('.sa__bar').count();
-check(bars === 1, 'there is a control bar', `found: ${bars}`);
+  console.log('\nAnd the controls come attached');
+  const bars = await page.locator('.sa__bar').count();
+  check(bars === 1, 'there is a control bar', `found: ${bars}`);
 
-const buttons = await page.locator('#player button').count();
-check(buttons > 0, 'there are buttons', `${buttons}`);
+  const buttons = await page.locator('#player button').count();
+  check(buttons > 0, 'there are buttons', `${buttons}`);
 
-const unnamed = await page.evaluate(() =>
-  [...document.querySelectorAll('#player button')]
-    .filter((b) => !(b.getAttribute('aria-label') ?? '').trim()).length);
-check(unnamed === 0, 'every button has an accessible name', unnamed ? `${unnamed} unnamed` : '');
+  const unnamed = await page.evaluate(() =>
+    [...document.querySelectorAll('#player button')]
+      .filter((b) => !(b.getAttribute('aria-label') ?? '').trim()).length);
+  check(unnamed === 0, 'every button has an accessible name', unnamed ? `${unnamed} unnamed` : '');
 
-console.log('\nWithout breaking the lazy lifecycle');
-const videos = await page.locator('#player video').count();
-check(videos === 0, 'no <video> in the DOM before playing');
-const requestedMedia = requests.some((u) => u.includes('not-downloaded.mp4'));
-check(!requestedMedia, 'not a byte of video requested');
+  console.log('\nWithout breaking the lazy lifecycle');
+  const videos = await page.locator('#player video').count();
+  check(videos === 0, 'no <video> in the DOM before playing');
+  const requestedMedia = requests.some((u) => u.includes('not-downloaded.mp4'));
+  check(!requestedMedia, 'not a byte of video requested');
 
-console.log('\nHLS on Chrome with hls.js from a CDN tag');
-check(!script.includes('manifestLoadError'), 'the bundle does not carry hls.js itself');
-if (!existsSync(new URL('presenter.m3u8', HLS_MEDIA))) {
-  check(false, 'HLS media to play', 'run demo/gen-media.sh first');
-} else {
-  const single = await browser.newPage();
-  const hlsErrors = [];
-  single.on('pageerror', (e) => hlsErrors.push(String(e)));
-  await single.goto('http://127.0.0.1:5201/hls', { waitUntil: 'load' });
-  await single.click('.sa__poster-play');
-  await single.waitForFunction(() => (window.__p.currentTime ?? 0) > 0.5, null, { timeout: 15000 })
-    .catch(() => {});
-  check(hlsErrors.length === 0, 'the page throws no errors', hlsErrors[0] ?? '');
-  const engine = await single.evaluate(() => window.__p.master?.name);
-  check(engine === 'hls.js', 'the page\'s hls.js plays it', `engine: ${engine}`);
-  const time = await single.evaluate(() => window.__p.currentTime);
-  check(time > 0.5, 'and the video advances', `${time.toFixed(2)} s`);
-  await single.close();
+  console.log('\nHLS with hls.js from a CDN tag');
+  check(!script.includes('manifestLoadError'), 'the bundle does not carry hls.js itself');
+  if (!existsSync(new URL('presenter.m3u8', HLS_MEDIA))) {
+    check(false, 'HLS media to play', 'run demo/gen-media.sh first');
+  } else {
+    const single = await browser.newPage();
+    const hlsErrors = [];
+    single.on('pageerror', (e) => hlsErrors.push(String(e)));
+    await single.goto('http://127.0.0.1:5201/hls', { waitUntil: 'load' });
+    await single.click('.sa__poster-play');
+    await single.waitForFunction(() => (window.__p.currentTime ?? 0) > 0.5, null, { timeout: 15000 })
+      .catch(() => {});
+    check(hlsErrors.length === 0, 'the page throws no errors', hlsErrors[0] ?? '');
+    const engine = await single.evaluate(() => window.__p.master?.name);
+    check(engine === 'hls.js', 'the page\'s hls.js plays it', `engine: ${engine}`);
+    const time = await single.evaluate(() => window.__p.currentTime);
+    check(time > 0.5, 'and the video advances', `${time.toFixed(2)} s`);
+    await single.close();
 
-  // Each stream has its own hls.js; after a seek both must land and stay together.
-  console.log('\nTwo HLS streams, in sync');
-  const dual = await browser.newPage();
-  const dualErrors = [];
-  dual.on('pageerror', (e) => dualErrors.push(String(e)));
-  await dual.goto('http://127.0.0.1:5201/hls-dual', { waitUntil: 'load' });
-  await dual.click('.sa__poster-play');
-  // Several samples in a row: two videos drifting apart can still cross once.
-  const together = (from) => dual.waitForFunction((min) => {
-    const times = [...document.querySelectorAll('.sa video')].map((v) => v.currentTime);
-    const ok = times.length === 2 && times.every((t) => t > min) && Math.abs(times[0] - times[1]) < 0.25;
-    window.__inSync = ok ? (window.__inSync ?? 0) + 1 : 0;
-    return window.__inSync >= 5 && times;
-  }, from, { timeout: 15000, polling: 200 }).then((h) => h.jsonValue(), () => null);
-  const report = (times) => (times ? times.map((t) => `${t.toFixed(2)} s`).join(' / ') : 'never');
-  const started = await together(0.5);
-  check(started !== null, 'both advance together', report(started));
-  await dual.evaluate(() => { window.__inSync = 0; return window.__p.seek(20); });
-  const landed = await together(20.5);
-  check(landed !== null, 'and still do after a seek', report(landed));
-  check(dualErrors.length === 0, 'the page throws no errors', dualErrors[0] ?? '');
+    // Each stream has its own hls.js; after a seek both must land and stay together.
+    console.log('\nTwo HLS streams, in sync');
+    const dual = await browser.newPage();
+    const dualErrors = [];
+    dual.on('pageerror', (e) => dualErrors.push(String(e)));
+    await dual.goto('http://127.0.0.1:5201/hls-dual', { waitUntil: 'load' });
+    await dual.click('.sa__poster-play');
+    // Several samples in a row: two videos drifting apart can still cross once.
+    const together = (from) => dual.waitForFunction((min) => {
+      const times = [...document.querySelectorAll('.sa video')].map((v) => v.currentTime);
+      const ok = times.length === 2 && times.every((t) => t > min) && Math.abs(times[0] - times[1]) < 0.25;
+      window.__inSync = ok ? (window.__inSync ?? 0) + 1 : 0;
+      return window.__inSync >= 5 && times;
+    }, from, { timeout: 15000, polling: 200 }).then((h) => h.jsonValue(), () => null);
+    const report = (times) => (times ? times.map((t) => `${t.toFixed(2)} s`).join(' / ') : 'never');
+    const started = await together(0.5);
+    check(started !== null, 'both advance together', report(started));
+    await dual.evaluate(() => { window.__inSync = 0; return window.__p.seek(20); });
+    const landed = await together(20.5);
+    check(landed !== null, 'and still do after a seek', report(landed));
+    check(dualErrors.length === 0, 'the page throws no errors', dualErrors[0] ?? '');
+  }
+
+  await browser.close();
 }
 
-await browser.close();
 server.close();
 
 console.log(failures === 0 ? '\nAll good.\n' : `\n${failures} failure(s).\n`);
