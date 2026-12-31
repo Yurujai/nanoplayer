@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 // Points at the packages' source, not their build, so changes show up at once.
 export default defineConfig({
-  // Relative paths: on GitHub Pages the site lives under /sweetamp/.
+  // Relative paths: a fork's GitHub Pages serves the site under /<repo>/.
   base: './',
   resolve: {
     alias: {
