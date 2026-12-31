@@ -1,0 +1,17 @@
+name: Install ffmpeg
+description: ffmpeg and the font of the timecode, from the cache when it has them
+
+runs:
+  using: composite
+  steps:
+    # The packages that are missing depend on the runner's image, so each version
+    # of the image gets its own entry.
+    - id: image
+      shell: bash
+      run: echo "key=ffmpeg-$ImageOS-$ImageVersion-$RUNNER_ARCH" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      with:
+        path: ~/ffmpeg-packages
+        key: ${{ steps.image.outputs.key }}
+    - shell: bash
+      run: scripts/install-ffmpeg.sh ~/ffmpeg-packages

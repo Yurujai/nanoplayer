@@ -27,6 +27,8 @@ on:
       - 'spikes/**'
       - 'packages/**'
       - '.github/workflows/pages.yml'
+      - '.github/actions/**'
+      - 'scripts/install-ffmpeg.sh'
   workflow_dispatch:
 
 permissions:
@@ -62,7 +64,7 @@ jobs:
 
       # fonts-dejavu-core provides the font of the burned-in timecode.
       - name: Install ffmpeg
-        run: scripts/install-ffmpeg.sh
+        uses: ./.github/actions/ffmpeg
         timeout-minutes: 20
 
       - name: Install dependencies

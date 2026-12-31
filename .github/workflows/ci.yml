@@ -49,7 +49,7 @@ jobs:
           cache: pnpm
 
       - name: Install ffmpeg
-        run: scripts/install-ffmpeg.sh
+        uses: ./.github/actions/ffmpeg
         timeout-minutes: 20
 
       - run: pnpm install --frozen-lockfile
