@@ -1,0 +1,42 @@
+name: Something does not work
+description: A bug, or a barrier with a screen reader, the keyboard or any assistive technology
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      description: A link where it can be seen is the best. If it also happens on sweetamp.com, say on which page.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SweetAmp version
+      placeholder: "0.1.1"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Safari 26 on an iPhone 17
+    validations:
+      required: true
+  - type: input
+    id: assistive
+    attributes:
+      label: Assistive technology, if any
+      placeholder: VoiceOver, NVDA, switch control…
+  - type: textarea
+    id: manifest
+    attributes:
+      label: Manifest and console messages
+      description: Remove private addresses first.
+      render: text
