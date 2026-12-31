@@ -20,8 +20,8 @@ const captions = [
   { src: `${MEDIA}es.vtt`, lang: 'es', label: 'Español', kind: 'subtitles' as const },
 ];
 
-/** What each lecture shows, for the list beside the player. */
-const LECTURES: Array<{ manifest: Manifest; summary: string }> = [
+/** What each video shows, for the list beside the player. */
+const VIDEOS: Array<{ manifest: Manifest; summary: string }> = [
   {
     summary: 'One video',
     manifest: { id: 'playlist-1', title: 'Welcome', duration: 40, poster: `${MEDIA}poster.jpg`,
@@ -47,24 +47,24 @@ const LECTURES: Array<{ manifest: Manifest; summary: string }> = [
 ];
 
 const list = createPlaylist('#player', {
-  items: LECTURES.map((l) => l.manifest),
+  items: VIDEOS.map((v) => v.manifest),
   create: (el, manifest) => {
     const player = create(el, { manifest });
-    attachControls(player, { label: 'Course player' });
+    attachControls(player, { label: 'Playlist player' });
     return player;
   },
 });
 
 // The list beside the player: the same items, kept in step with the bar's.
 const queue = document.getElementById('queue')!;
-const buttons = LECTURES.map((lecture, i) => {
+const buttons = VIDEOS.map((video, i) => {
   const item = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
   button.innerHTML = `<span class="n">${i + 1}</span><span class="what">`
     + `<b></b><span></span><span class="now" hidden>Now playing</span></span>`;
-  button.querySelector('b')!.textContent = lecture.manifest.title ?? '';
-  button.querySelector('.what > span')!.textContent = lecture.summary;
+  button.querySelector('b')!.textContent = video.manifest.title ?? '';
+  button.querySelector('.what > span')!.textContent = video.summary;
   button.addEventListener('click', () => list.go(i));
   item.appendChild(button);
   queue.appendChild(item);

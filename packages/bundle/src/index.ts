@@ -80,7 +80,7 @@ export interface PlaylistConfig extends Omit<Config, 'manifest' | 'loop'> {
   loop?: boolean;
 }
 
-/** Several lectures in a row, each a player with controls and the rest of `config`. */
+/** Several videos in a row, each a player with controls and the rest of `config`. */
 export function createPlaylist(target: string | HTMLElement, config: PlaylistConfig): Playlist {
   const { items, start, autoAdvance, loop, ...player } = config;
   return createPlaylistWith(target, {

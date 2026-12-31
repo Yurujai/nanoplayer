@@ -114,7 +114,7 @@ without it, no seam was refused or paused (S6 README §5, variant B).
 **Code.** `packages/core/src/chain-controller.ts` (the unlock step).
 **Revisit.** Measure variant B of S6 on iOS 17 or 18. If it passes, remove the
 unlock and attach the outro only near the end of the content: it currently
-holds a decoder for the whole lecture.
+holds a decoder for the whole video.
 
 ## webkit-hls-seek
 

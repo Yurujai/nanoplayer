@@ -61,7 +61,7 @@ let controls: ControlBar | null = null;
 /**
  * Switching options recreates the player, as an integrator would. If the old
  * one had started, the new one resumes where it was and does not replay the
- * intro: turning bumpers on mid-lecture should not send anyone back to the start.
+ * intro: turning bumpers on mid-video should not send anyone back to the start.
  */
 async function mount(): Promise<void> {
   const dual = $<HTMLInputElement>('#mode-dual').checked;

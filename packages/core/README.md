@@ -32,7 +32,7 @@ the final shape.
 
 ```json
 {
-  "id": "lecture-1",
+  "id": "video-1",
   "title": "Introduction to thermodynamics",
   "poster": "https://example/thumbnail.jpg",
   "duration": 3600,
@@ -53,7 +53,7 @@ the final shape.
 
 ```json
 {
-  "id": "lecture-1",
+  "id": "video-1",
   "duration": 3600,
   "streams": [
     {
@@ -172,13 +172,13 @@ From code: `player.qualities`, `player.quality`, `player.playingQuality`,
 
 ### Resuming
 
-With `@sweetamp/plugin-resume` loaded, a recorded lecture continues where
+With `@sweetamp/plugin-resume` loaded, a recorded video continues where
 the viewer left it, keyed by the manifest's `id`, and says so: "Resuming from
 12:30". Not after only a few seconds, and not near the end, which counts as
 finished. Live is left alone.
 
-Positions live in `localStorage` by default. An LMS passes its own store so
-the position follows the student to another device; any method may be async,
+Positions live in `localStorage` by default. A site passes its own store so
+the position follows the viewer to another device; any method may be async,
 and a failing store never stops playback:
 
 ```js
@@ -187,9 +187,9 @@ create('#player', {
   plugins: {
     resume: {
       store: {
-        load: (id) => lms.get(`position/${id}`),      // { time, duration } or null
-        save: (id, position) => lms.put(`position/${id}`, position),
-        clear: (id) => lms.delete(`position/${id}`),
+        load: (id) => api.get(`position/${id}`),      // { time, duration } or null
+        save: (id, position) => api.put(`position/${id}`, position),
+        clear: (id) => api.delete(`position/${id}`),
       },
     },
   },
@@ -212,13 +212,13 @@ the page's colours and fonts. It is not shown in full screen.
 
 ### Links to a time
 
-With `@sweetamp/plugin-time-links` loaded, a lecture opens at the minute a
+With `@sweetamp/plugin-time-links` loaded, a video opens at the minute a
 link names, and **Settings → Copy link to this moment** makes such a link:
 
 ```text
-https://campus.example/lecture-3#t=23:10
-https://campus.example/lecture-3?t=1390
-https://campus.example/lecture-3#t=1h2m30s&v=lecture-3
+https://www.example/watch/video-3#t=23:10
+https://www.example/watch/video-3?t=1390
+https://www.example/watch/video-3#t=1h2m30s&v=video-3
 ```
 
 `t` takes seconds, `mm:ss`, `h:mm:ss` or `1h2m30s`. With several players on
@@ -274,7 +274,7 @@ Profile](https://w3id.org/xapi/video) statements, which any LRS reads:
 `initialized` and `played` on the first play, then `paused`, `seeked`,
 `completed` and `terminated` when the page goes away. Progress counts what was
 really watched, each second once: dragging to the end does not complete a
-lecture. The intro and outro are left out.
+video. The intro and outro are left out.
 
 It is off unless configured, as it needs somewhere to report to: an LRS, or
 the LMS's own channel.
@@ -286,9 +286,9 @@ create('#player', {
     xapi: {
       endpoint: 'https://lrs.example.org/xapi',   // statements go to …/statements
       auth: 'Basic ' + btoa('key:secret'),
-      actor: { objectType: 'Agent', mbox: 'mailto:student@example.org' },
+      actor: { objectType: 'Agent', mbox: 'mailto:viewer@example.org' },
       // send: (statement) => lms.record(statement),  // instead of endpoint
-      // activityId: 'https://lms.example.org/course/7/lecture/3',
+      // activityId: 'https://lms.example.org/course/7/video/3',
       // completionThreshold: 0.9,
     },
   },
@@ -330,7 +330,7 @@ quality, intro and outro…, not the per-second `time`), it derives two:
 | `milestone` | 25, 50 and 75 % **played through**, a seek past them does not count; 100 at the end |
 | `session:end` | Seconds really watched, and the milestones reached |
 
-No personal data: whoever needs to tie events to a student adds it to
+No personal data: whoever needs to tie events to a person adds it to
 `context`, deliberately.
 
 ### Audio only
@@ -364,7 +364,7 @@ video— it is declared explicitly:
 
 ### Audio with slides
 
-A lecture without a camera but with the presentation. The master/slave model
+A talk without a camera but with the presentation. The master/slave model
 does not change: **the audio is the master** and the muted video chases it.
 
 ```json
@@ -392,7 +392,7 @@ interpret.
 
 ### Intro and outro
 
-Pieces chained before and after the content: an institutional intro or an
+Pieces chained before and after the content: a branded intro or an
 outro with credits.
 
 ```json

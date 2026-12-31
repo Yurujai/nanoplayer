@@ -13,7 +13,7 @@ const SOURCES = {
   camera: 'https://ireplay.tv/test/blender.m3u8',
   slides: 'https://ireplay.tv/test/rate_2_28.m3u8',
 };
-const TITLE = 'Live lecture';
+const TITLE = 'Live event';
 
 const player = create('#player', {
   lang: 'en',

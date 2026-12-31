@@ -104,7 +104,7 @@ const NOTES: Record<string, string> = {
        'Nothing else in the manifest changes.',
   audio: 'Nothing to declare: the <b>audio/mp4</b> type is enough to know there is no picture. ' +
          'The artwork stays up during playback instead of leaving a black rectangle.',
-  'audio-slides': 'A lecture with no camera but with the slides. The <b>audio is the master</b> ' +
+  'audio-slides': 'A talk with no camera but with the slides. The <b>audio is the master</b> ' +
                   'and the silent video follows it: the sync model does not change at all.',
   trimmed: 'The video is 40 s long and the <b>trim</b> annotation shows 10 to 25. ' +
            'The bar reads <b>0:15</b>, not 0:40, and the burned-in timecode starts at 10: ' +

@@ -1,6 +1,6 @@
 /**
- * Coordination between the players on one page. It comes from a real course
- * page with dozens of players where each fetched its metadata and buffered on
+ * Coordination between the players on one page. It comes from a real page
+ * with dozens of players where each fetched its metadata and buffered on
  * load, bringing the application's servers down. Here it is default behaviour:
  *
  *   1. **Exclusive playback** — starting one pauses the others.

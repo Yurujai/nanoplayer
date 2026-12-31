@@ -599,7 +599,7 @@ export class Player {
     if (this.#lc.isDestroyed) return;
     this.#broadcast.reset();
     this.#releaseEngines();
-    // The chain marks the container; a playlist reusing it for a lecture
+    // The chain marks the container; a playlist reusing it for a video
     // without an intro inherited the previous one's "intro".
     delete this.#opts.container.dataset['phase'];
     this.#lc.destroy();

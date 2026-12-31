@@ -1,5 +1,5 @@
 /**
- * Playlists: several lectures in a row, with previous, next and a list to pick
+ * Playlists: several videos in a row, with previous, next and a list to pick
  * from, and the next one starting when one ends.
  *
  * A controller, not a plugin: a player belongs to one manifest (its plugins,

@@ -1,9 +1,9 @@
 /**
- * Resume plugin: back on a lecture, playback continues where it was left,
- * saved by the manifest's `id`. Long lectures are watched over several sittings.
+ * Resume plugin: back on a video, playback continues where it was left,
+ * saved by the manifest's `id`. Long videos are watched over several sittings.
  *
- * It saves in `localStorage` by default; an LMS passes its own store, so the
- * position follows the student to another device:
+ * It saves in `localStorage` by default; a site passes its own store, so the
+ * position follows the viewer to another device:
  *
  *   create('#player', { manifest, plugins: { resume: { store: myLmsStore } } });
  */
@@ -47,7 +47,7 @@ const SAVE_EVERY = 5;
 const NOTICE_MS = 5000;
 
 const STORAGE_KEY = 'sweetamp:positions';
-/** One key for all, pruned, so a site with thousands of lectures does not fill the quota. */
+/** One key for all, pruned, so a site with thousands of videos does not fill the quota. */
 const KEEP = 100;
 
 type Entries = Record<string, SavedPosition & { savedAt: number }>;

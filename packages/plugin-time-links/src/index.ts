@@ -1,13 +1,13 @@
 /**
- * Time links plugin: a lecture opens at the minute a link names, and "Copy
- * link to this moment" in the settings menu makes such a link. Teaching cites
- * by the minute ("see 23:10"), and an LMS links that way.
+ * Time links plugin: a video opens at the minute a link names, and "Copy
+ * link to this moment" in the settings menu makes such a link. People cite
+ * by the minute ("see 23:10").
  *
- *   https://campus.example/lecture-3#t=23:10
- *   https://campus.example/lecture-3?t=1390
+ *   https://www.example/watch/video-3#t=23:10
+ *   https://www.example/watch/video-3?t=1390
  *
  * With several players on a page, `v` names the manifest the time is for:
- * `#t=23:10&v=lecture-3`. Without it, the time goes to the first player.
+ * `#t=23:10&v=video-3`. Without it, the time goes to the first player.
  */
 import {
   plugins, strings, type Player, type PluginContext, type PluginImpl, type UiSlots,

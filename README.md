@@ -12,8 +12,8 @@ Multi-stream, accessible and extensible web video player.
 
 ## Why
 
-Four requirements, drawn from running lecture video in production, that shape
-the whole architecture:
+Four requirements, drawn from running video in production, that shape the
+whole architecture:
 
 **Accessibility you can verify.** WCAG 2.1 AA and EN 301 549 as an
 architectural requirement, checked automatically in CI. Accessibility added at
@@ -69,14 +69,14 @@ first time HLS has to play: whoever plays MP4 does not pay for it.
 | [`@sweetamp/plugin-audio-tracks`](packages/plugin-audio-tracks/) | Audio tracks: audio description and other languages, from the media |
 | [`@sweetamp/plugin-media-session`](packages/plugin-media-session/) | Lock screen, headphones and media keys, with title, chapter and poster |
 | [`@sweetamp/plugin-quality`](packages/plugin-quality/) | Quality: HLS levels or MP4 sources, or automatic |
-| [`@sweetamp/plugin-resume`](packages/plugin-resume/) | Resume where the viewer left off, locally or through an LMS store |
+| [`@sweetamp/plugin-resume`](packages/plugin-resume/) | Resume where the viewer left off, locally or through your own store |
 | [`@sweetamp/plugin-transcript`](packages/plugin-transcript/) | Interactive transcript below the player: follow along, click to jump |
 | [`@sweetamp/plugin-xapi`](packages/plugin-xapi/) | Progress and completion to the LMS, as xAPI Video Profile statements |
 | [`@sweetamp/plugin-thumbnails`](packages/plugin-thumbnails/) | Thumbnails over the progress bar, from a WebVTT sprite file |
 | [`@sweetamp/plugin-cast`](packages/plugin-cast/) | Chromecast and AirPlay through the Remote Playback API |
-| [`@sweetamp/playlist`](packages/playlist/) | Several lectures in a row: previous, next, a list, and the next one at the end |
+| [`@sweetamp/playlist`](packages/playlist/) | Several videos in a row: previous, next, a list, and the next one at the end |
 | [`@sweetamp/plugin-h5p`](packages/plugin-h5p/) | H5P activities at a time: the video pauses and the activity opens over it |
-| [`@sweetamp/plugin-time-links`](packages/plugin-time-links/) | Open a lecture at a minute from a link, and copy a link to the current one |
+| [`@sweetamp/plugin-time-links`](packages/plugin-time-links/) | Open a video at a minute from a link, and copy a link to the current one |
 | [`@sweetamp/plugin-sign-language`](packages/plugin-sign-language/) | Sign language interpreter: show or hide it, its corner and size, remembered |
 | [`@sweetamp/plugin-analytics`](packages/plugin-analytics/) | Player events, milestones and time watched to any analytics destination |
 | [`@sweetamp/bundle`](packages/bundle/) | All of the above in one file, for the `<script>` tag; hls.js comes from its own tag |

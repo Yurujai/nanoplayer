@@ -8,7 +8,7 @@ the root of GitHub Pages:
 | [`index.html`](index.html) | **Landing page.** What the player is, why it exists and what it solves, and links to the rest |
 | [`video/`](video/index.html) | **Video demo.** The full player with MP4, single or dual, with or without intro and outro |
 | [`live/`](live/index.html) | **Live demo.** Dual live on a public test channel |
-| [`playlist/`](playlist/index.html) | **Playlist demo.** Three lectures in a row: one video, two with chapters and captions, and one with intro and outro |
+| [`playlist/`](playlist/index.html) | **Playlist demo.** Three items in a row: a single video, two in sync with chapters and captions, and one with intro and outro |
 | [`bench/`](bench/index.html) | **Test bench** for the core, with the raw lifecycle |
 | [`manifest/`](manifest/index.html) | **Manifest reference.** Every field, and a complete example that plays |
 | [`analytics/`](analytics/index.html) | **Analytics and xAPI.** How viewing data is sent and what, with a live log |
@@ -37,7 +37,7 @@ workflow, so links already shared keep working.
 It is literally what an integrator would write: `create()` and
 `attachControls()`. The only demo-specific part is switching manifests without
 reloading, done the way anyone would: destroy the player and create another,
-keeping the position. Turning the intro on mid-lecture **does not replay it**:
+keeping the position. Turning the intro on mid-video **does not replay it**:
 playback carries on where it was.
 
 - **While the poster shows there is no `<video>` in the DOM** and not a byte of

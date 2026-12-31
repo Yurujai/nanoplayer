@@ -56,7 +56,7 @@ describe('validateManifest', () => {
     expect(pathsOf(validateManifest({ ...base, streams: [...base.streams, interpreter, { ...interpreter, id: 'sign2' }] })))
       .toContain('streams');
     const alone = validateManifest({ ...base, streams: [{ ...interpreter, audio: true }] });
-    expect(alone.ok ? [] : alone.errors.map((e) => e.message).join(' ')).toMatch(/needs a stream with the lecture/);
+    expect(alone.ok ? [] : alone.errors.map((e) => e.message).join(' ')).toMatch(/needs another stream to interpret/);
   });
 
   it('requires an id and at least one stream', () => {

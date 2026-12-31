@@ -13,7 +13,7 @@
   <p class="breadcrumb"><a href="../">← SweetAmp</a></p>
   <h1>Manifest reference</h1>
   <p class="lead">
-    The manifest describes one lecture: its videos, intro and outro, captions,
+    The manifest describes what one player shows: its videos, intro and outro, captions,
     chapters, activities and thumbnails. Pass it to the player as an object, or
     as the URL of a JSON file.
   </p>
@@ -49,7 +49,7 @@
   <div class="table-wrap"><table class="ref">
     <thead><tr><th>Field</th><th>Type</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td><code>id</code> <span class="req">required</span></td><td>string</td><td>Identifies the lecture: where the position is remembered, what analytics and xAPI report.</td></tr>
+      <tr><td><code>id</code> <span class="req">required</span></td><td>string</td><td>Identifies the video: where the position is remembered, what analytics and xAPI report.</td></tr>
       <tr><td><code>title</code></td><td>string</td><td>Shown on the lock screen and in playlists; named in xAPI statements.</td></tr>
       <tr><td><code>poster</code></td><td>URL</td><td>The image before playback. The player can also take it directly, to show it without fetching the manifest.</td></tr>
       <tr><td><code>duration</code></td><td>seconds</td><td>Known in advance, the bar shows the length before a byte is downloaded.</td></tr>
@@ -167,7 +167,7 @@ thumbs.jpg#xywh=160,0,160,90</code></pre>
         rejected rather than failing only on iPhone.</li>
     <li><strong>At most one <code>interpreter</code> stream</strong>, without the
         sound, and never on its own: it interprets another stream. Its corner,
-        size and visibility are the viewer's, remembered across lectures.</li>
+        size and visibility are the viewer's, remembered across videos.</li>
     <li><strong>Validation reports every error at once</strong>, each with the path
         to the field and why, and unknown fields are ignored: a manifest can carry
         data for your own code.</li>

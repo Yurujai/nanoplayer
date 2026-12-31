@@ -1,7 +1,7 @@
 /**
  * Media Session plugin: the lock screen, the control centre, headphones and
  * media keys drive the player, and show its title, chapter and poster. Above
- * all for mobile, where lectures are listened to with the screen off.
+ * all for mobile, where talks are listened to with the screen off.
  *
  * The session is one per page, not per player: it belongs to whichever player
  * started playing last, as only one plays at a time anyway.

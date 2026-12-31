@@ -1,5 +1,5 @@
 /**
- * xAPI plugin: tells the LMS what was watched and whether the lecture was
+ * xAPI plugin: tells the LMS what was watched and whether the video was
  * completed, following the xAPI Video Profile, so any LRS reads it without
  * knowing this player. It only listens to the core bus.
  *
@@ -142,7 +142,7 @@ class Xapi implements PluginImpl {
     };
 
     const now = () => player.currentTime;
-    /** Intro and outro are not the lecture: they neither count nor report. */
+    /** Intro and outro are not the content: they neither count nor report. */
     const inContent = () => player.phase === 'main';
     const progress = () => round(segments.progress(player.duration, now()));
     const state = () => ({

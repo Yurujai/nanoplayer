@@ -37,7 +37,7 @@ export type AnalyticsConfig = {
   events?: readonly string[] | 'all';
   /** Share of sessions reported, 0 to 1: high-traffic sites need not count every one. */
   sample?: number;
-  /** Added to every event: a course, a group. */
+  /** Added to every event: a site section, a group. */
   context?: Record<string, unknown>;
   /** Seconds between batches. Defaults to 10. */
   flushEvery?: number;
@@ -154,7 +154,7 @@ class Analytics implements PluginImpl {
       if (!wanted || wanted.has(type)) record(type, payload);
     }));
 
-    // Derived: real watching time, and how far into the lecture it got.
+    // Derived: real watching time, and how far into the video it got.
     this.#unsubscribe.push(
       player.on('time', ({ current, duration }) => {
         if (player.phase !== 'main') return;

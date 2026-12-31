@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SweetAmp · Playlist demo</title>
-<meta name="description" content="Three lectures in a row: previous, next, a list to pick from, and the next one starting when one ends.">
+<meta name="description" content="Three videos in a row: previous, next, a list to pick from, and the next one starting when one ends.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/src/site.css">
 <style>
@@ -31,14 +31,14 @@
   <p class="breadcrumb"><a href="../">← SweetAmp</a></p>
   <h1>Playlist demo</h1>
   <p class="lead">
-    Three lectures in a row. Previous and next sit in the bar, the whole list in
-    the settings menu, and when one lecture ends the next one starts.
+    Three videos in a row. Previous and next sit in the bar, the whole list in
+    the settings menu, and when one video ends the next one starts.
   </p>
 
   <div class="layout">
     <div id="player" class="player"></div>
     <nav class="queue" aria-labelledby="queue-title">
-      <h2 id="queue-title">In this course</h2>
+      <h2 id="queue-title">In this playlist</h2>
       <ol id="queue"></ol>
     </nav>
   </div>
@@ -46,16 +46,16 @@
   <h2>What to try</h2>
   <ul class="try-list">
     <li><strong>Next and previous.</strong> In the bar, on the right with the other
-        buttons. Previous is not shown on the first lecture, nor next on the last.</li>
+        buttons. Previous is not shown on the first video, nor next on the last.</li>
     <li><strong>The list.</strong> <strong>⚙ Settings → Playlist</strong> jumps to any
-        lecture; so does the list beside the player.</li>
-    <li><strong>On to the next.</strong> Jump near the end of a lecture
+        video; so does the list beside the player.</li>
+    <li><strong>On to the next.</strong> Jump near the end of a video
         (<kbd>9</kbd> goes to 90 %): when it finishes, the next one starts on its own.</li>
-    <li><strong>Each lecture is its own.</strong> The first has one video, the second
+    <li><strong>Each item is its own.</strong> The first has one video, the second
         speaker and slides with chapters and captions, the third an intro and an
         outro. The bar adapts to each.</li>
     <li><strong>Keyboard.</strong> Press next with <kbd>Enter</kbd>: focus stays on
-        the button in the new lecture's bar, so you can keep going.</li>
+        the button in the new video's bar, so you can keep going.</li>
   </ul>
 
   <h2>What it takes</h2>
@@ -68,7 +68,7 @@
   list.next(); list.previous(); list.go(2);
 &lt;/script&gt;</code></pre>
   <p>
-    Each lecture gets a fresh player in the same container: a player belongs to
+    Each video gets a fresh player in the same container: a player belongs to
     one manifest. With npm, <code>@sweetamp/playlist</code> does the same given
     a <code>create</code> function, as this page does.
   </p>

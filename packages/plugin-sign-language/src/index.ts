@@ -3,7 +3,7 @@
  * put it in another corner or make it bigger, remembered between visits.
  *
  * The interpreter is one more stream in the manifest, `role: "interpreter"`,
- * silent and kept in sync with the lecture like the slides. The UI already
+ * silent and kept in sync like any other. The UI already
  * draws it over the picture; this plugin only gives the viewer control of it.
  * WCAG 1.2.6 (AAA) asks for sign language in recorded video.
  */

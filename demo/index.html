@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SweetAmp</title>
-<meta name="description" content="An accessible web video player for lectures: two synchronized videos, live streams, and no forks required.">
+<meta name="description" content="An accessible web video player for any site: two videos in sync, live streams, and no forks required.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/src/site.css">
 <style>
@@ -30,27 +30,27 @@
   <header>
     <h1>SweetAmp</h1>
     <p class="lead">
-      An accessible web video player for lectures. It keeps the speaker and the
-      slides in sync, handles live streams, and never makes you fork it.
+      An accessible web video player for any site. It plays two videos in
+      sync, handles live streams, and never makes you fork it.
     </p>
     <span class="status">In development · nothing released yet</span>
   </header>
 
   <h2>What it is</h2>
   <p>
-    SweetAmp plays recorded and live lectures in the browser. It can show two
-    videos at once — the speaker and the slides — and keep them in sync, it
-    works entirely from the keyboard and with screen readers, and it fits into
-    any site or learning platform with a single script tag.
+    SweetAmp plays recorded and live video in the browser. It can show two
+    videos at once — a speaker and their slides, two cameras, a screen and the
+    person using it — and keep them in sync. It works entirely from the keyboard
+    and with screen readers, and it fits into any site with a single script tag.
   </p>
 
   <h2>Why it exists</h2>
-  <p>It was built from four requirements that came out of running lecture video in production:</p>
+  <p>It was built from four requirements that came out of running video in production:</p>
   <ul class="rules">
     <li><strong>Accessibility you can verify.</strong> WCAG 2.1 AA and EN 301 549,
         checked automatically on every change.</li>
-    <li><strong>No network until someone presses play.</strong> A course page can
-        hold dozens of players; loading one downloads nothing.</li>
+    <li><strong>No network until someone presses play.</strong> A page can hold
+        any number of players; loading them downloads nothing.</li>
     <li><strong>Configuration, not forks.</strong> Every feature is switched on or
         off at runtime, never with a custom build.</li>
     <li><strong>Theming without forks.</strong> Documented CSS variables change the
@@ -60,26 +60,26 @@
   <h2>What it solves</h2>
   <div class="cases">
     <div class="case">
-      <h3>Recorded lectures</h3>
-      <p>Speaker and slides side by side, in sync, with four layouts to choose from.</p>
+      <h3>Talks, demos and training</h3>
+      <p>Two videos side by side, in sync, with four layouts to choose from.</p>
     </div>
     <div class="case">
-      <h3>Course pages with many videos</h3>
+      <h3>Pages with many videos</h3>
       <p>Any number of players on one page share a single request, and only one
          plays at a time.</p>
     </div>
     <div class="case">
-      <h3>Live classes and events</h3>
+      <h3>Live events</h3>
       <p>Rewind within the live window, jump back to live, and a clear notice when
          the stream hasn't started.</p>
     </div>
     <div class="case">
-      <h3>Embedding in an LMS</h3>
+      <h3>Embedding in your CMS or LMS</h3>
       <p>One script tag. A separate stylesheet for sites with a strict Content
          Security Policy.</p>
     </div>
     <div class="case">
-      <h3>Institutional intro and outro</h3>
+      <h3>Your own intro and outro</h3>
       <p>Chained without a black gap. The intro can be skipped; the outro can't.</p>
     </div>
     <div class="case">
@@ -92,13 +92,13 @@
   <h2>Try it</h2>
   <nav class="entries" aria-label="Demos">
     <a class="entry primary" href="video/">
-      <b>Video demo</b><span>Recorded lecture, one or two videos</span>
+      <b>Video demo</b><span>Recorded, one or two videos at once</span>
     </a>
     <a class="entry" href="live/">
       <b>Live demo</b><span>Two synced live streams</span>
     </a>
     <a class="entry" href="playlist/">
-      <b>Playlist demo</b><span>Three lectures in a row</span>
+      <b>Playlist demo</b><span>Three videos in a row</span>
     </a>
     <a class="entry" href="bench/">
       <b>Test bench</b><span>The core, instrumented</span>

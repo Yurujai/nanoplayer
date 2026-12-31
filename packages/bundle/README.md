@@ -72,8 +72,8 @@ ship, and CI checks each does its job with an AMD loader present.
 
 `injectStyles()` creates an inline `<style>`, and a `style-src 'self'` policy
 without `'unsafe-inline'` blocks it **silently**: the player has no styles and
-there is no error to look at. That is the normal case in an institutional
-install.
+there is no error to look at. That is the normal case on sites with
+strict security rules.
 
 The way out is to serve the stylesheet as one more resource:
 
@@ -100,7 +100,7 @@ and the styles applied.
 
 ## Playlists
 
-Several lectures in a row, each with the same configuration:
+Several videos in a row, each with the same configuration:
 
 ```js
 const list = SweetAmp.createPlaylist('#player', {
@@ -111,7 +111,7 @@ list.next(); list.previous(); list.go(2); list.player;  // the current Player
 ```
 
 The bar gains previous and next, and the settings menu the list. When a
-lecture ends the next one starts; `loop` goes from the last back to the first.
+video ends the next one starts; `loop` goes from the last back to the first.
 Each item is a fresh player in the same container: a player belongs to one
 manifest. With npm, `@sweetamp/playlist` does the same given a `create`
 function.

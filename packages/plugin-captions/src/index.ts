@@ -136,7 +136,7 @@ class Captions implements PluginImpl {
   #announcer: HTMLElement | null = null;
   #removeLayers: Array<() => void> = [];
   #last: string | null = null;
-  /** The intro and outro are not the lecture: its cues do not belong over them. */
+  /** The intro and outro are not the content: its cues do not belong over them. */
   #inContent: () => boolean = () => true;
   #unsubscribe: Array<() => void> = [];
 

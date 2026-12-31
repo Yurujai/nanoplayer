@@ -40,7 +40,7 @@ export interface Stream {
 }
 
 /**
- * A piece chained before or after the content: an institutional intro, an
+ * A piece chained before or after the content: a branded intro, an
  * outro with credits. Single-stream, with its own sound. Whether it can be
  * skipped is not configurable: the intro always can, the outro never.
  */

@@ -18,7 +18,7 @@ create('#player', {
     xapi: {
       endpoint: 'https://lrs.example.org/xapi',
       auth: 'Basic ' + btoa('key:secret'),
-      actor: { objectType: 'Agent', mbox: 'mailto:student@example.org' },
+      actor: { objectType: 'Agent', mbox: 'mailto:viewer@example.org' },
     },
   },
 });
