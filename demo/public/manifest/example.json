@@ -1,27 +1,27 @@
 {
-  "id": "thermodynamics-1",
-  "title": "Introduction to thermodynamics",
-  "poster": "../media/poster.jpg",
+  "id": "sintel-1",
+  "title": "Sintel, shot by shot",
+  "poster": "../film/poster-pip.jpg",
   "duration": 40,
   "streams": [
     {
-      "id": "speaker",
+      "id": "film",
       "role": "presenter",
-      "label": "Speaker",
+      "label": "Film",
       "kind": "video",
       "audio": true,
-      "poster": "../media/poster.jpg",
+      "poster": "../film/poster-pip.jpg",
       "sources": [
-        { "src": "../media/presenter.mp4", "type": "video/mp4", "height": 540, "label": "540p" }
+        { "src": "../film/film.mp4", "type": "video/mp4", "height": 540, "label": "540p" }
       ]
     },
     {
-      "id": "slides",
+      "id": "notes",
       "role": "presentation",
-      "label": "Slides",
+      "label": "Shot notes",
       "audio": false,
       "sources": [
-        { "src": "../media/slides.mp4", "type": "video/mp4" }
+        { "src": "../film/notes.mp4", "type": "video/mp4" }
       ]
     },
     {
@@ -30,27 +30,27 @@
       "label": "Sign language interpreter",
       "audio": false,
       "sources": [
-        { "src": "../media/interpreter.mp4", "type": "video/mp4" }
+        { "src": "../film/interpreter.mp4", "type": "video/mp4" }
       ]
     }
   ],
   "intro": {
-    "sources": [{ "src": "../media/intro.mp4", "type": "video/mp4" }]
+    "sources": [{ "src": "../film/intro.mp4", "type": "video/mp4" }]
   },
   "outro": {
-    "sources": [{ "src": "../media/outro.mp4", "type": "video/mp4" }]
+    "sources": [{ "src": "../film/outro.mp4", "type": "video/mp4" }]
   },
   "annotations": [
     { "kind": "trim", "start": 1, "end": 39 },
-    { "kind": "chapter", "start": 1, "end": 12, "title": "Welcome" },
-    { "kind": "chapter", "start": 12, "end": 28, "title": "The first law" },
-    { "kind": "chapter", "start": 28, "title": "Wrap-up" },
-    { "kind": "h5p", "start": 20, "data": { "src": "activity.html", "title": "Quick check" } }
+    { "kind": "chapter", "start": 1, "end": 11.9, "title": "The mountain" },
+    { "kind": "chapter", "start": 11.9, "end": 21.8, "title": "The search" },
+    { "kind": "chapter", "start": 21.8, "title": "The loss" },
+    { "kind": "h5p", "start": 21, "data": { "src": "activity.html", "title": "Quick check" } }
   ],
   "textTracks": [
-    { "src": "../media/en.vtt", "lang": "en", "label": "English", "kind": "subtitles", "default": true },
-    { "src": "../media/es.vtt", "lang": "es", "label": "Español", "kind": "subtitles" },
-    { "src": "../media/en-descriptions.vtt", "lang": "en", "label": "English", "kind": "descriptions" }
+    { "src": "../film/en.vtt", "lang": "en", "label": "English", "kind": "captions", "default": true },
+    { "src": "../film/es.vtt", "lang": "es", "label": "Español", "kind": "captions" },
+    { "src": "../film/descriptions.vtt", "lang": "en", "label": "English", "kind": "descriptions" }
   ],
-  "thumbnails": "../media/thumbs.vtt"
+  "thumbnails": "../film/thumbs.vtt"
 }

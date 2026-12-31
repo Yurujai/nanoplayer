@@ -3,23 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SweetAmp · Manifest reference</title>
+<title>Manifest reference · SweetAmp</title>
 <meta name="description" content="Every field of a SweetAmp manifest, with a complete example that plays.">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/src/site.css">
 </head>
 <body>
-<main class="wide">
-  <p class="breadcrumb"><a href="../">← SweetAmp</a></p>
-  <h1>Manifest reference</h1>
-  <p class="lead">
-    The manifest describes what one player shows: its videos, intro and outro, captions,
-    chapters, activities and thumbnails. Pass it to the player as an object, or
-    as the URL of a JSON file.
-  </p>
+<!-- header -->
+<main>
+  <div class="head">
+    <h1>Manifest reference</h1>
+    <p>
+    One object, or the URL of a JSON file, says everything a player shows.
+    </p>
+  </div>
+
+  <div class="example" id="example">
+    <figure class="code copyable">
+      <figcaption><a href="example.json">example.json</a><button type="button" data-copy>Copy</button></figcaption>
+      <pre tabindex="0"><code id="example-json">Loading…</code></pre>
+    </figure>
+    <div>
+      <div id="player" class="player"></div>
+      <p class="after">
+        This player plays that file as it is, with every feature at once. A test
+        checks that it uses every field the player knows.
+      </p>
+    </div>
+  </div>
 
   <ul class="toc" aria-label="On this page">
-    <li><a href="#example">Complete example</a></li>
     <li><a href="#manifest">Manifest</a></li>
     <li><a href="#streams">Streams</a></li>
     <li><a href="#sources">Sources</a></li>
@@ -30,20 +43,6 @@
     <li><a href="#live">Live</a></li>
     <li><a href="#rules">Rules</a></li>
   </ul>
-
-  <div id="player" class="player"></div>
-
-  <h2 id="example">Complete example</h2>
-  <p>
-    The player above plays this file, as it is: every feature at once. A test
-    checks that it uses every field the player knows and that it validates
-    without a warning, so this page cannot fall behind the code.
-  </p>
-  <pre><code id="example-json">Loading…</code></pre>
-  <p>
-    <a href="example.json">example.json</a> · the URLs are relative to this page:
-    see <a href="#rules">Rules</a>.
-  </p>
 
   <h2 id="manifest">Manifest</h2>
   <div class="table-wrap"><table class="ref">
@@ -155,7 +154,7 @@ thumbs.jpg#xywh=160,0,160,90</code></pre>
     badge, and waits and retries while the broadcast has not started. An intro,
     an outro and a trim are not allowed: the broadcast moves on while they play.
   </p>
-  <pre><code id="live-json">Loading…</code></pre>
+  <pre tabindex="0"><code id="live-json">Loading…</code></pre>
   <p><a href="live.json">live.json</a></p>
 
   <h2 id="rules">Rules</h2>
@@ -176,10 +175,8 @@ thumbs.jpg#xywh=160,0,160,90</code></pre>
         for the ones that send data.</li>
   </ul>
 
-  <footer>
-    <p>Source and package documentation on <a href="https://github.com/Yurujai/sweetamp">GitHub</a></p>
-  </footer>
 </main>
+<!-- footer -->
 <script type="module" src="/src/manifest.ts"></script>
 </body>
 </html>

@@ -1,22 +1,18 @@
-import { create, type Manifest } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-captions';
-import '@sweetamp/plugin-chapters';
 import type { AnalyticsConfig } from '@sweetamp/plugin-analytics';
 import type { XapiConfig } from '@sweetamp/plugin-xapi';
-import '@sweetamp/plugin-analytics';
-import '@sweetamp/plugin-xapi';
+import { create } from 'sweetamp';
+import './copy';
+import { film } from './film';
 
-const manifest: Manifest = {
+const sintel = film();
+const manifest = {
   id: 'analytics-demo',
-  title: 'Introduction to thermodynamics',
-  poster: '../media/poster.jpg',
-  streams: [{ id: 'cam', role: 'presenter', audio: true,
-              sources: [{ src: '../media/presenter.mp4', type: 'video/mp4' }] }],
-  annotations: [
-    { kind: 'chapter', start: 0, end: 12, title: 'Welcome' },
-    { kind: 'chapter', start: 12, title: 'The first law' },
-  ],
+  title: 'Sintel',
+  duration: sintel.duration,
+  poster: sintel.poster(false),
+  streams: [sintel.picture],
+  textTracks: sintel.textTracks,
+  annotations: sintel.chapters,
 };
 
 /** Newest first, capped: a long session would make the page heavy. */
@@ -43,5 +39,6 @@ const xapi: XapiConfig = {
   actor: { objectType: 'Agent', name: 'Demo viewer', mbox: 'mailto:viewer@example.org' },
 };
 
-const player = create('#player', { manifest, plugins: { analytics, xapi } });
-attachControls(player, { label: 'Analytics demo player' });
+create('#player', {
+  manifest, lang: 'en', controls: { label: 'Analytics demo player' }, plugins: { analytics, xapi },
+});

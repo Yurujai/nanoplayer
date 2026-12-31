@@ -2,35 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SweetAmp · Test bench</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Test bench · SweetAmp</title>
 <link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/src/site.css">
 <style>
-  :root{
-    --bg:#0f1115; --card:#171a20; --line:#262b33; --fg:#e8eaed; --dim:#98a1ac;
-    --ok:#5ddc7a; --bad:#ff6b6b; --warn:#ffb648; --accent:#6aa9ff; color-scheme:dark;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;padding:1.25rem;background:var(--bg);color:var(--fg);
-       font:15px/1.55 system-ui,-apple-system,sans-serif}
-  main{max-width:1100px;margin:0 auto}
-  h1{font-size:1.2rem;margin:0 0 .2rem}
-  p.lead{color:var(--dim);margin:0 0 1.25rem;font-size:.9rem}
-  .notice{background:#1d1a12;border:1px solid var(--warn);border-left-width:4px;
-         border-radius:8px;padding:.7rem .9rem;margin:0 0 1.25rem;font-size:.88rem}
-  section{background:var(--card);border:1px solid var(--line);border-radius:10px;
-          padding:1rem;margin-bottom:1rem}
-  h2{font-size:.78rem;margin:0 0 .8rem;color:var(--dim);
-     text-transform:uppercase;letter-spacing:.07em}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+          padding:1.1rem;margin-bottom:1rem}
+  main>section>h2{font-size:1.08rem;margin:0 0 .8rem}
   .toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
-  button,select{font:inherit;padding:.5rem .85rem;border-radius:8px;
-    border:1px solid #39404a;background:#262b32;color:var(--fg);cursor:pointer}
-  button:hover:not(:disabled){background:#303740}
-  button:disabled{opacity:.35;cursor:default}
-  button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .toolbar button,select{font:inherit;font-size:.94rem;padding:.45rem .95rem;border-radius:999px;
+    border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+  .toolbar button:hover:not(:disabled){border-color:var(--accent)}
+  .toolbar button:disabled{opacity:.45;cursor:default}
+  select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
   .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
             gap:.9rem;margin-bottom:1rem}
-  .k{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:#8b939c}
+  .k{font-size:.84rem;color:var(--dim)}
   .val{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
   .good{color:var(--ok)} .bad{color:var(--bad)}
   #state{font-family:ui-monospace,monospace}
@@ -46,42 +34,26 @@
   #stage > [data-stream]::before{content:attr(data-stream);position:absolute;
     top:8px;left:8px;z-index:1;background:#000a;padding:.2rem .5rem;
     border-radius:4px;font-size:.75rem;color:#e8eaed}
-  .empty{color:var(--dim);font-size:.9rem;margin:0;padding:2rem 0;text-align:center}
+  .empty{color:var(--dim);font-size:.9rem;margin:0;padding:2rem 0;max-width:none;text-align:center}
   #events{max-height:280px;overflow:auto;font:12px/1.5 ui-monospace,monospace}
-  .ev{padding:.15rem 0;border-bottom:1px solid #1e222a}
+  .ev{padding:.15rem 0;border-bottom:1px solid var(--line)}
   .ev .t{color:var(--accent)}
   .ev .p{color:var(--dim)}
-  code{background:#0b0d11;padding:.1rem .3rem;border-radius:3px;font-size:.9em}
-  pre{background:#0b0d11;border:1px solid var(--line);border-radius:8px;
-      padding:.9rem;overflow-x:auto;margin:0;max-height:26rem}
-  pre code{background:none;padding:0;font:12px/1.55 ui-monospace,monospace;
-           color:#cdd3da;white-space:pre}
+  pre{max-height:26rem;margin:0;background:var(--bg)}
   .note{color:var(--dim);font-size:.86rem;margin:0 0 .8rem}
   .note b{color:var(--fg);font-weight:600}
 </style>
 </head>
 <body>
+<!-- header -->
 <main>
-  <p style="margin:0 0 1rem;font-size:.9rem"><a href="../" style="color:var(--accent)">← SweetAmp</a></p>
-  <h1>SweetAmp · Test bench</h1>
-  <p class="lead">
-    The core through its public API, exactly as an integrator would use it:
-    <code>createPlayer()</code> and the lifecycle methods, one step at a time.
-  </p>
-
-  <p class="notice">
-    <strong>The control bar is here too.</strong> Try it with the keyboard only:
-    <kbd>Tab</kbd> to move, <kbd>Space</kbd> or <kbd>K</kbd> to play, arrows to
-    seek and change the volume, <kbd>M</kbd> to mute, <kbd>F</kbd> for full
-    screen. The lifecycle buttons are deliberately raw: they are what this page
-    is here to show.
-  </p>
-  <p class="notice">
-    With two streams the synchronizer is running. Press
-    <strong>Desync by 400&nbsp;ms</strong> or <strong>Seek at random</strong>
-    and watch the drift close: <em>Loop action</em> shows whether it corrects
-    smoothly or with a hard seek. The timecodes burned into the videos let you
-    check it by eye.
+  <div class="head">
+    <h1>Test bench</h1>
+    <p>The core, one step at a time, with its numbers in sight.</p>
+  </div>
+  <p>
+    With two streams, press <strong>Desync by 400&nbsp;ms</strong> and watch the
+    drift close. The time burned into the test videos lets you check it by eye.
   </p>
 
   <section>
@@ -130,26 +102,24 @@
     <div class="toolbar" style="margin-bottom:.6rem">
       <button id="btn-copy">Copy manifest</button>
     </div>
-    <pre><code id="manifest"></code></pre>
+    <pre tabindex="0"><code id="manifest"></code></pre>
   </section>
 
   <section>
     <h2>Event bus · everything <code>onAny()</code> sees</h2>
-    <div id="events"></div>
+    <div id="events" tabindex="0" role="group" aria-label="Events"></div>
   </section>
 
-  <footer style="color:var(--dim);font-size:.88rem;margin-top:2rem">
-    <p style="margin:0 0 .4rem"><strong style="color:var(--fg)">Lab notebooks.</strong>
-      The experiments that shaped the design, before any architecture was written.
-      They are development notes.</p>
-    <p style="margin:0">
-      <a href="../spikes/s1-dual-sync/" style="color:var(--accent)">S1 · Dual-stream sync</a> ·
-      <a href="../probe/" style="color:var(--accent)">S2 · Device probe</a> ·
-      <a href="https://github.com/Yurujai/sweetamp/tree/main/spikes/s5-live-dual" style="color:var(--accent)">S5 · Live dual-stream</a> ·
-      <a href="../spikes/s6-chaining/" style="color:var(--accent)">S6 · Intro and outro chaining</a>
-    </p>
-  </footer>
+  <h2>Lab notebooks</h2>
+  <p>
+    The experiments that shaped the design, kept as development notes:
+    <a href="../spikes/s1-dual-sync/">dual-stream sync</a>,
+    <a href="../probe/">device probe</a>,
+    <a href="https://github.com/Yurujai/sweetamp/tree/main/spikes/s5-live-dual">live dual-stream</a> and
+    <a href="../spikes/s6-chaining/">intro and outro chaining</a>.
+  </p>
 </main>
+<!-- footer -->
 <script type="module" src="/src/bench.ts"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ the root of GitHub Pages:
 | [`index.html`](index.html) | **Landing page.** The player itself, with buttons that show what it does, how to install it, and links to the rest |
 | [`video/`](video/index.html) | **Video demo.** The full player with MP4, single or dual, with or without intro and outro |
 | [`live/`](live/index.html) | **Live demo.** Dual live on a public test channel |
-| [`playlist/`](playlist/index.html) | **Playlist demo.** Three items in a row: a single video, two in sync with chapters and captions, and one with intro and outro |
+| [`playlist/`](playlist/index.html) | **Playlist demo.** Three items in a row: one video, two in sync with chapters, and two with intro and outro |
 | [`bench/`](bench/index.html) | **Test bench** for the core, with the raw lifecycle |
 | [`manifest/`](manifest/index.html) | **Manifest reference.** Every field, and a complete example that plays |
 | [`analytics/`](analytics/index.html) | **Analytics and xAPI.** How viewing data is sent and what, with a live log |
@@ -25,12 +25,18 @@ pnpm --filter @sweetamp/demo dev    # http://localhost:5180
 ```
 
 The site points at the packages' **source**, not their build: changes show up
-at once while developing. Shared styles live in [`src/site.css`](src/site.css).
+at once while developing. Every page shares its styles,
+[`src/site.css`](src/site.css), and its header and footer, which
+[`site-chrome.ts`](site-chrome.ts) puts in place of `<!-- header -->` and
+`<!-- footer -->`. The buttons over the players are in
+[`src/stage.ts`](src/stage.ts).
 
-The landing page's film lives in [`public/film/`](public/film/) and is versioned,
-unlike the generated media: the first 40 seconds of the trailer of
-[Sintel](https://durian.blender.org/) (© Blender Foundation, CC BY 3.0), cropped
-to 16:9, and a second video of our own with notes that change with each shot.
+The videos live in [`public/film/`](public/film/) and are versioned: the first
+40 seconds of the trailer of [Sintel](https://durian.blender.org/) (© Blender
+Foundation, CC BY 3.0), cropped to 16:9, and our own notes that change with each
+shot, intro, outro and a card where an interpreter would be.
+[`src/film.ts`](src/film.ts) describes them once for every page. Only the test
+bench uses the generated media, for its burned-in timecode.
 
 The old addresses (`/demo/` and `/demo/banco.html`) are redirected by the Pages
 workflow, so links already shared keep working.
@@ -39,8 +45,7 @@ workflow, so links already shared keep working.
 
 ## Video demo (`video/`)
 
-It is literally what an integrator would write: `create()` and
-`attachControls()`. The only demo-specific part is switching manifests without
+It is what an integrator would write: `create()`. The only demo-specific part is switching manifests without
 reloading, done the way anyone would: destroy the player and create another,
 keeping the position. Turning the intro on mid-video **does not replay it**:
 playback carries on where it was.
@@ -48,12 +53,12 @@ playback carries on where it was.
 - **While the poster shows there is no `<video>` in the DOM** and not a byte of
   video has been downloaded.
 - **Captions switch on by themselves** because the manifest has `textTracks`.
-- **Layouts are in the settings menu**, under *Layout*, and only appear in dual.
+- **Layouts are also in the settings menu**, under *Layout*, and only appear in dual.
 - **Intro and outro** are off by default, so a first-time visitor does not
   see an intro before anything else.
 
-This is the page CI audits with `e2e/a11y.mjs`, `e2e/keyboard.mjs` and
-`e2e/chaining.mjs`.
+This is the page CI drives with `e2e/a11y.mjs`, `e2e/keyboard.mjs` and
+`e2e/chaining.mjs`; `a11y.mjs` also audits all the others.
 
 ## Live demo (`live/`)
 

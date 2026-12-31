@@ -1,10 +1,12 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { siteChrome } from './site-chrome';
 
 // Points at the packages' source, not their build, so changes show up at once.
 export default defineConfig({
   // Relative paths: a fork's GitHub Pages serves the site under /<repo>/.
   base: './',
+  plugins: [siteChrome()],
   resolve: {
     alias: {
       sweetamp: fileURLToPath(new URL('../packages/sweetamp/src/index.ts', import.meta.url)),

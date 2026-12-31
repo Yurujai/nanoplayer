@@ -54,7 +54,8 @@ const fail = (t, d = '') => { console.log(`  ✗ ${t}${d ? ` — ${d}` : ''}`); 
 const note = (t) => console.log(`  · ${t}`);
 
 /** Walks the document with Tab and returns what receives focus. */
-async function walk(page, steps = 14) {
+// Enough to go through the page's own links and buttons, the player, and out of it.
+async function walk(page, steps = 40) {
   await page.evaluate(() => document.body.focus());
   const seen = [];
   for (let i = 0; i < steps; i++) {

@@ -3,54 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SweetAmp · Live demo</title>
+<title>Live · SweetAmp demo</title>
+<meta name="description" content="Two live streams kept in sync in the browser, with rewind and a way back to live.">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/src/site.css">
-<style>
-  .try-list{margin:0;padding-left:1.2rem}
-  .try-list li{margin:.3rem 0;max-width:66ch}
-</style>
 </head>
 <body>
-<main class="wide">
-  <p class="breadcrumb"><a href="../">← SweetAmp</a></p>
-  <h1>Live demo</h1>
-  <p class="lead">
-    Two live streams — camera and slides — kept in sync by the time of day
-    they were broadcast.
-  </p>
+<!-- header -->
+<main>
+  <div class="head">
+    <h1>Live</h1>
+    <p>Two streams on air right now, kept on the same frame.</p>
+  </div>
 
-  <p class="notice" role="note">
-    <strong>A public test channel stands in for a real event.</strong> Both
-    streams come from the same 24/7 channel kindly provided by
-    <a href="https://ireplay.tv/blog/hls-ejemplos-flujos-continuo-discontinuidad-vod2live-prueba-video-reproductores-aplicacion-sitios-web/">ireplay.tv</a>,
-    so the two halves should always show the same frame: that is what being in
-    sync looks like. If the channel is down, the demo is too.
-  </p>
+  <section class="stage" aria-label="Try the player">
+    <div class="tools">
+      <div class="group" role="group" aria-label="Layout">
+        <button type="button" data-layout="side-by-side">Side by side</button>
+        <button type="button" data-layout="pip">Picture in picture</button>
+      </div>
+      <div class="group" role="group" aria-label="Features">
+        <button type="button" data-keys>Shortcuts</button>
+      </div>
+    </div>
+    <div id="player" class="player"></div>
+    <p class="credit">
+      Both halves are the same public 24/7 test channel, courtesy of
+      <a href="https://ireplay.tv/blog/hls-ejemplos-flujos-continuo-discontinuidad-vod2live-prueba-video-reproductores-aplicacion-sitios-web/">ireplay.tv</a>.
+      If it is down, so is this demo.
+    </p>
+  </section>
 
-  <div id="player" class="player"></div>
-
-  <h2>What to try</h2>
-  <ul class="try-list">
-    <li><strong>Two synced live streams.</strong> Kept together by their broadcast
-        time (<code>EXT-X-PROGRAM-DATE-TIME</code>), not by when each one started
-        loading. Both halves show the same frame.</li>
-    <li><strong>Rewind and return.</strong> Drag the bar back — the channel keeps
-        about 25 minutes — then press <strong>Go to live</strong> to jump back to
-        the latest moment.</li>
+  <ul class="points tips">
+    <li><h2>Rewind</h2><p>Drag the bar back. The channel keeps about 25 minutes.</p></li>
+    <li><h2>Back to live</h2><p>One press on Go to live and you are at the latest moment.</p></li>
+    <li><h2>Not started yet</h2><p>A clear notice, and it starts on its own when the broadcast does.</p></li>
+    <li><h2>One drops out</h2><p>The other keeps playing, with a notice only where it is missing.</p></li>
   </ul>
 
-  <h2>Also handled</h2>
-  <p>This channel is always on air, so it can't show these, but the player covers them:</p>
-  <ul class="try-list">
-    <li><strong>Before it starts.</strong> A clear notice that the broadcast hasn't
-        started yet, retrying on its own until it does.</li>
-    <li><strong>When one drops out.</strong> If the slides stop, the camera keeps
-        playing and the notice appears only where the slides were.</li>
-  </ul>
-
-  <h2>What it takes</h2>
-  <pre><code>create('#player', {
+  <h2>The code</h2>
+  <figure class="code copyable">
+    <figcaption><span>Two live streams</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>create('#player', {
   manifest: {
     id: 'closing-ceremony',
     live: true,
@@ -62,7 +56,10 @@
     ],
   },
 });</code></pre>
+  </figure>
+  <p class="after">They are kept together by broadcast time (<code>EXT-X-PROGRAM-DATE-TIME</code>), not by when each one loaded.</p>
 </main>
+<!-- footer -->
 <script type="module" src="/src/live.ts"></script>
 </body>
 </html>

@@ -91,6 +91,8 @@ async function open(browser, width, { single = false, bumpers = false } = {}) {
   if (bumpers) await page.click('#bumpers');
   await page.click('.sa__poster-play');
   await page.waitForSelector('.sa video');
+  // Phones open in picture in picture; side by side is the tighter fit.
+  if (!single) await page.click('[data-layout="side-by-side"]');
   await page.waitForTimeout(800);
   // Paused, so the bar stays shown while it is measured.
   await page.evaluate(() => document.querySelectorAll('video').forEach((v) => v.pause()));

@@ -10,20 +10,10 @@
 <link rel="stylesheet" href="/src/home.css">
 </head>
 <body class="home">
-<header class="top">
-  <a class="brand" href="./">
-    <img src="/favicon.svg" width="32" height="32" alt="">
-    SweetAmp
-  </a>
-  <nav aria-label="Main">
-    <a href="#demos">Demos</a>
-    <a href="manifest/">Manifest</a>
-    <a href="https://github.com/Yurujai/sweetamp">GitHub</a>
-  </nav>
-</header>
+<!-- header -->
 
 <main>
-  <section class="hero">
+  <section class="hero head">
     <div>
       <h1>Two videos. One player.</h1>
       <p>Open source, for any website, and usable by everyone.</p>
@@ -51,10 +41,6 @@
       </div>
     </div>
     <div id="player" class="player"></div>
-    <p class="credit">
-      Film: <a href="https://durian.blender.org/">Sintel</a>, © Blender Foundation,
-      <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened. The notes are ours.
-    </p>
   </section>
 
   <ul class="points">
@@ -67,13 +53,13 @@
   <section class="install">
     <h2>Three lines and it plays</h2>
     <div class="codes">
-      <figure class="copyable">
+      <figure class="code copyable">
         <figcaption><span>With npm</span><button type="button" data-copy>Copy</button></figcaption>
         <pre tabindex="0"><code>import { create } from 'sweetamp';
 
 create('#player', { manifest: '/video.json' });</code></pre>
       </figure>
-      <figure class="copyable">
+      <figure class="code copyable">
         <figcaption><span>Or with a script tag</span><button type="button" data-copy>Copy</button></figcaption>
         <pre tabindex="0"><code>&lt;script src="https://cdn.jsdelivr.net/npm/sweetamp@0.1.0"&gt;&lt;/script&gt;
 &lt;script&gt;
@@ -98,14 +84,7 @@ create('#player', { manifest: '/video.json' });</code></pre>
   </section>
 </main>
 
-<footer>
-  <p>
-    Apache-2.0 · First versions, the API may still change ·
-    <a href="https://github.com/Yurujai/sweetamp#readme">Documentation</a> ·
-    <a href="analytics/">Analytics and xAPI</a> ·
-    <a href="bench/">Test bench</a>
-  </p>
-</footer>
+<!-- footer -->
 <script type="module" src="/src/home.ts"></script>
 </body>
 </html>

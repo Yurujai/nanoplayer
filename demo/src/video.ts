@@ -1,55 +1,26 @@
-import { create, type Manifest, type Player } from '@sweetamp/core';
-import { attachControls, type ControlBar } from '@sweetamp/ui';
-import '@sweetamp/plugin-captions';
-import '@sweetamp/plugin-chapters';
-import '@sweetamp/plugin-pip';
-import '@sweetamp/plugin-audio-tracks';
-import '@sweetamp/plugin-media-session';
-import '@sweetamp/plugin-quality';
-import '@sweetamp/plugin-resume';
-import '@sweetamp/plugin-transcript';
-import '@sweetamp/plugin-thumbnails';
-import '@sweetamp/plugin-cast';
-import '@sweetamp/plugin-time-links';
-import '@sweetamp/plugin-sign-language';
+import { attachControls, create, type ControlBar, type Player } from 'sweetamp';
+import './copy';
+import { film } from './film';
+import { connect } from './stage';
 
-// The page lives under /video/ and the media at the site root.
-const MEDIA = '../media/';
-const TITLE = 'Introduction to thermodynamics';
+const TITLE = 'Sintel, shot by shot';
+const sintel = film();
 
-function manifestFor(dual: boolean, withBumpers: boolean, withInterpreter: boolean): Manifest {
+function manifestFor(dual: boolean, withBumpers: boolean, withInterpreter: boolean) {
   return {
     id: `demo-${dual ? 'dual' : 'single'}${withBumpers ? '-bumpers' : ''}${withInterpreter ? '-sign' : ''}`,
     title: TITLE,
-    duration: 40,
-    poster: `${MEDIA}poster.jpg`,
+    duration: sintel.duration,
+    poster: sintel.poster(dual),
     streams: [
-      { id: 'speaker', role: 'presenter', label: 'Speaker', audio: true,
-        sources: [{ src: `${MEDIA}presenter.mp4`, type: 'video/mp4', height: 540 }] },
-      ...(dual ? [
-        { id: 'slides', role: 'presentation', label: 'Slides', audio: false,
-          sources: [{ src: `${MEDIA}slides.mp4`, type: 'video/mp4', height: 540 }] },
-      ] : []),
-      ...(withInterpreter ? [
-        { id: 'interpreter', role: 'interpreter', label: 'Sign language interpreter', audio: false,
-          sources: [{ src: `${MEDIA}interpreter.mp4`, type: 'video/mp4' }] },
-      ] : []),
+      sintel.picture,
+      ...(dual ? [sintel.notes] : []),
+      ...(withInterpreter ? [sintel.interpreter] : []),
     ],
-    ...(withBumpers ? {
-      intro: { sources: [{ src: `${MEDIA}intro.mp4`, type: 'video/mp4' }] },
-      outro: { sources: [{ src: `${MEDIA}outro.mp4`, type: 'video/mp4' }] },
-    } : {}),
-    thumbnails: `${MEDIA}thumbs.vtt`,
-    textTracks: [
-      { src: `${MEDIA}en.vtt`, lang: 'en', label: 'English', kind: 'subtitles' },
-      { src: `${MEDIA}es.vtt`, lang: 'es', label: 'Español', kind: 'subtitles' },
-      { src: `${MEDIA}en-descriptions.vtt`, lang: 'en', label: 'English', kind: 'descriptions' },
-    ],
-    annotations: [
-      { kind: 'chapter', start: 0, end: 12, title: 'Welcome' },
-      { kind: 'chapter', start: 12, end: 28, title: 'The first law' },
-      { kind: 'chapter', start: 28, title: 'Wrap-up' },
-    ],
+    ...(withBumpers ? { intro: sintel.intro, outro: sintel.outro } : {}),
+    thumbnails: sintel.thumbnails,
+    textTracks: sintel.textTracks,
+    annotations: sintel.chapters,
   };
 }
 
@@ -78,8 +49,11 @@ async function mount(): Promise<void> {
   container.className = 'player';
   $('#player').replaceWith(container);
 
-  player = create(container, { manifest: manifestFor(dual, withBumpers, withInterpreter), lang: 'en' });
+  player = create(container, {
+    manifest: manifestFor(dual, withBumpers, withInterpreter), lang: 'en', controls: false,
+  });
   controls = attachControls(player, { label: TITLE });
+  connect(player, container, dual ? 2 : 1);
 
   if (from > 0 || wasPlaying) {
     await player.resolve();

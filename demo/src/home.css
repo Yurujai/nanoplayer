@@ -1,48 +1,11 @@
-/* The landing page. Colours and type come from site.css. */
-body.home{padding:0 clamp(1rem,4vw,2.5rem) 3rem}
-.home main,.home .top,.home footer{max-width:1160px;margin-inline:auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 0}
-.brand{display:flex;align-items:center;gap:.6rem;font:600 1.05rem var(--display);color:var(--fg);text-decoration:none}
-.top nav{display:flex;gap:clamp(.9rem,3vw,1.8rem)}
-.top nav a{color:var(--fg);text-decoration:none;padding:.4rem 0}
-.top nav a:hover{text-decoration:underline;text-underline-offset:.3em}
-
+/* What only the landing page has. */
 .hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;padding:clamp(1.2rem,4vh,2.6rem) 0 clamp(1.2rem,3vh,1.8rem)}
 .get{display:flex;align-items:center;gap:.8rem;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:.4rem .45rem .4rem 1.1rem}
 .get code{background:none;padding:0;font-size:.94rem}
 .hero h1{font-size:clamp(1.8rem,5.2vw,3.7rem);font-weight:750;letter-spacing:-.035em;line-height:1.08;margin:0 0 .7rem}
 .hero p{font-size:clamp(1.05rem,1.6vw,1.3rem);color:var(--dim);margin:0}
 
-.tools{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin-bottom:.8rem}
-.group{display:flex;flex-wrap:wrap;gap:.35rem}
-.group button{font:inherit;font-size:.94rem;padding:.45rem .95rem;border-radius:999px;cursor:pointer;
-  border:1px solid var(--line);background:var(--card);color:var(--fg)}
-.group button:hover{border-color:var(--accent)}
-.group button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.swatches{margin-left:auto}
-.swatches button{width:2rem;height:2rem;padding:0;background:var(--swatch);border:2px solid var(--bg);
-  box-shadow:0 0 0 1px var(--line)}
-.swatches button[aria-pressed=true]{background:var(--swatch);border-color:var(--bg);box-shadow:0 0 0 2px var(--fg)}
-.stage .player{border-radius:14px}
-/* One 16:9 picture at full width would not fit on the screen with its buttons. */
-.stage:has(.sa--layout-pip,.sa--layout-presenter,.sa--layout-presentation) :is(.player,.sa-panel){
-  max-width:max(36rem,(100svh - 21rem)*16/9);margin-inline:auto}
-.credit{font-size:.82rem;color:var(--dim);margin:.6rem 0 0;max-width:none}
-.credit a{color:inherit}
-
-.points{list-style:none;margin:clamp(2.5rem,7vw,4.5rem) 0;padding:0;display:grid;gap:1.8rem 2.2rem;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
-.home main>section>h2{font:650 1.55rem/1.2 var(--display);letter-spacing:-.02em;text-transform:none;color:var(--fg);margin:0 0 1.1rem}
-.home .points h2{font-size:1.08rem;margin:0 0 .4rem;color:var(--accent)}
-.points p{margin:0;color:var(--dim)}
-
 .codes{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr))}
-.codes figure{margin:0;min-width:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
-.codes figcaption{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.55rem .6rem .55rem 1.1rem;border-bottom:1px solid var(--line);font-weight:600;font-size:.94rem}
-.copyable button{font:inherit;font-weight:400;font-size:.86rem;padding:.25rem .8rem;border-radius:999px;border:1px solid var(--line);background:none;color:var(--fg);cursor:pointer}
-.copyable button:hover{border-color:var(--accent)}
-.codes pre{border:0;border-radius:0;background:none;padding:1.1rem;flex:1;font-size:.86rem}
-.codes pre:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .included{margin:1.2rem 0 0;color:var(--dim);max-width:75ch}
 .included strong{color:var(--fg);font-weight:600}
 
@@ -62,13 +25,4 @@ body.home{padding:0 clamp(1rem,4vw,2.5rem) 3rem}
 .list{flex-direction:column;align-items:stretch;padding:7% 24%;gap:.5rem}
 .list i{aspect-ratio:auto}
 
-.home footer{margin-top:clamp(2.5rem,7vw,4.5rem)}
-.home footer p{max-width:none}
-@media (max-width:640px){
-  .swatches{margin-left:0}
-  .brand{font-size:.95rem}
-  .top nav{font-size:.94rem;gap:.8rem}
-  .group button{padding:.4rem .75rem;font-size:.9rem}
-}
-/* The poster is both videos; the default 16:9 would crop it and shrink on play. */
-@media (min-width:641px){.stage .sa--with-poster{aspect-ratio:32/9}}
+@media (max-width:640px){.swatches{margin-left:0}}

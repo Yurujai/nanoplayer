@@ -1,6 +1,6 @@
-import { create, nativeEngineFactory } from '@sweetamp/core';
-import { enginesWithHls } from '@sweetamp/engine-hls';
-import { attachControls } from '@sweetamp/ui';
+import { create } from 'sweetamp';
+import './copy';
+import { connect } from './stage';
 
 /*
  * GitHub Pages only serves static files, so the stream comes from ireplay.tv's
@@ -15,14 +15,15 @@ const SOURCES = {
 };
 const TITLE = 'Live event';
 
-const player = create('#player', {
+const root = document.querySelector<HTMLElement>('#player')!;
+const player = create(root, {
   lang: 'en',
-  engines: enginesWithHls(nativeEngineFactory),
+  controls: { label: TITLE },
   manifest: {
     id: 'demo-live',
     title: TITLE,
     live: true,
-    poster: '../media/poster.jpg',
+    poster: '../film/live.jpg',
     streams: [
       { id: 'camera', role: 'presenter', label: 'Camera', audio: true,
         sources: [{ src: SOURCES.camera, type: HLS }] },
@@ -31,7 +32,7 @@ const player = create('#player', {
     ],
   },
 });
-attachControls(player, { label: TITLE });
+connect(player, root, 2);
 
 // The channel declares EXT-X-START:TIME-OFFSET=36, almost 25 minutes behind
 // live. The player honours it, but a live demo must open live: jump once.

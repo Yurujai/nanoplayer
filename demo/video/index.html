@@ -3,125 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SweetAmp · Video demo</title>
+<title>Every option · SweetAmp demo</title>
+<meta name="description" content="Try every option of the SweetAmp video player: one video or two, an intro and outro, a sign language interpreter, captions and a transcript.">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/src/site.css">
-<style>
-  .options{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;margin:0 0 1rem;
-            border:0;padding:0}
-  .options legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  .segmented{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-  .segmented label{position:relative;padding:.4rem .95rem;cursor:pointer;font-size:.92rem;color:var(--dim)}
-  .segmented label + label{border-left:1px solid var(--line)}
-  .segmented input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-  .segmented label:has(input:checked){background:var(--accent);color:var(--on-accent);font-weight:600}
-  .segmented label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
-  .checkbox{display:inline-flex;align-items:center;gap:.45rem;font-size:.92rem;cursor:pointer}
-  .checkbox input{width:1.05rem;height:1.05rem;accent-color:var(--accent)}
-  .try-list{margin:0;padding-left:1.2rem}
-  .try-list li{margin:.3rem 0;max-width:66ch}
-  details{margin-top:1rem}
-  summary{cursor:pointer}
-  details p{color:var(--dim)}
-</style>
 </head>
 <body>
-<main class="wide">
-  <p class="breadcrumb"><a href="../">← SweetAmp</a></p>
-  <h1>Video demo</h1>
-  <p class="lead">
-    A recorded video played from MP4 files. Switch between one video and two,
-    and turn the intro and outro on to see how they chain.
-  </p>
+<!-- header -->
+<main>
+  <div class="head">
+    <h1>Every option</h1>
+    <p>Turn things on and off. The player is made again with each choice.</p>
+  </div>
 
-  <fieldset class="options">
-    <legend>Demo options</legend>
-    <div class="segmented" role="radiogroup" aria-label="Videos">
-      <label><input type="radio" name="mode" id="mode-single" value="single"> One video</label>
-      <label><input type="radio" name="mode" id="mode-dual" value="dual" checked> Speaker + slides</label>
+  <section class="stage" aria-label="Try the player">
+    <div class="tools">
+      <div class="group" role="radiogroup" aria-label="Videos">
+        <label class="pill"><input type="radio" name="mode" id="mode-single" value="single">One video</label>
+        <label class="pill"><input type="radio" name="mode" id="mode-dual" value="dual" checked>Two videos</label>
+      </div>
+      <div class="group" role="group" aria-label="Extras">
+        <label class="pill"><input type="checkbox" id="bumpers">Intro and outro</label>
+        <label class="pill"><input type="checkbox" id="interpreter">Interpreter</label>
+      </div>
+      <div class="group" role="group" aria-label="Layout">
+        <button type="button" data-layout="side-by-side">Side by side</button>
+        <button type="button" data-layout="pip">Picture in picture</button>
+      </div>
+      <div class="group" role="group" aria-label="Features">
+        <button type="button" data-press="captions" aria-pressed="false">Captions</button>
+        <button type="button" data-press="panel-transcript" aria-pressed="false">Transcript</button>
+        <button type="button" data-keys>Shortcuts</button>
+      </div>
     </div>
-    <label class="checkbox"><input type="checkbox" id="bumpers"> With intro and outro</label>
-    <label class="checkbox"><input type="checkbox" id="interpreter"> With sign language interpreter</label>
-  </fieldset>
+    <div id="player" class="player"></div>
+  </section>
 
-  <div id="player" class="player"></div>
-
-  <h2>What to try</h2>
-  <ul class="try-list">
-    <li><strong>Layouts.</strong> Open <strong>⚙ Settings → Layout</strong>: side by side,
-        picture in picture, speaker only or slides only.</li>
-    <li><strong>Sync.</strong> Seek anywhere: the timecodes burned into both videos
-        stay together.</li>
-    <li><strong>Captions.</strong> They switch on by themselves because the video has
-        caption tracks. Change the language in Settings.</li>
-    <li><strong>Descriptions.</strong> With a screen reader, turn on
-        <strong>⚙ Settings → Descriptions (screen reader)</strong> to hear what is on
-        screen. Alternative audio, such as an audio-described track, shows up under
-        <strong>Audio</strong> when the media carries it.</li>
-    <li><strong>Thumbnails.</strong> Hover the progress bar: a picture of that
-        point shows above the time.</li>
-    <li><strong>Chapters.</strong> Three of them, marked on the progress bar. Hover
-        the bar to see where each one falls, or jump to one from
-        <strong>⚙ Settings → Chapters</strong>.</li>
-    <li><strong>Transcript.</strong> The page icon in the bar opens it below the
-        player: the current phrase follows along, and any phrase jumps there.</li>
-    <li><strong>Links to a time.</strong> <strong>⚙ Settings → Copy link to this
-        moment</strong>, then open the link: the video starts there. Or add
-        <code>#t=0:20</code> to this page's address.</li>
-    <li><strong>Keyboard help.</strong> Press <kbd>?</kbd> for the list of shortcuts,
-        or open it from <strong>⚙ Settings</strong>.</li>
-    <li><strong>Resume.</strong> Leave halfway and reload: playback continues where
-        you were, and says so.</li>
-    <li><strong>Media keys and lock screen.</strong> Play/pause keys and headphone
-        buttons work, and on a phone the lock screen shows the title, the chapter
-        and the poster. Next and previous jump between chapters.</li>
-    <li><strong>Floating window.</strong> The button next to the gear moves the video
-        to the browser's floating window. With <em>Presentation only</em> it is the
-        slides that float.</li>
-    <li><strong>Sign language interpreter.</strong> Tick the box above: the interpreter
-        appears in a corner, in step with the video. The hands button in the bar
-        shows or hides it, and <strong>⚙ Settings → Sign language interpreter</strong>
-        moves it to another corner or makes it bigger. Captions keep clear of it.</li>
-    <li><strong>Intro and outro.</strong> Tick the box above. The intro has a
-        <em>Skip intro</em> button; the outro can't be skipped or fast-forwarded.</li>
-    <li><strong>Nothing loads early.</strong> Until you press play there is no
-        <code>&lt;video&gt;</code> on the page and no video has been downloaded.</li>
+  <ul class="points tips">
+    <li><h2>Seek</h2><p>Hover the bar for a picture of that moment. Both videos jump together.</p></li>
+    <li><h2>Chapters</h2><p>Marked on the bar, and listed in Settings.</p></li>
+    <li><h2>Share a moment</h2><p>Settings, then Copy link to this moment.</p></li>
+    <li><h2>Come back later</h2><p>Reload halfway: it picks up where you were.</p></li>
+    <li><h2>Hear what is on screen</h2><p>Settings, then Descriptions, with a screen reader on.</p></li>
+    <li><h2>Float it</h2><p>The window button keeps the video on top of other apps.</p></li>
   </ul>
 
-  <details>
-    <summary>Keyboard shortcuts</summary>
-    <p>
-      <kbd>Tab</kbd> moves through the controls · <kbd>Space</kbd> or <kbd>K</kbd>
-      plays and pauses · <kbd>←</kbd> <kbd>→</kbd> seek 5 s · <kbd>J</kbd>
-      <kbd>L</kbd> seek 10 s · <kbd>↑</kbd> <kbd>↓</kbd> volume · <kbd>M</kbd>
-      mutes · <kbd>F</kbd> full screen · <kbd>0</kbd>–<kbd>9</kbd> jump to that
-      percentage.
-    </p>
-    <p>
-      Inside the settings menu, the <strong>arrow keys</strong> move between
-      items, and <kbd>Esc</kbd> goes back one panel before closing.
-    </p>
-  </details>
+  <h2>The code</h2>
+  <figure class="code copyable">
+    <figcaption><span>All of the above</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>import { create } from 'sweetamp';
 
-  <h2>What it takes</h2>
-  <pre><code>import { create } from 'sweetamp/core';
-import { attachControls } from 'sweetamp/ui';
-import 'sweetamp/captions';   // they register themselves
-import 'sweetamp/chapters';
-import 'sweetamp/pip';
-import 'sweetamp/audio-tracks';
-import 'sweetamp/media-session';
-import 'sweetamp/quality';
-import 'sweetamp/resume';
-import 'sweetamp/transcript';
-import 'sweetamp/thumbnails';
-import 'sweetamp/cast';
-import 'sweetamp/time-links';
-import 'sweetamp/sign-language';
-
-const player = create('#player', { manifest: '/api/video/123' });
-attachControls(player);</code></pre>
+create('#player', { manifest: '/api/video/123' });</code></pre>
+  </figure>
+  <p class="after">What is on comes from <a href="../manifest/">the manifest</a>, not from the code.</p>
 </main>
+<!-- footer -->
 <script type="module" src="/src/video.ts"></script>
 </body>
 </html>

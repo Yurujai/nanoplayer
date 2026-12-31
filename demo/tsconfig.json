@@ -26,5 +26,5 @@
       "@sweetamp/engine-hls": ["../packages/engine-hls/src/index.ts"]
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts", "site-chrome.ts"]
 }

@@ -1,6 +1,6 @@
 {
-  "id": "thermodynamics-live",
-  "title": "Thermodynamics, live",
+  "id": "keynote-live",
+  "title": "Opening keynote, live",
   "live": true,
   "poster": "https://example.org/video/poster.jpg",
   "liveWaitingImage": "https://example.org/video/starting-soon.jpg",

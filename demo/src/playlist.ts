@@ -1,61 +1,37 @@
-import { create, type Manifest } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import { createPlaylist } from '@sweetamp/playlist';
-import '@sweetamp/plugin-captions';
-import '@sweetamp/plugin-chapters';
-import '@sweetamp/plugin-pip';
-import '@sweetamp/plugin-media-session';
-import '@sweetamp/plugin-transcript';
-import '@sweetamp/plugin-thumbnails';
+import { createPlaylist, type Manifest } from 'sweetamp';
+import './copy';
+import { film } from './film';
 
-// The page lives under /playlist/ and the media at the site root.
-const MEDIA = '../media/';
-
-const speaker = { id: 'speaker', role: 'presenter', label: 'Speaker', audio: true,
-  sources: [{ src: `${MEDIA}presenter.mp4`, type: 'video/mp4' }] };
-const slides = { id: 'slides', role: 'presentation', label: 'Slides', audio: false,
-  sources: [{ src: `${MEDIA}slides.mp4`, type: 'video/mp4' }] };
-const captions = [
-  { src: `${MEDIA}en.vtt`, lang: 'en', label: 'English', kind: 'subtitles' as const },
-  { src: `${MEDIA}es.vtt`, lang: 'es', label: 'Español', kind: 'subtitles' as const },
-];
-
-/** What each video shows, for the list beside the player. */
-const VIDEOS: Array<{ manifest: Manifest; summary: string }> = [
+const sintel = film();
+const common = { textTracks: sintel.textTracks, thumbnails: sintel.thumbnails };
+/** What each video shows, for the list above the player. */
+const VIDEOS: Array<{ manifest: Manifest; summary: string; two: boolean }> = [
   {
-    summary: 'One video',
-    manifest: { id: 'playlist-1', title: 'Welcome', duration: 40, poster: `${MEDIA}poster.jpg`,
-      streams: [speaker], thumbnails: `${MEDIA}thumbs.vtt` },
+    summary: 'One video', two: false,
+    manifest: { id: 'playlist-1', title: 'The film', duration: sintel.duration, poster: sintel.poster(false),
+      streams: [sintel.picture], ...common },
   },
   {
-    summary: 'Speaker and slides, chapters, captions',
-    manifest: { id: 'playlist-2', title: 'The first law', duration: 40, poster: `${MEDIA}poster.jpg`,
-      streams: [speaker, slides], textTracks: captions, thumbnails: `${MEDIA}thumbs.vtt`,
-      annotations: [
-        { kind: 'chapter', start: 0, end: 12, title: 'Energy' },
-        { kind: 'chapter', start: 12, end: 28, title: 'Work and heat' },
-        { kind: 'chapter', start: 28, title: 'Summary' },
-      ] },
+    summary: 'Two videos, with chapters', two: true,
+    manifest: { id: 'playlist-2', title: 'Shot by shot', duration: sintel.duration, poster: sintel.poster(true),
+      streams: [sintel.picture, sintel.notes], annotations: sintel.chapters, ...common },
   },
   {
-    summary: 'With an intro and an outro',
-    manifest: { id: 'playlist-3', title: 'Entropy', duration: 40, poster: `${MEDIA}poster.jpg`,
-      streams: [speaker, slides], textTracks: captions,
-      intro: { sources: [{ src: `${MEDIA}intro.mp4`, type: 'video/mp4' }] },
-      outro: { sources: [{ src: `${MEDIA}outro.mp4`, type: 'video/mp4' }] } },
+    summary: 'Two videos, intro and outro', two: true,
+    manifest: { id: 'playlist-3', title: 'The desert', poster: sintel.poster(true),
+      streams: [sintel.picture, sintel.notes], ...common,
+      annotations: [{ kind: 'trim', start: 32, end: 40 }], intro: sintel.intro, outro: sintel.outro },
   },
 ];
 
 const list = createPlaylist('#player', {
   items: VIDEOS.map((v) => v.manifest),
-  create: (el, manifest) => {
-    const player = create(el, { manifest });
-    attachControls(player, { label: 'Playlist player' });
-    return player;
-  },
+  lang: 'en',
+  controls: { label: 'Playlist player' },
+  plugins: { resume: false },
 });
 
-// The list beside the player: the same items, kept in step with the bar's.
+// The list above the player: the same items, kept in step with the bar's.
 const queue = document.getElementById('queue')!;
 const buttons = VIDEOS.map((video, i) => {
   const item = document.createElement('li');
@@ -71,10 +47,14 @@ const buttons = VIDEOS.map((video, i) => {
   return button;
 });
 
-const mark = (index: number) => buttons.forEach((b, i) => {
-  if (i === index) b.setAttribute('aria-current', 'true');
-  else b.removeAttribute('aria-current');
-  (b.querySelector('.now') as HTMLElement).hidden = i !== index;
-});
+const stage = document.querySelector<HTMLElement>('.stage')!;
+const mark = (index: number) => {
+  stage.dataset.shape = VIDEOS[index]!.two ? 'wide' : 'one';
+  buttons.forEach((b, i) => {
+    if (i === index) b.setAttribute('aria-current', 'true');
+    else b.removeAttribute('aria-current');
+    (b.querySelector('.now') as HTMLElement).hidden = i !== index;
+  });
+};
 list.onChange(mark);
 mark(list.index);

@@ -102,6 +102,12 @@ await page.waitForSelector('.sa video');
 await page.waitForSelector('.sa-transcript__cue');
 await audit('home page, playing with the transcript open');
 
+for (const path of ['live/', 'playlist/', 'bench/', 'manifest/', 'analytics/']) {
+  await page.goto(new URL(path, BASE_URL).href, { waitUntil: 'load' });
+  await page.waitForSelector(path === 'bench/' ? '#stage' : '#player .sa__poster-play');
+  await audit(path);
+}
+
 const DEMO_URL = new URL('video/', BASE_URL).href;
 console.log(`Auditing ${DEMO_URL}\n`);
 await page.goto(DEMO_URL, { waitUntil: 'load' });

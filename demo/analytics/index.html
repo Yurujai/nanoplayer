@@ -3,30 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SweetAmp · Analytics and xAPI</title>
+<title>Analytics and xAPI · SweetAmp</title>
 <meta name="description" content="How SweetAmp sends viewing data to an analytics service or an LMS, and what it sends.">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/src/site.css">
-<style>
-  .logs{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:.75rem}
-  .logs h3{margin:0 0 .35rem;font-size:.9rem;color:var(--dim)}
-  .logs pre{height:22rem;overflow:auto;font-size:.75rem}
-  @media (max-width:760px){.logs{grid-template-columns:1fr}}
-</style>
 </head>
 <body>
-<main class="wide">
-  <p class="breadcrumb"><a href="../">← SweetAmp</a></p>
-  <h1>Analytics and xAPI</h1>
-  <p class="lead">
-    Two plugins send viewing data out of the player: <strong>analytics</strong>
-    for your statistics, <strong>xAPI</strong> for a learning platform. Both
-    are off until configured, both read the player's event bus, and neither
-    stops playback when its destination fails.
-  </p>
+<!-- header -->
+<main>
+  <div class="head">
+    <h1>Analytics and xAPI</h1>
+    <p>
+    Send viewing data to your statistics or your learning platform. Off until
+    you say where to.
+    </p>
+  </div>
+
+  <div class="example" id="try">
+    <div>
+      <div id="player" class="player"></div>
+      <p class="after">
+        Play, pause, seek, change the speed: what would be sent shows here.
+        Nothing leaves this page.
+      </p>
+    </div>
+    <div class="logs">
+      <figure class="code">
+        <figcaption id="log-analytics-title">Analytics batches, every 3 seconds here</figcaption>
+        <pre tabindex="0" aria-labelledby="log-analytics-title"><code id="log-analytics">Waiting for the first batch…</code></pre>
+      </figure>
+      <figure class="code">
+        <figcaption id="log-xapi-title">xAPI statements</figcaption>
+        <pre tabindex="0" aria-labelledby="log-xapi-title"><code id="log-xapi">Waiting for the first statement…</code></pre>
+      </figure>
+    </div>
+  </div>
 
   <ul class="toc" aria-label="On this page">
-    <li><a href="#try">Try it</a></li>
     <li><a href="#sending">How analytics sends</a></li>
     <li><a href="#event">The event</a></li>
     <li><a href="#events">Which events</a></li>
@@ -36,23 +49,10 @@
     <li><a href="#xapi">xAPI</a></li>
   </ul>
 
-  <h2 id="try">Try it</h2>
   <p>
-    Play, pause, seek, change the speed. Both plugins are configured here with
-    a <code>send</code> function that writes below what would go out: nothing
-    leaves this page. Analytics batches every 3 seconds in this demo.
+    Both plugins read the player's event bus, and neither stops playback when
+    its destination fails.
   </p>
-  <div id="player" class="player"></div>
-  <div class="logs">
-    <section aria-labelledby="log-analytics-title">
-      <h3 id="log-analytics-title">Analytics batches</h3>
-      <pre tabindex="0" aria-labelledby="log-analytics-title"><code id="log-analytics">Waiting for the first batch…</code></pre>
-    </section>
-    <section aria-labelledby="log-xapi-title">
-      <h3 id="log-xapi-title">xAPI statements</h3>
-      <pre tabindex="0" aria-labelledby="log-xapi-title"><code id="log-xapi">Waiting for the first statement…</code></pre>
-    </section>
-  </div>
 
   <h2 id="sending">How analytics sends</h2>
   <pre><code>import 'sweetamp/analytics';
@@ -250,11 +250,8 @@ create('#player', {
     </tbody>
   </table></div>
 
-  <footer>
-    <p>The manifest's fields are in the <a href="../manifest/">manifest reference</a>.
-       Source on <a href="https://github.com/Yurujai/sweetamp">GitHub</a>.</p>
-  </footer>
 </main>
+<!-- footer -->
 <script type="module" src="/src/analytics.ts"></script>
 </body>
 </html>
