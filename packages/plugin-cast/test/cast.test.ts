@@ -39,7 +39,7 @@ const engines: EngineFactory[] = [{
         box.appendChild(video);
       },
       destroy() { video?.remove(); video = null; },
-      pause() {}, setVolume() {}, setMuted() {},
+      pause() {}, setVolume() {}, setMuted() {}, setPlaybackRate() {},
     } as never;
   },
 }];

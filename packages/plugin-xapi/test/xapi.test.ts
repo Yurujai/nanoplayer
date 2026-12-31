@@ -5,7 +5,7 @@ import { PlayedSegments, type Statement, type XapiConfig } from '../src/index.js
 
 const engines: EngineFactory[] = [{
   name: 'fake', canPlay: () => 'probably',
-  create: () => ({ element: null, async attach() {}, destroy() {}, pause() {}, setVolume() {}, setMuted() {} }) as never,
+  create: () => ({ element: null, async attach() {}, destroy() {}, pause() {}, setVolume() {}, setMuted() {}, setPlaybackRate() {} }) as never,
 }];
 
 const lecture: Manifest = {

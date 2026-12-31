@@ -96,8 +96,14 @@ export class Player {
   readonly #chain: ChainController;
   /** What the user asked for, applied to each piece when it is revealed. */
   #muted: boolean;
-  /** Survives an eviction: reapplied on attach. */
+  /** These survive an eviction: reapplied on attach. */
   #volume: number;
+  #rate = 1;
+  /** In flight, so that asking twice while loading waits for the same work. */
+  #resolving: Promise<Manifest> | null = null;
+  #attaching: Promise<void> | null = null;
+  /** A seek already announced, whose `seeked` from the media is not another one. */
+  #seekAnnounced = false;
 
   constructor(options: PlayerOptions) {
     this.#opts = options;
@@ -310,6 +316,10 @@ export class Player {
   /** Fetches and validates the manifest: the only request until play. */
   async resolve(): Promise<Manifest> {
     if (this.#manifest) return this.#manifest;
+    return this.#resolving ??= this.#resolve().finally(() => { this.#resolving = null; });
+  }
+
+  async #resolve(): Promise<Manifest> {
     this.#lc.transition('resolving');
     this.bus.emit('manifest:resolve:start', {});
 
@@ -342,8 +352,12 @@ export class Player {
 
   /** Creates the engines and their elements. Video starts downloading here. */
   async attach(): Promise<void> {
-    const m = this.#manifest ?? await this.resolve();
     if (this.#lc.hasEngine) return;
+    return this.#attaching ??= this.#attach().finally(() => { this.#attaching = null; });
+  }
+
+  async #attach(): Promise<void> {
+    const m = this.#manifest ?? await this.resolve();
 
     this.#lc.transition('attaching');
     this.bus.emit('engine:attach:start', {});
@@ -408,7 +422,10 @@ export class Player {
       playsInline: true,
       callbacks: this.#callbacks(stream),
     }, this.#manifest?.live === true);
-    if (stream.audio) this.#content.engine(stream.id)?.setVolume(this.#volume);
+    if (stream.audio) {
+      this.master?.setVolume(this.#volume);
+      this.master?.setPlaybackRate(this.#rate);
+    }
     return engine;
   }
 
@@ -425,10 +442,14 @@ export class Player {
         this.#lc.transition('attaching');
         this.#lc.transition('attached');
       }
-      this.#content.mountSync(this.#manifest);
+      const engine = this.#content.engine(stream.id);
       if (this.#lc.state === 'active' || this.#stalls.playing) {
-        await this.#content.engine(stream.id)?.play().catch(() => {});
+        await engine?.play().catch(() => {});
+        // Evicted while it started.
+        if (this.#content.engine(stream.id) !== engine) return;
       }
+      this.#content.mountSync(this.#manifest);
+      if (this.#lc.state === 'active') this.#content.startSync();
     } catch {
       this.#broadcast.markUnavailable(stream.id);
       this.#broadcast.retryLater(stream.id);
@@ -463,6 +484,7 @@ export class Player {
     // Otherwise a stream stalled at release leaves the set stalled forever.
     this.#stalls.reset();
     this.#trimEndAnnounced = false;
+    this.#seekAnnounced = false;
   }
 
   /* ------------------------------------------------------------- playback */
@@ -514,6 +536,7 @@ export class Player {
     if (this.#timeline().range && target < this.duration) this.#trimEndAnnounced = false;
     const from = this.toVisibleTime(master.currentTime);
     this.bus.emit('seek:start', { from, to: target });
+    this.#seekAnnounced = true;
     master.seek(this.toMediaTime(target));
     // Slaves snap: chasing a seek with smooth correction would take visible seconds.
     this.#content.align();
@@ -589,7 +612,11 @@ export class Player {
     }
   }
 
+  get playbackRate(): number { return this.#rate; }
+
   setPlaybackRate(rate: number): void {
+    if (!Number.isFinite(rate) || rate <= 0) return;
+    this.#rate = rate;
     // Master only: the sync loop sets the slaves' rate relative to it.
     this.master?.setPlaybackRate(rate);
     this.bus.emit('ratechange', { rate });
@@ -671,8 +698,12 @@ export class Player {
         if (this.#chain.onContentEnd()) return;
         if (counts()) this.bus.emit('ended', { at: this.currentTime });
       },
+      // Only the browser's own seeks, such as those of the iPhone's full screen.
       onSeeked: (at: number) => {
-        if (isMaster && counts()) this.bus.emit('seek:end', { at: this.toVisibleTime(at) });
+        if (!isMaster) return;
+        const announced = this.#seekAnnounced;
+        this.#seekAnnounced = false;
+        if (!announced && counts()) this.bus.emit('seek:end', { at: this.toVisibleTime(at) });
       },
       onStallStart: () => {
         if (!counts()) return;

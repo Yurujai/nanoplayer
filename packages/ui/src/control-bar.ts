@@ -90,7 +90,6 @@ export class ControlBar implements UiSlots {
   #poster: Poster | null = null;
   #resizeObserver: ResizeObserver | null = null;
   #panels: HTMLElement[] = [];
-  #speed = 1;
   #layout: LayoutId = 'side-by-side';
   #destroyed = false;
 
@@ -277,11 +276,8 @@ export class ControlBar implements UiSlots {
         value: String(v),
         label: v === 1 ? this.#t('ui.normal') : `${v}×`,
       })),
-      getValue: () => String(this.#speed),
-      onSelect: (v) => {
-        this.#speed = Number(v);
-        this.#player.setPlaybackRate(this.#speed);
-      },
+      getValue: () => String(this.#player.playbackRate),
+      onSelect: (v) => this.#player.setPlaybackRate(Number(v)),
     });
 
     const addLayouts = () => {

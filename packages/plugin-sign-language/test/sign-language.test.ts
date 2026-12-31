@@ -20,7 +20,7 @@ function memoryStorage(): Storage {
 
 const engines: EngineFactory[] = [{
   name: 'fake', canPlay: () => 'probably',
-  create: () => ({ element: null, async attach() {}, destroy() {}, pause() {}, setVolume() {}, setMuted() {} }) as never,
+  create: () => ({ element: null, async attach() {}, destroy() {}, pause() {}, setVolume() {}, setMuted() {}, setPlaybackRate() {} }) as never,
 }];
 
 const withInterpreter: Manifest = {

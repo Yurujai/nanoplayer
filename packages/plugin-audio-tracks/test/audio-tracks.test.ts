@@ -20,7 +20,7 @@ function engineWith(tracks: AudioTrackInfo[]) {
       destroy() {},
       pause() {},
       setVolume() {},
-      setMuted() {},
+      setMuted() {}, setPlaybackRate() {},
       getAudioTracks: () => state.tracks,
       getAudioTrack: () => state.active,
       setAudioTrack: vi.fn((id: string) => { state.active = id; state.callbacks.onAudioTracks?.(); }),

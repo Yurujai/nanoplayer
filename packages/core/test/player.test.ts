@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineFactory, MediaEngine } from '../src/engine.js';
 import { Player } from '../src/player.js';
 
@@ -497,5 +497,138 @@ describe('Player · no capable engine', () => {
     await expect(p.attach()).rejects.toMatchObject({ code: 'engine/unsupported' });
     expect(p.state).toBe('resolved');
     expect(container.children).toHaveLength(0);
+  });
+});
+
+describe('Player · playback rate', () => {
+  it('chosen before playing, it applies once the media is attached', async () => {
+    const { p, created } = setup(MONO);
+    p.setPlaybackRate(1.5);
+    await p.play();
+    expect(p.playbackRate).toBe(1.5);
+    expect(created[0]!.getPlaybackRate()).toBe(1.5);
+  });
+
+  it('survives an eviction', async () => {
+    const { p, created } = setup(MONO);
+    await p.play();
+    p.setPlaybackRate(2);
+    p.detach();
+    await p.play();
+    expect(created.at(-1)!.getPlaybackRate()).toBe(2);
+  });
+
+  it('ignores a rate the browser would refuse', () => {
+    const { p } = setup(MONO);
+    const rates: number[] = [];
+    p.on('ratechange', ({ rate }) => rates.push(rate));
+    p.setPlaybackRate(0);
+    p.setPlaybackRate(NaN);
+    expect(p.playbackRate).toBe(1);
+    expect(rates).toEqual([]);
+  });
+});
+
+describe('Player · asked twice while loading', () => {
+  it('two play() share one attach', async () => {
+    const { p, created } = setup(MONO);
+    await Promise.all([p.play(), p.play()]);
+    expect(p.state).toBe('active');
+    expect(created).toHaveLength(1);
+  });
+
+  it('two play() share one manifest request', async () => {
+    const manifestResolver = vi.fn(async () => MONO);
+    const { p } = setup('/m.json', { manifestResolver });
+    await Promise.all([p.play(), p.play()]);
+    expect(p.state).toBe('active');
+    expect(manifestResolver).toHaveBeenCalledTimes(1);
+  });
+
+  it('a failed request can be tried again', async () => {
+    const manifestResolver = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(MONO);
+    const { p } = setup('/m.json', { manifestResolver });
+    const results = await Promise.allSettled([p.play(), p.play()]);
+    expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+    await p.play();
+    expect(p.state).toBe('active');
+    expect(manifestResolver).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('Player · seeking', () => {
+  it('a seek is reported once, though the media reports it too', async () => {
+    const { p, created } = setup(MONO);
+    await p.play();
+    const ends: number[] = [];
+    p.on('seek:end', ({ at }) => ends.push(at));
+    p.seek(20);
+    created[0]!['_cb']().onSeeked(20);
+    expect(ends).toEqual([20]);
+  });
+
+  it('a seek the browser makes on its own is reported', async () => {
+    const { p, created } = setup(MONO);
+    await p.play();
+    const ends: number[] = [];
+    p.on('seek:end', ({ at }) => ends.push(at));
+    p.seek(20);
+    created[0]!['_cb']().onSeeked(20);
+    created[0]!['_cb']().onSeeked(35);
+    expect(ends).toEqual([20, 35]);
+  });
+});
+
+describe('Player · a live stream that joins late', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  /** The slides are off air until `onAir` is set. */
+  const late = () => {
+    const fake = fakeFactory();
+    const air = { onAir: false };
+    const factory: EngineFactory = {
+      ...fake.factory,
+      create() {
+        const e = fake.factory.create();
+        const attach = e.attach.bind(e);
+        e.attach = async (box, stream, options) => {
+          if (stream.id === 'slides' && !air.onAir) throw new Error('404');
+          return attach(box, stream, options);
+        };
+        Object.assign(e, { getProgramTime: () => 1e12 + e.currentTime * 1000 });
+        return e;
+      },
+    };
+    const p = new Player({ container, manifest: { ...DUAL, live: true } as never, engines: [factory] });
+    return { p, air, created: fake.created };
+  };
+
+  it('is kept in sync without pausing first', async () => {
+    const { p, air, created } = late();
+    await p.play();
+    created[0]!['_set'](30);
+    air.onAir = true;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(p.liveStatusOf('slides')).toBe('live');
+    const slides = created.at(-1)!;
+    expect(slides.paused).toBe(false);
+    expect(slides.currentTime).toBe(30);
+
+    slides['_set'](20);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(slides.currentTime).toBe(30);
+    p.destroy();
+  });
+
+  it('while paused, joins without playing', async () => {
+    const { p, air, created } = late();
+    await p.play();
+    p.pause();
+    air.onAir = true;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(p.liveStatusOf('slides')).toBe('live');
+    expect(created.at(-1)!.paused).toBe(true);
+    p.destroy();
   });
 });

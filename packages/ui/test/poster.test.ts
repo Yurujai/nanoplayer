@@ -13,7 +13,7 @@ function slowEngine() {
     create: () => ({
       element: null, paused: true,
       attach: () => new Promise<void>((r) => { arrive = r; }),
-      destroy() {}, pause() {}, setVolume() {}, setMuted() {}, async play() {},
+      destroy() {}, pause() {}, setVolume() {}, setMuted() {}, setPlaybackRate() {}, async play() {},
       getPlaybackRate: () => 1,
     }) as never,
   };

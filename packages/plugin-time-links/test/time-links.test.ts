@@ -35,7 +35,7 @@ describe('links', () => {
 
 const engines: EngineFactory[] = [{
   name: 'fake', canPlay: () => 'probably',
-  create: () => ({ element: null, async attach() {}, destroy() {}, pause() {}, setVolume() {}, setMuted() {} }) as never,
+  create: () => ({ element: null, async attach() {}, destroy() {}, pause() {}, setVolume() {}, setMuted() {}, setPlaybackRate() {} }) as never,
 }];
 const lecture = (id: string): Manifest => ({
   id, streams: [{ id: 'cam', role: 'presenter', audio: true, sources: [{ src: 'cam.mp4', type: 'video/mp4' }] }],

@@ -22,7 +22,7 @@ const engines: EngineFactory[] = [{
   name: 'fake',
   canPlay: () => 'probably',
   create: () => ({
-    element: null, async attach() {}, destroy() {}, pause() {}, setVolume() {}, setMuted() {},
+    element: null, async attach() {}, destroy() {}, pause() {}, setVolume() {}, setMuted() {}, setPlaybackRate() {},
     getPlaybackRate: () => 1,
   }) as never,
 }];

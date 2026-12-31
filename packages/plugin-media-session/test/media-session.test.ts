@@ -44,7 +44,7 @@ const engines: EngineFactory[] = [{
     destroy() {},
     pause() {},
     setVolume() {},
-    setMuted() {},
+    setMuted() {}, setPlaybackRate() {},
     getPlaybackRate: () => 1,
   }) as never,
 }];

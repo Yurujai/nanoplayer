@@ -80,6 +80,7 @@ export class ContentSet {
       .filter((x): x is { id: string; engine: MediaEngine } => !!x.engine);
     if (!master || slaves.length === 0) return;
 
+    this.#sync?.stop();
     this.#sync = new Synchronizer({
       master: { id: masterId, engine: master },
       slaves,
@@ -99,6 +100,10 @@ export class ContentSet {
     for (const [id, e] of this.#engines) {
       if (id !== masterId) await e.play().catch(() => {});
     }
+    this.startSync();
+  }
+
+  startSync(): void {
     this.#sync?.align();
     this.#sync?.start();
   }

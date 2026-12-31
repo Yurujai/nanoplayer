@@ -22,7 +22,7 @@ const engines: EngineFactory[] = [{
       destroy() { video?.remove(); video = null; },
       pause() {},
       setVolume() {},
-      setMuted() {},
+      setMuted() {}, setPlaybackRate() {},
     } as never;
   },
 }];

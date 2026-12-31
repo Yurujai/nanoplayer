@@ -75,7 +75,7 @@ describe('bundle · HLS through a window.Hls from a CDN', () => {
     const mine: EngineFactory = {
       name: 'mine',
       canPlay: () => 'probably',
-      create: () => ({ name: 'mine', element: null, async attach() {}, destroy() {}, setVolume() {}, setMuted() {} }) as never,
+      create: () => ({ name: 'mine', element: null, async attach() {}, destroy() {}, setVolume() {}, setMuted() {}, setPlaybackRate() {} }) as never,
     };
     const player = create('#player', { manifest: HLS, engines: [mine] });
     await player.attach();
