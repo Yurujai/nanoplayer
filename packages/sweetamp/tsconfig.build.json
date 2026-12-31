@@ -4,7 +4,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "emitDeclarationOnly": true,
-    "outDir": "dist",
+    "outDir": "dist/types/sweetamp",
     "rootDir": "src"
   },
   "include": ["src"]

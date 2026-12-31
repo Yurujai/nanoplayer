@@ -1,15 +1,15 @@
-# @sweetamp/plugin-chapters
+# sweetamp/chapters
 
 Chapters for SweetAmp: marks on the progress bar and a list to jump from.
 
 ```bash
-npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-chapters
+npm install sweetamp
 ```
 
 ```ts
-import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-chapters';
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/chapters';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the manifest has chapters. `plugins: { chapters: false }` turns it off.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 ## What it does
 

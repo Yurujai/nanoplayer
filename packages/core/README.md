@@ -1,9 +1,13 @@
-# @sweetamp/core
+# sweetamp/core
 
 The player's core: manifest, lifecycle, engines, sync and plugin registry. No
-UI — the controls live in `@sweetamp/ui`.
+UI — the controls live in `sweetamp/ui`.
 
 No runtime dependencies, and kept as light as possible.
+
+```bash
+npm install sweetamp
+```
 
 ---
 
@@ -94,7 +98,7 @@ Identical, changing the sources' MIME type:
 }
 ```
 
-With `@sweetamp/engine-hls` registered, that type makes hls.js win where
+With `sweetamp/hls` registered, that type makes hls.js win where
 there is MediaSource and the native engine where there is not. **Nothing else
 in the manifest changes.**
 
@@ -120,7 +124,7 @@ enough.
 ]
 ```
 
-With `@sweetamp/plugin-captions` loaded, this **turns captions on with no
+With `sweetamp/captions` loaded, this **turns captions on with no
 configuration**: the plugin declares that it applies when the manifest has
 tracks.
 
@@ -134,7 +138,7 @@ chapters come from `annotations`.
 Alternative audio comes from the media, not the manifest: the `EXT-X-MEDIA`
 renditions of an HLS playlist, or the tracks of the file where the browser
 exposes them (Safari; Chrome does not). With
-`@sweetamp/plugin-audio-tracks` loaded, an **Audio** entry appears in the
+`sweetamp/audio-tracks` loaded, an **Audio** entry appears in the
 settings menu once the media reports more than one track. A rendition with
 `CHARACTERISTICS="public.accessibility.describes-video"` is marked as audio
 description.
@@ -161,7 +165,7 @@ can play.
 ]
 ```
 
-With `@sweetamp/plugin-quality` loaded, a **Quality** entry appears in the
+With `sweetamp/quality` loaded, a **Quality** entry appears in the
 settings menu when there are two or more. With two streams, the other one
 follows: it takes its tallest quality not above the master's. Native HLS
 (Safari, iOS) offers no choice; the browser decides.
@@ -172,7 +176,7 @@ From code: `player.qualities`, `player.quality`, `player.playingQuality`,
 
 ### Resuming
 
-With `@sweetamp/plugin-resume` loaded, a recorded video continues where
+With `sweetamp/resume` loaded, a recorded video continues where
 the viewer left it, keyed by the manifest's `id`, and says so: "Resuming from
 12:30". Not after only a few seconds, and not near the end, which counts as
 finished. Live is left alone.
@@ -200,7 +204,7 @@ create('#player', {
 
 ### Transcript
 
-With `@sweetamp/plugin-transcript` loaded and caption tracks in the
+With `sweetamp/transcript` loaded and caption tracks in the
 manifest, a **Transcript** button in the bar opens a panel below the player:
 every phrase with its time, the current one marked, and any of them a way to
 jump there. It is one tab stop, moved through with the arrow keys. The file is
@@ -212,7 +216,7 @@ the page's colours and fonts. It is not shown in full screen.
 
 ### Links to a time
 
-With `@sweetamp/plugin-time-links` loaded, a video opens at the minute a
+With `sweetamp/time-links` loaded, a video opens at the minute a
 link names, and **Settings → Copy link to this moment** makes such a link:
 
 ```text
@@ -246,14 +250,14 @@ thumbs.jpg#xywh=0,0,160,90
 thumbs.jpg#xywh=160,0,160,90
 ```
 
-With `@sweetamp/plugin-thumbnails` loaded, hovering the progress bar shows
+With `sweetamp/thumbnails` loaded, hovering the progress bar shows
 the picture above the time. Image URLs are relative to the WebVTT file. Times
 are media time, like annotations, so a trim does not shift them. The file is
 fetched when playback starts or on the first hover, not with the page.
 
 ### Chromecast and AirPlay
 
-With `@sweetamp/plugin-cast` loaded, a button appears in the bar **when a
+With `sweetamp/cast` loaded, a button appears in the bar **when a
 device is available**, and opens the browser's own picker. It uses the
 standard Remote Playback API, which Chrome (desktop and Android) and Safari
 (macOS and iOS) implement: no Google SDK, no receiver app to register. The
@@ -269,7 +273,7 @@ working, and the player says the picture is on another screen.
 
 ### Progress to the LMS (xAPI)
 
-`@sweetamp/plugin-xapi` reports what was watched as [xAPI Video
+`sweetamp/xapi` reports what was watched as [xAPI Video
 Profile](https://w3id.org/xapi/video) statements, which any LRS reads:
 `initialized` and `played` on the first play, then `paused`, `seeked`,
 `completed` and `terminated` when the page goes away. Progress counts what was
@@ -302,7 +306,7 @@ that viewer's next player sends what an earlier page left.
 
 ### Analytics
 
-`@sweetamp/plugin-analytics` sends player events to any analytics
+`sweetamp/analytics` sends player events to any analytics
 destination, in batches: every 10 s, every 20 events, and with `sendBeacon`
 as the page goes away. Off unless configured.
 
@@ -380,7 +384,7 @@ does not change: **the audio is the master** and the muted video chases it.
 
 A third stream with the role `interpreter`, kept in sync like the slides. It
 is not one of the layouts: it shows in a corner, over them, and the viewer
-hides it, moves it or resizes it (`@sweetamp/plugin-sign-language`). There
+hides it, moves it or resizes it (`sweetamp/sign-language`). There
 can be one, it never carries the sound, and it needs another stream to
 interpret.
 
@@ -490,7 +494,7 @@ stream**: trimming something that has not finished makes no sense.
 
 #### H5P
 
-With `@sweetamp/plugin-h5p` loaded, each `h5p` annotation is marked on the
+With `sweetamp/h5p` loaded, each `h5p` annotation is marked on the
 bar, and playing through its `start` pauses the video and opens the activity
 over the whole player. `data.src` is the content's **embed URL**, the one
 Moodle, H5P.com or WordPress give; `data.title` names it. It is a dialog:
@@ -668,7 +672,7 @@ they are read by whoever integrates, not whoever watches.
 ## Validate before playing
 
 ```ts
-import { validateManifest } from '@sweetamp/core';
+import { validateManifest } from 'sweetamp/core';
 
 const r = validateManifest(data);
 if (!r.ok) {

@@ -1,15 +1,15 @@
-# @sweetamp/plugin-cast
+# sweetamp/cast
 
 Chromecast and AirPlay for SweetAmp, through the Remote Playback API.
 
 ```bash
-npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-cast
+npm install sweetamp
 ```
 
 ```ts
-import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-cast';
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/cast';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself and shows its button only when a device is available. `plugins: { cast: false }` turns it off.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 ## What it does
 

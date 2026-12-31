@@ -1,15 +1,15 @@
-# @sweetamp/plugin-captions
+# sweetamp/captions
 
 Captions for SweetAmp, drawn over the whole player and styled by each viewer.
 
 ```bash
-npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-captions
+npm install sweetamp
 ```
 
 ```ts
-import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-captions';
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/captions';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the manifest has caption or description tracks. `plugins: { captions: false }` turns it off.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 ## What it does
 
@@ -36,6 +36,6 @@ Already included in [`@sweetamp/bundle`](../bundle/).
 ```
 
 The site sets the starting look with the `--sa-cue-*` CSS variables, listed in
-[`@sweetamp/ui`](../ui/README.md).
+[`sweetamp/ui`](../ui/README.md).
 
 More in the core's documentation: [Captions](../core/README.md#captions).

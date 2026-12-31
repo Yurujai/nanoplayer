@@ -1,16 +1,16 @@
-# @sweetamp/plugin-xapi
+# sweetamp/xapi
 
 Progress and completion for SweetAmp as xAPI Video Profile statements.
 
 ```bash
-npm install @sweetamp/core @sweetamp/plugin-xapi
+npm install sweetamp
 ```
 
 **Off unless configured**, as it needs somewhere to report to:
 
 ```js
-import { create } from '@sweetamp/core';
-import '@sweetamp/plugin-xapi';
+import { create } from 'sweetamp/core';
+import 'sweetamp/xapi';
 
 create('#player', {
   manifest: '/api/video/123',
@@ -59,6 +59,6 @@ next viewer's.
 
 **Not tried yet against a real LRS.** Reports are welcome.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 More in the core's documentation: [Progress to the LMS (xAPI)](../core/README.md#progress-to-the-lms-xapi).

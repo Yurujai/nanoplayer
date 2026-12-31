@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type EngineFactory, type Manifest } from '@sweetamp/core';
 import { create } from '../src/index.js';
 
+// The `<script>` file's source of hls.js; the npm one falls back to the package.
+vi.mock('../src/hls-npm.js', () => import('../src/hls-page.js'));
+
 /** What a CDN tag of hls.js leaves on the page: the class on `window.Hls`. */
 class PageHls {
   static Events = {

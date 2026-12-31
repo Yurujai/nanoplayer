@@ -90,66 +90,9 @@ importers:
 
   e2e:
     dependencies:
-      '@sweetamp/bundle':
+      sweetamp:
         specifier: workspace:*
-        version: link:../packages/bundle
-      '@sweetamp/core':
-        specifier: workspace:*
-        version: link:../packages/core
-      '@sweetamp/engine-hls':
-        specifier: workspace:*
-        version: link:../packages/engine-hls
-      '@sweetamp/playlist':
-        specifier: workspace:*
-        version: link:../packages/playlist
-      '@sweetamp/plugin-analytics':
-        specifier: workspace:*
-        version: link:../packages/plugin-analytics
-      '@sweetamp/plugin-audio-tracks':
-        specifier: workspace:*
-        version: link:../packages/plugin-audio-tracks
-      '@sweetamp/plugin-captions':
-        specifier: workspace:*
-        version: link:../packages/plugin-captions
-      '@sweetamp/plugin-cast':
-        specifier: workspace:*
-        version: link:../packages/plugin-cast
-      '@sweetamp/plugin-chapters':
-        specifier: workspace:*
-        version: link:../packages/plugin-chapters
-      '@sweetamp/plugin-h5p':
-        specifier: workspace:*
-        version: link:../packages/plugin-h5p
-      '@sweetamp/plugin-media-session':
-        specifier: workspace:*
-        version: link:../packages/plugin-media-session
-      '@sweetamp/plugin-pip':
-        specifier: workspace:*
-        version: link:../packages/plugin-pip
-      '@sweetamp/plugin-quality':
-        specifier: workspace:*
-        version: link:../packages/plugin-quality
-      '@sweetamp/plugin-resume':
-        specifier: workspace:*
-        version: link:../packages/plugin-resume
-      '@sweetamp/plugin-sign-language':
-        specifier: workspace:*
-        version: link:../packages/plugin-sign-language
-      '@sweetamp/plugin-thumbnails':
-        specifier: workspace:*
-        version: link:../packages/plugin-thumbnails
-      '@sweetamp/plugin-time-links':
-        specifier: workspace:*
-        version: link:../packages/plugin-time-links
-      '@sweetamp/plugin-transcript':
-        specifier: workspace:*
-        version: link:../packages/plugin-transcript
-      '@sweetamp/plugin-xapi':
-        specifier: workspace:*
-        version: link:../packages/plugin-xapi
-      '@sweetamp/ui':
-        specifier: workspace:*
-        version: link:../packages/ui
+        version: link:../packages/sweetamp
     devDependencies:
       axe-core:
         specifier: ^4.14.1
@@ -160,70 +103,6 @@ importers:
       playwright:
         specifier: ^1.66.1
         version: 1.66.1
-
-  packages/bundle:
-    dependencies:
-      '@sweetamp/core':
-        specifier: workspace:*
-        version: link:../core
-      '@sweetamp/engine-hls':
-        specifier: workspace:*
-        version: link:../engine-hls
-      '@sweetamp/playlist':
-        specifier: workspace:*
-        version: link:../playlist
-      '@sweetamp/plugin-analytics':
-        specifier: workspace:*
-        version: link:../plugin-analytics
-      '@sweetamp/plugin-audio-tracks':
-        specifier: workspace:*
-        version: link:../plugin-audio-tracks
-      '@sweetamp/plugin-captions':
-        specifier: workspace:*
-        version: link:../plugin-captions
-      '@sweetamp/plugin-cast':
-        specifier: workspace:*
-        version: link:../plugin-cast
-      '@sweetamp/plugin-chapters':
-        specifier: workspace:*
-        version: link:../plugin-chapters
-      '@sweetamp/plugin-h5p':
-        specifier: workspace:*
-        version: link:../plugin-h5p
-      '@sweetamp/plugin-media-session':
-        specifier: workspace:*
-        version: link:../plugin-media-session
-      '@sweetamp/plugin-pip':
-        specifier: workspace:*
-        version: link:../plugin-pip
-      '@sweetamp/plugin-quality':
-        specifier: workspace:*
-        version: link:../plugin-quality
-      '@sweetamp/plugin-resume':
-        specifier: workspace:*
-        version: link:../plugin-resume
-      '@sweetamp/plugin-sign-language':
-        specifier: workspace:*
-        version: link:../plugin-sign-language
-      '@sweetamp/plugin-thumbnails':
-        specifier: workspace:*
-        version: link:../plugin-thumbnails
-      '@sweetamp/plugin-time-links':
-        specifier: workspace:*
-        version: link:../plugin-time-links
-      '@sweetamp/plugin-transcript':
-        specifier: workspace:*
-        version: link:../plugin-transcript
-      '@sweetamp/plugin-xapi':
-        specifier: workspace:*
-        version: link:../plugin-xapi
-      '@sweetamp/ui':
-        specifier: workspace:*
-        version: link:../ui
-    devDependencies:
-      vite:
-        specifier: ^8.4.6
-        version: 8.4.6(@types/node@24.19.5)
 
   packages/core:
     devDependencies:
@@ -236,10 +115,10 @@ importers:
       '@sweetamp/core':
         specifier: workspace:*
         version: link:../core
-    devDependencies:
       hls.js:
         specifier: ^1.7.5
         version: 1.7.5
+    devDependencies:
       vite:
         specifier: ^8.4.6
         version: 8.4.6(@types/node@24.19.5)
@@ -400,6 +279,73 @@ importers:
         specifier: workspace:*
         version: link:../core
     devDependencies:
+      vite:
+        specifier: ^8.4.6
+        version: 8.4.6(@types/node@24.19.5)
+
+  packages/sweetamp:
+    dependencies:
+      hls.js:
+        specifier: ^1.5.0
+        version: 1.7.5
+    devDependencies:
+      '@sweetamp/core':
+        specifier: workspace:*
+        version: link:../core
+      '@sweetamp/engine-hls':
+        specifier: workspace:*
+        version: link:../engine-hls
+      '@sweetamp/playlist':
+        specifier: workspace:*
+        version: link:../playlist
+      '@sweetamp/plugin-analytics':
+        specifier: workspace:*
+        version: link:../plugin-analytics
+      '@sweetamp/plugin-audio-tracks':
+        specifier: workspace:*
+        version: link:../plugin-audio-tracks
+      '@sweetamp/plugin-captions':
+        specifier: workspace:*
+        version: link:../plugin-captions
+      '@sweetamp/plugin-cast':
+        specifier: workspace:*
+        version: link:../plugin-cast
+      '@sweetamp/plugin-chapters':
+        specifier: workspace:*
+        version: link:../plugin-chapters
+      '@sweetamp/plugin-h5p':
+        specifier: workspace:*
+        version: link:../plugin-h5p
+      '@sweetamp/plugin-media-session':
+        specifier: workspace:*
+        version: link:../plugin-media-session
+      '@sweetamp/plugin-pip':
+        specifier: workspace:*
+        version: link:../plugin-pip
+      '@sweetamp/plugin-quality':
+        specifier: workspace:*
+        version: link:../plugin-quality
+      '@sweetamp/plugin-resume':
+        specifier: workspace:*
+        version: link:../plugin-resume
+      '@sweetamp/plugin-sign-language':
+        specifier: workspace:*
+        version: link:../plugin-sign-language
+      '@sweetamp/plugin-thumbnails':
+        specifier: workspace:*
+        version: link:../plugin-thumbnails
+      '@sweetamp/plugin-time-links':
+        specifier: workspace:*
+        version: link:../plugin-time-links
+      '@sweetamp/plugin-transcript':
+        specifier: workspace:*
+        version: link:../plugin-transcript
+      '@sweetamp/plugin-xapi':
+        specifier: workspace:*
+        version: link:../plugin-xapi
+      '@sweetamp/ui':
+        specifier: workspace:*
+        version: link:../ui
       vite:
         specifier: ^8.4.6
         version: 8.4.6(@types/node@24.19.5)

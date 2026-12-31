@@ -1,65 +1,80 @@
-# @sweetamp/bundle
+# SweetAmp
 
-The whole player in one file, with the interface, captions, chapters, picture
-in picture, cast, audio tracks, quality, media session, resume, transcript,
-xAPI, analytics, thumbnails, playlists, H5P and the HLS engine already included,
-and kept as light as possible: no runtime dependencies, and nothing a page may
-not need, hls.js above all, travels inside.
+An accessible web video player. It keeps several videos in sync, plays live and
+recorded, and comes with captions, chapters, a transcript, quality, playlists
+and more. Kept as light as possible, and nothing is downloaded until someone
+presses play.
 
-It is the package for installing with one `<script>` tag and three lines: no
-build, no tooling and no npm.
+[See it working](https://sweetamp.com/)
+
+```bash
+npm install sweetamp
+```
+
+```js
+import { create } from 'sweetamp';
+
+create('#player', { manifest: '/api/video/123' });
+```
+
+Or without npm or a build:
 
 ```html
 <div id="player"></div>
-<script src="sweetamp.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.0.0"></script>
 <script>
   SweetAmp.create('#player', { manifest: '/api/video/123' });
 </script>
 ```
 
-That gives a player **with controls**: an accessible bar, a settings menu,
-layouts, and captions if the manifest has tracks.
+Pin the version, as above, or copy `dist/sweetamp.min.js` to your own server.
 
----
+## The manifest decides
 
-## How it differs from the core
-
-`@sweetamp/core` is *headless* on purpose — some people want their own
-interface — so its `create()` attaches no controls. This one does:
-
-```js
-create('#player', { manifest });                    // with the bar
-create('#player', { manifest, controls: false });   // without it
-create('#player', { manifest, controls: { lang: 'en' } });
-```
-
-Everything else is the same, including **the lazy lifecycle**: attaching the
-interface downloads nothing. While the poster is showing there is no `<video>`
-in the DOM and no byte of video has been requested, and CI checks that by
-loading this file in a real browser.
-
-## One or the other, not both
-
-This bundle **contains the core**. If the same page also loads
-`@sweetamp/core` separately, there will be two plugin registries and two
-exclusive-playback policies, and neither will see the other. Plugins would not
-activate and two players could play at once.
-
-With your own build, use the individual packages:
+Everything comes included, and each plugin switches on from what the
+[manifest](../core/README.md#the-manifest) brings: captions if it has tracks,
+chapters if it has chapters, the sign language controls if there is an
+interpreter. Configuration has the last word:
 
 ```js
-import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-captions';
+create('#player', {
+  manifest,
+  plugins: {
+    cast: false,                                          // never
+    analytics: { endpoint: 'https://stats.example.org' }, // needs to be told where
+  },
+});
 ```
 
-## What is published
+[Analytics](../plugin-analytics/) and [xAPI](../plugin-xapi/) never switch on by
+themselves: a manifest must not decide where your viewers' data goes.
+
+## Only some parts
+
+`create()` attaches the controls; `controls: false` leaves them out, and an
+object configures them. To leave code out too, import the parts:
+
+```js
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/captions';
+```
+
+`core`, `ui`, `hls`, `playlist`, `captions`, `chapters`, `transcript`,
+`thumbnails`, `quality`, `audio-tracks`, `pip`, `cast`, `media-session`,
+`resume`, `time-links`, `sign-language`, `h5p`, `analytics` and `xapi`. They
+[share one core](https://github.com/Yurujai/sweetamp#parts), so any mix works
+together.
+
+Do not mix them with the `<script>` file on one page: it carries its own core,
+and neither would see the other's plugins and players.
+
+## Files
 
 | File | What for |
 |---|---|
 | `sweetamp.min.js` | IIFE. Leaves the global `SweetAmp`. **The one for the `<script>` tag** |
 | `sweetamp.umd.js` | UMD. For AMD loaders —RequireJS, Moodle— and CommonJS |
-| `index.js` | ESM, for your own build |
 | `sweetamp.css` | The stylesheet as a file, for a strict CSP |
 
 **UMD does not replace the IIFE**, even if it looks like it. UMD checks
@@ -92,7 +107,7 @@ The way out is to serve the stylesheet as one more resource:
 Through npm, import the stylesheet like this:
 
 ```js
-import '@sweetamp/bundle/sweetamp.css';
+import 'sweetamp/sweetamp.css';
 ```
 
 Checked in CI with the CSP really set by header, not simulated: zero violations
@@ -113,19 +128,21 @@ list.next(); list.previous(); list.go(2); list.player;  // the current Player
 The bar gains previous and next, and the settings menu the list. When a
 video ends the next one starts; `loop` goes from the last back to the first.
 Each item is a fresh player in the same container: a player belongs to one
-manifest. With npm, `@sweetamp/playlist` does the same given a `create`
-function.
+manifest. With npm, `createPlaylist` is an export of `sweetamp`.
 
 ## HLS
 
-The bundle carries the HLS engine but **not hls.js**: loading it is one more
-tag, from any CDN or your own server, before the bundle.
+From npm there is nothing to do: hls.js is installed along and downloaded only
+the first time HLS plays.
+
+The `<script>` file carries the HLS engine but **not hls.js**: loading it is one
+more tag, from any CDN or your own server, before the player.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"
         integrity="sha384-OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2"
         crossorigin="anonymous"></script>
-<script src="sweetamp.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.0.0"></script>
 ```
 
 | | HLS |
@@ -145,7 +162,7 @@ tag, from any CDN or your own server, before the bundle.
   browsers that learn to.
 
 Checked in CI on the built file in Chrome (`e2e/script-tag.mjs`): the page's
-hls.js plays the stream, and the bundle contains none of it.
+hls.js plays the stream, and the file contains none of it.
 
 ## Languages
 
@@ -157,4 +174,4 @@ SweetAmp.create('#player', { manifest, lang: 'eu', strings: {
 } });
 ```
 
-See [`@sweetamp/ui`](../ui/README.md#languages).
+See [`sweetamp/ui`](../ui/README.md#languages).

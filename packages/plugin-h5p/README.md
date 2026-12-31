@@ -1,15 +1,15 @@
-# @sweetamp/plugin-h5p
+# sweetamp/h5p
 
 H5P activities in SweetAmp: the video pauses and the activity opens over it.
 
 ```bash
-npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-h5p
+npm install sweetamp
 ```
 
 ```ts
-import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-h5p';
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/h5p';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the manifest has `h5p` annotations. `plugins: { h5p: false }` turns it off.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 ## What it does
 

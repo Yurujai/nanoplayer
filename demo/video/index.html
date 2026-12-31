@@ -104,20 +104,20 @@
   </details>
 
   <h2>What it takes</h2>
-  <pre><code>import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-captions';   // they register themselves
-import '@sweetamp/plugin-chapters';
-import '@sweetamp/plugin-pip';
-import '@sweetamp/plugin-audio-tracks';
-import '@sweetamp/plugin-media-session';
-import '@sweetamp/plugin-quality';
-import '@sweetamp/plugin-resume';
-import '@sweetamp/plugin-transcript';
-import '@sweetamp/plugin-thumbnails';
-import '@sweetamp/plugin-cast';
-import '@sweetamp/plugin-time-links';
-import '@sweetamp/plugin-sign-language';
+  <pre><code>import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/captions';   // they register themselves
+import 'sweetamp/chapters';
+import 'sweetamp/pip';
+import 'sweetamp/audio-tracks';
+import 'sweetamp/media-session';
+import 'sweetamp/quality';
+import 'sweetamp/resume';
+import 'sweetamp/transcript';
+import 'sweetamp/thumbnails';
+import 'sweetamp/cast';
+import 'sweetamp/time-links';
+import 'sweetamp/sign-language';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);</code></pre>

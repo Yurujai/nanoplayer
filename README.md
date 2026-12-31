@@ -2,11 +2,29 @@
 
 Multi-stream, accessible and extensible web video player.
 
-> **Status: in development.** The player already works —single stream,
-> synchronized dual stream, HLS, live, captions and an accessible control bar—
-> but **nothing is released**: not on npm, not on a CDN, no tagged version.
-> Today the only way to use it is to clone the repository and build it. The API
-> may change without notice.
+```html
+<div id="player"></div>
+<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.0.0"></script>
+<script>
+  SweetAmp.create('#player', { manifest: '/api/video/123' });
+</script>
+```
+
+Or from npm, with `npm install sweetamp`:
+
+```js
+import { create } from 'sweetamp';
+
+create('#player', { manifest: '/api/video/123' });
+```
+
+Every plugin comes included and switches on from what the manifest brings:
+captions if it has tracks, chapters if it has chapters, HLS if it plays HLS.
+[See it working](https://sweetamp.com/).
+
+> **Status: first versions.** Until 1.0 the API may change between minor
+> versions, so pin the one you use. What changes is in the
+> [changelog](CHANGELOG.md).
 
 ---
 
@@ -49,49 +67,54 @@ The thesis, in one sentence: **a player that never makes you fork it.**
 | **Plugins** | Registry with topological order and UI slots. Plugins declare their condition and switch on by themselves from the manifest, each player with its own |
 | **Chapters** | Marks on the progress bar, the current chapter on screen and announced to screen readers, and a list in settings to jump to one |
 | **Theming** | Documented CSS variables, no Shadow DOM |
-| **Installation** | The packages separately from npm, or one `<script>` tag and three lines with the bundle, kept as light as possible. Also UMD for AMD loaders, and the stylesheet as a file for sites with a strict CSP |
+| **Installation** | One npm package, whole or by parts, or one `<script>` tag and three lines, kept as light as possible. Also UMD for AMD loaders, and the stylesheet as a file for sites with a strict CSP |
 | **Errors** | A `code` to decide what the user is told —translatable— and an English `message` as a diagnostic for integrators |
 | **Languages** | Spanish and English built in, with an open catalogue: adding another —or changing one word— is configuration, not a fork. Times and percentages are formatted by `Intl`, so they come out right in any language |
 
 The core has **no runtime dependencies**, and hls.js is only downloaded the
 first time HLS has to play: whoever plays MP4 does not pay for it.
 
-### Packages
+### Parts
 
-| Package | |
+`sweetamp` is everything, with controls. Each part can also be imported on its
+own, to build a player with only some of them or with another interface:
+
+```js
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/captions';
+```
+
+| Import | |
 |---|---|
-| [`@sweetamp/core`](packages/core/) | Manifest, lifecycle, engines, sync and plugins. No UI |
-| [`@sweetamp/ui`](packages/ui/) | Accessible control bar, settings menu and layouts |
-| [`@sweetamp/engine-hls`](packages/engine-hls/) | HLS engine on hls.js |
-| [`@sweetamp/plugin-captions`](packages/plugin-captions/) | Captions |
-| [`@sweetamp/plugin-chapters`](packages/plugin-chapters/) | Chapters: marks on the progress bar and a list in settings |
-| [`@sweetamp/plugin-pip`](packages/plugin-pip/) | Picture in picture: the video in the browser's floating window |
-| [`@sweetamp/plugin-audio-tracks`](packages/plugin-audio-tracks/) | Audio tracks: audio description and other languages, from the media |
-| [`@sweetamp/plugin-media-session`](packages/plugin-media-session/) | Lock screen, headphones and media keys, with title, chapter and poster |
-| [`@sweetamp/plugin-quality`](packages/plugin-quality/) | Quality: HLS levels or MP4 sources, or automatic |
-| [`@sweetamp/plugin-resume`](packages/plugin-resume/) | Resume where the viewer left off, locally or through your own store |
-| [`@sweetamp/plugin-transcript`](packages/plugin-transcript/) | Interactive transcript below the player: follow along, click to jump |
-| [`@sweetamp/plugin-xapi`](packages/plugin-xapi/) | Progress and completion to the LMS, as xAPI Video Profile statements |
-| [`@sweetamp/plugin-thumbnails`](packages/plugin-thumbnails/) | Thumbnails over the progress bar, from a WebVTT sprite file |
-| [`@sweetamp/plugin-cast`](packages/plugin-cast/) | Chromecast and AirPlay through the Remote Playback API |
-| [`@sweetamp/playlist`](packages/playlist/) | Several videos in a row: previous, next, a list, and the next one at the end |
-| [`@sweetamp/plugin-h5p`](packages/plugin-h5p/) | H5P activities at a time: the video pauses and the activity opens over it |
-| [`@sweetamp/plugin-time-links`](packages/plugin-time-links/) | Open a video at a minute from a link, and copy a link to the current one |
-| [`@sweetamp/plugin-sign-language`](packages/plugin-sign-language/) | Sign language interpreter: show or hide it, its corner and size, remembered |
-| [`@sweetamp/plugin-analytics`](packages/plugin-analytics/) | Player events, milestones and time watched to any analytics destination |
-| [`@sweetamp/bundle`](packages/bundle/) | All of the above in one file, for the `<script>` tag; hls.js comes from its own tag |
+| [`sweetamp/core`](packages/core/) | Manifest, lifecycle, engines, sync and plugins. No UI |
+| [`sweetamp/ui`](packages/ui/) | Accessible control bar, settings menu and layouts |
+| [`sweetamp/hls`](packages/engine-hls/) | HLS engine on hls.js |
+| [`sweetamp/captions`](packages/plugin-captions/) | Captions |
+| [`sweetamp/chapters`](packages/plugin-chapters/) | Chapters: marks on the progress bar and a list in settings |
+| [`sweetamp/pip`](packages/plugin-pip/) | Picture in picture: the video in the browser's floating window |
+| [`sweetamp/audio-tracks`](packages/plugin-audio-tracks/) | Audio tracks: audio description and other languages, from the media |
+| [`sweetamp/media-session`](packages/plugin-media-session/) | Lock screen, headphones and media keys, with title, chapter and poster |
+| [`sweetamp/quality`](packages/plugin-quality/) | Quality: HLS levels or MP4 sources, or automatic |
+| [`sweetamp/resume`](packages/plugin-resume/) | Resume where the viewer left off, locally or through your own store |
+| [`sweetamp/transcript`](packages/plugin-transcript/) | Interactive transcript below the player: follow along, click to jump |
+| [`sweetamp/xapi`](packages/plugin-xapi/) | Progress and completion to the LMS, as xAPI Video Profile statements |
+| [`sweetamp/thumbnails`](packages/plugin-thumbnails/) | Thumbnails over the progress bar, from a WebVTT sprite file |
+| [`sweetamp/cast`](packages/plugin-cast/) | Chromecast and AirPlay through the Remote Playback API |
+| [`sweetamp/playlist`](packages/playlist/) | Several videos in a row: previous, next, a list, and the next one at the end |
+| [`sweetamp/h5p`](packages/plugin-h5p/) | H5P activities at a time: the video pauses and the activity opens over it |
+| [`sweetamp/time-links`](packages/plugin-time-links/) | Open a video at a minute from a link, and copy a link to the current one |
+| [`sweetamp/sign-language`](packages/plugin-sign-language/) | Sign language interpreter: show or hide it, its corner and size, remembered |
+| [`sweetamp/analytics`](packages/plugin-analytics/) | Player events, milestones and time watched to any analytics destination |
+| [`sweetamp`](packages/sweetamp/) | All of the above, and the files for the `<script>` tag |
 
 ## What is missing
 
 In order of what blocks the most people:
 
-- **Publishing.** Nothing is on npm and there is no release workflow. The
-  packages are still at `0.0.0`.
 - **Demo.** The multi-instance case has nowhere to be seen, and spike S5 is not
   published on Pages. The live demo depends on a third-party public test
   channel.
-
-The detailed scope and schedule will be published when the MVP is further along.
 
 ---
 
@@ -224,6 +247,19 @@ GitHub Pages. CI runs the tests, the typecheck, the accessibility audit, the
 keyboard walk and the chaining check, and they **block the merge**:
 accessibility that is not checked automatically gets lost without anyone
 noticing, which is exactly what this project exists to prevent.
+
+### Releasing
+
+Only `packages/sweetamp` is published: it gathers the others, which are private.
+[`CHANGELOG.md`](CHANGELOG.md) needs a section for the version:
+
+```bash
+node scripts/release.mjs --set 0.1.1
+pnpm build && node scripts/release.mjs     # rehearsal: uploads nothing
+```
+
+Commit, push, and once CI passes, tag it: `git tag v0.1.1 && git push origin
+v0.1.1`. The tag publishes to npm and opens the GitHub release.
 
 ---
 

@@ -1,27 +1,24 @@
 /**
- * The whole player in one file, batteries included, for a single `<script>` tag.
- * Unlike the core's headless `create()`, controls come already attached.
+ * The whole player, batteries included. Unlike the core's headless `create()`,
+ * controls come already attached, and each plugin switches on from the manifest.
  *
- * ```html
- * <div id="player"></div>
- * <script src="sweetamp.min.js"></script>
- * <script>
- *   SweetAmp.create('#player', { manifest: '/api/video/123' });
- * </script>
+ * ```js
+ * import { create } from 'sweetamp';
+ * create('#player', { manifest: '/api/video/123' });
  * ```
  *
- * It bundles the core: loading `@sweetamp/core` separately on the same page
- * would create a second plugin registry and a second exclusive-playback policy.
+ * The same source gives the file for a `<script>` tag (vite.script.config.ts),
+ * which only differs in where hls.js comes from.
  */
 import {
   create as createHeadless, nativeEngineFactory, plugins, registry, Player, PlayerRegistry,
   PluginRegistry, VERSION, type CreateConfig, type EngineFactory,
 } from '@sweetamp/core';
-import { createHlsEngineFactory, type HlsConstructor } from '@sweetamp/engine-hls';
 import {
   createPlaylist as createPlaylistWith, Playlist, type PlaylistItem,
 } from '@sweetamp/playlist';
 import { attachControls, type ControlBarOptions } from '@sweetamp/ui';
+import { hls } from './hls-npm.js';
 import '@sweetamp/plugin-captions';
 import '@sweetamp/plugin-chapters';
 import '@sweetamp/plugin-pip';
@@ -43,24 +40,7 @@ export interface Config extends CreateConfig {
   controls?: boolean | ControlBarOptions;
 }
 
-const pageHls = () => (globalThis as { Hls?: HlsConstructor }).Hls;
-
-/**
- * HLS on Chrome, Firefox and Edge through a `window.Hls` the page loaded from a
- * CDN. The bundle never carries hls.js: a `<script>` cannot resolve the npm
- * package, and MP4-only pages would pay for it. Without it, Safari and iOS
- * still play HLS natively.
- */
-const hlsFromPage = createHlsEngineFactory(
-  async () => {
-    const Hls = pageHls();
-    if (!Hls) throw new Error('window.Hls is gone');
-    return Hls;
-  },
-  { isAvailable: () => typeof pageHls() === 'function' },
-);
-
-const ENGINES: readonly EngineFactory[] = [hlsFromPage, nativeEngineFactory];
+const ENGINES: readonly EngineFactory[] = [hls, nativeEngineFactory];
 
 /** Creates a player with controls. Still downloads nothing until play. */
 export function create(target: string | HTMLElement, config: Config): Player {

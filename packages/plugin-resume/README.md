@@ -1,15 +1,15 @@
-# @sweetamp/plugin-resume
+# sweetamp/resume
 
 Resume playback in SweetAmp where the viewer left off, locally or through your own store.
 
 ```bash
-npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-resume
+npm install sweetamp
 ```
 
 ```ts
-import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-resume';
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/resume';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself for recorded video. `plugins: { resume: false }` turns it off.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 ## What it does
 

@@ -1,15 +1,15 @@
-# @sweetamp/plugin-media-session
+# sweetamp/media-session
 
 Lock screen, headphones and media keys for SweetAmp, through the Media Session API.
 
 ```bash
-npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-media-session
+npm install sweetamp
 ```
 
 ```ts
-import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-media-session';
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/media-session';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself wherever the browser has a media session. `plugins: { 'media-session': false }` turns it off.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 ## What it does
 

@@ -1,5 +1,5 @@
 /*
- * Checks the built packages, imported by specifier so everything goes through
+ * Checks the built package, imported by name so everything goes through
  * package.json `exports`, as an npm install would.
  *
  * It exists because plugins once shipped their own copy of the core: a plugin
@@ -7,12 +7,13 @@
  *
  *   pnpm build && node dist.mjs
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import { parts } from '../packages/sweetamp/parts.mjs';
 
-const PACKAGES = ['core', 'ui', 'engine-hls', 'plugin-captions', 'plugin-chapters', 'plugin-pip', 'plugin-audio-tracks', 'plugin-media-session', 'plugin-quality', 'plugin-resume', 'plugin-transcript', 'plugin-xapi', 'plugin-thumbnails', 'plugin-cast', 'playlist', 'plugin-h5p', 'plugin-time-links', 'plugin-sign-language', 'plugin-analytics', 'bundle'];
-const root = new URL('../packages/', import.meta.url);
+const root = new URL('../packages/sweetamp/', import.meta.url);
+const dist = new URL('dist/', root);
+const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
 
 let failures = 0;
 const check = (ok, what, detail = '') => {
@@ -21,123 +22,61 @@ const check = (ok, what, detail = '') => {
 };
 
 console.log('\nEntries declared in package.json');
-for (const name of PACKAGES) {
-  const pkg = JSON.parse(readFileSync(new URL(`${name}/package.json`, root), 'utf8'));
-  const dir = new URL(`${name}/`, root);
-  for (const field of ['main', 'types']) {
-    const rel = pkg[field];
-    check(rel && existsSync(fileURLToPath(new URL(rel, dir))), `${pkg.name} · ${field}`, rel);
-  }
-  const imp = pkg.exports?.['.']?.import;
-  check(imp && existsSync(fileURLToPath(new URL(imp, dir))), `${pkg.name} · exports.import`, imp);
+for (const [name, entry] of Object.entries(pkg.exports)) {
+  const files = typeof entry === 'string' ? [entry] : Object.values(entry);
+  check(files.every((file) => existsSync(new URL(file, root))), name, files.join(', '));
+}
+for (const field of ['main', 'types', 'unpkg', 'jsdelivr']) {
+  check(existsSync(new URL(pkg[field], root)), field, pkg[field]);
 }
 
-console.log('\nWhat npm shows of each package');
-for (const name of PACKAGES) {
-  const dir = new URL(`${name}/`, root);
-  const pkg = JSON.parse(readFileSync(new URL('package.json', dir), 'utf8'));
-  const missing = ['description', 'license', 'repository', 'homepage'].filter((field) => !pkg[field]);
-  if (pkg.repository?.directory !== `packages/${name}`) missing.push('repository.directory');
-  for (const file of ['README.md', 'NOTICE']) if (!existsSync(new URL(file, dir))) missing.push(file);
-  if (!pkg.files?.includes('NOTICE')) missing.push('NOTICE in files');
-  check(missing.length === 0, pkg.name, missing.length ? `missing: ${missing.join(', ')}` : '');
+console.log('\nEvery part has its entry');
+for (const { name, subpath } of parts) {
+  check(pkg.exports[`./${subpath}`]?.types === `./dist/types/${name}/index.d.ts`, `./${subpath}`, name);
 }
+
+console.log('\nNothing points at the internal packages, which are not on npm');
+const leaks = readdirSync(dist, { recursive: true })
+  .filter((file) => /\.(js|d\.ts)$/.test(file))
+  .filter((file) => /(from|import)\s*\(?\s*['"]@sweetamp\//.test(readFileSync(new URL(file, dist), 'utf8')));
+check(leaks.length === 0, 'no import of @sweetamp/*', leaks.join(', '));
 
 console.log('\nPublic surface of the core');
-const core = await import('@sweetamp/core');
+const core = await import('sweetamp/core');
 for (const n of ['create', 'createPlayer', 'validateManifest', 'parseManifest',
                  'EventBus', 'Synchronizer', 'PlayerRegistry', 'plugins', 'registry']) {
-  check(n in core, `@sweetamp/core exports ${n}`);
+  check(n in core, `sweetamp/core exports ${n}`);
 }
 
 console.log('\nA single core instance');
-await import('@sweetamp/plugin-captions');
-check(core.plugins.has('captions'),
-  'the plugin registers in the core registry',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-chapters');
-check(core.plugins.has('chapters'),
-  'the chapters plugin too',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-pip');
-check(core.plugins.has('pip'),
-  'and the picture-in-picture plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-audio-tracks');
-check(core.plugins.has('audio-tracks'),
-  'and the audio tracks plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-media-session');
-check(core.plugins.has('media-session'),
-  'and the media session plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-quality');
-check(core.plugins.has('quality'),
-  'and the quality plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-resume');
-check(core.plugins.has('resume'),
-  'and the resume plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-transcript');
-check(core.plugins.has('transcript'),
-  'and the transcript plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-xapi');
-check(core.plugins.has('xapi'),
-  'and the xAPI plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-thumbnails');
-check(core.plugins.has('thumbnails'),
-  'and the thumbnails plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-cast');
-check(core.plugins.has('cast'),
-  'and the cast plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-h5p');
-check(core.plugins.has('h5p'),
-  'and the H5P plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-time-links');
-check(core.plugins.has('time-links'),
-  'and the time links plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-sign-language');
-check(core.plugins.has('sign-language'),
-  'and the sign language plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-await import('@sweetamp/plugin-analytics');
-check(core.plugins.has('analytics'),
-  'and the analytics plugin',
-  `registered: [${core.plugins.registered.join(', ')}]`);
-
-const hls = await import('@sweetamp/engine-hls');
-check(typeof hls.enginesWithHls === 'function', '@sweetamp/engine-hls exports enginesWithHls');
-
-console.log('\nFiles for build-free integration');
-for (const [pkg, file] of [['ui', 'sweetamp.css'], ['bundle', 'sweetamp.css'],
-                           ['bundle', 'sweetamp.min.js'], ['bundle', 'sweetamp.umd.js']]) {
-  const path = new URL(`${pkg}/dist/${file}`, root);
-  const exists = existsSync(fileURLToPath(path));
-  const size = exists ? readFileSync(path, 'utf8').length : 0;
-  check(exists && size > 1000, `${pkg}/dist/${file}`, exists ? `${(size / 1024).toFixed(1)} KB` : 'missing');
+check(core.plugins.registered.length === 0, 'sweetamp/core alone brings no plugin');
+for (const { subpath: id } of parts.filter(({ name }) => name.startsWith('plugin-'))) {
+  await import(`sweetamp/${id}`);
+  check(core.plugins.has(id), `sweetamp/${id} registers in the core's registry`);
 }
-{
-  const css = readFileSync(new URL('bundle/dist/sweetamp.css', root), 'utf8');
-  check(css.includes('.sa__bar'), 'the CSS carries the bar rules');
-}
+check(typeof (await import('sweetamp/hls')).enginesWithHls === 'function', 'sweetamp/hls exports enginesWithHls');
+check(typeof (await import('sweetamp/playlist')).createPlaylist === 'function', 'sweetamp/playlist exports createPlaylist');
 
-console.log('\nThe batteries-included bundle');
-const batteries = await import('@sweetamp/bundle');
-check(typeof batteries.create === 'function', '@sweetamp/bundle exports create');
+console.log('\nBatteries included');
+// Imported after every part: a second copy of a plugin would throw here.
+const batteries = await import('sweetamp');
+check(batteries.plugins === core.plugins, 'sweetamp and sweetamp/core share the registry');
 // A star export once let the core's headless `create` win over the one with controls.
-check(batteries.create !== core.create, "its create is not the core's headless one");
+check(typeof batteries.create === 'function' && batteries.create !== core.create,
+  "its create is not the core's headless one");
 check(typeof batteries.attachControls === 'function', 're-exports attachControls');
 check(typeof batteries.validateManifest === 'function', 're-exports the rest of the core');
 
-console.log('\nIIFE bundle for the <script> tag');
-const iife = readFileSync(new URL('bundle/dist/sweetamp.min.js', root), 'utf8');
+console.log('\nFiles for build-free integration');
+for (const file of ['sweetamp.css', 'sweetamp.min.js', 'sweetamp.umd.js']) {
+  const size = existsSync(new URL(file, dist)) ? readFileSync(new URL(file, dist), 'utf8').length : 0;
+  check(size > 1000, file, `${(size / 1024).toFixed(1)} KB`);
+}
+check(readFileSync(new URL('sweetamp.css', dist), 'utf8').includes('.sa__bar'), 'the CSS carries the bar rules');
+
+console.log('\nIIFE for the <script> tag');
+const iife = readFileSync(new URL('sweetamp.min.js', dist), 'utf8');
+check(!iife.includes('import('), 'it never tries to import hls.js');
 const ctx = createContext({ self: {}, window: {}, document: { documentElement: {} } });
 try {
   runInContext(iife, ctx);

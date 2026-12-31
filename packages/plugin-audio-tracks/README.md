@@ -1,15 +1,15 @@
-# @sweetamp/plugin-audio-tracks
+# sweetamp/audio-tracks
 
 Audio track picker for SweetAmp: audio description and other languages.
 
 ```bash
-npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-audio-tracks
+npm install sweetamp
 ```
 
 ```ts
-import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-audio-tracks';
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/audio-tracks';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the media reports more than one audio track. `plugins: { 'audio-tracks': false }` turns it off.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 ## What it does
 

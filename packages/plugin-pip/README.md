@@ -1,15 +1,15 @@
-# @sweetamp/plugin-pip
+# sweetamp/pip
 
 Picture in picture for SweetAmp: the video in the browser's floating window.
 
 ```bash
-npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-pip
+npm install sweetamp
 ```
 
 ```ts
-import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-pip';
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/pip';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself for anything with video. `plugins: { pip: false }` turns it off.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 ## What it does
 

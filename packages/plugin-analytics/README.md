@@ -1,16 +1,16 @@
-# @sweetamp/plugin-analytics
+# sweetamp/analytics
 
 SweetAmp events, milestones and time watched, sent to any analytics destination.
 
 ```bash
-npm install @sweetamp/core @sweetamp/plugin-analytics
+npm install sweetamp
 ```
 
 **Off unless configured**, as it needs somewhere to send to:
 
 ```js
-import { create } from '@sweetamp/core';
-import '@sweetamp/plugin-analytics';
+import { create } from 'sweetamp/core';
+import 'sweetamp/analytics';
 
 create('#player', {
   manifest: '/api/video/123',
@@ -43,6 +43,6 @@ The last batch goes with `sendBeacon` as the page closes, as `text/plain` so
 that it also works across origins: the endpoint must parse it as JSON all the
 same.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 More in the core's documentation: [Analytics](../core/README.md#analytics).

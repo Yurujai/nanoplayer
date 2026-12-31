@@ -107,7 +107,7 @@ describe('public surface', () => {
 
   it('the version matches package.json', () => {
     // Path from the repo root: under happy-dom `import.meta.url` is an http URL.
-    const pkg = JSON.parse(readFileSync('packages/core/package.json', 'utf8'));
+    const pkg = JSON.parse(readFileSync('packages/sweetamp/package.json', 'utf8'));
     expect(VERSION).toBe(pkg.version);
   });
 });

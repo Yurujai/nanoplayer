@@ -4,27 +4,6 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": { "a11y": "node a11y.mjs", "dist": "node dist.mjs", "script-tag": "node script-tag.mjs", "keyboard": "node keyboard.mjs", "responsive": "node responsive.mjs --serve ../demo/dist", "chaining": "node chaining.mjs --serve ../demo/dist", "integration": "node integration.mjs" },
-  "dependencies": {
-    "@sweetamp/bundle": "workspace:*",
-    "@sweetamp/core": "workspace:*",
-    "@sweetamp/ui": "workspace:*",
-    "@sweetamp/engine-hls": "workspace:*",
-    "@sweetamp/plugin-captions": "workspace:*",
-    "@sweetamp/plugin-chapters": "workspace:*",
-    "@sweetamp/plugin-pip": "workspace:*",
-    "@sweetamp/plugin-audio-tracks": "workspace:*",
-    "@sweetamp/plugin-media-session": "workspace:*",
-    "@sweetamp/plugin-quality": "workspace:*",
-    "@sweetamp/plugin-resume": "workspace:*",
-    "@sweetamp/plugin-transcript": "workspace:*",
-    "@sweetamp/plugin-xapi": "workspace:*",
-    "@sweetamp/plugin-thumbnails": "workspace:*",
-    "@sweetamp/plugin-cast": "workspace:*",
-    "@sweetamp/playlist": "workspace:*",
-    "@sweetamp/plugin-h5p": "workspace:*",
-    "@sweetamp/plugin-time-links": "workspace:*",
-    "@sweetamp/plugin-sign-language": "workspace:*",
-    "@sweetamp/plugin-analytics": "workspace:*"
-  },
+  "dependencies": { "sweetamp": "workspace:*" },
   "devDependencies": { "axe-core": "^4.14.1", "hls.js": "^1.7.5", "playwright": "^1.66.1" }
 }

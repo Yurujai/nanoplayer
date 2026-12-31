@@ -1,15 +1,15 @@
-# @sweetamp/plugin-transcript
+# sweetamp/transcript
 
 Interactive transcript for SweetAmp: follow along, click to jump.
 
 ```bash
-npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-transcript
+npm install sweetamp
 ```
 
 ```ts
-import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-transcript';
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/transcript';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the manifest has caption tracks. `plugins: { transcript: false }` turns it off.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 ## What it does
 

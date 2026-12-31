@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 
-const dist = (f) => readFileSync(new URL(`../packages/bundle/dist/${f}`, import.meta.url), 'utf8');
+const dist = (f) => readFileSync(new URL(`../packages/sweetamp/dist/${f}`, import.meta.url), 'utf8');
 const IIFE = dist('sweetamp.min.js');
 const UMD = dist('sweetamp.umd.js');
 const CSS = dist('sweetamp.css');

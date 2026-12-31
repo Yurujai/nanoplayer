@@ -1,15 +1,15 @@
-# @sweetamp/plugin-sign-language
+# sweetamp/sign-language
 
 Sign language interpreter controls for SweetAmp: show, hide, move and resize.
 
 ```bash
-npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-sign-language
+npm install sweetamp
 ```
 
 ```ts
-import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-sign-language';
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/sign-language';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the manifest has an interpreter. `plugins: { 'sign-language': false }` turns it off.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 ## What it does
 

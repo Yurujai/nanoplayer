@@ -1,15 +1,15 @@
-# @sweetamp/plugin-thumbnails
+# sweetamp/thumbnails
 
 Progress bar thumbnails for SweetAmp, from a WebVTT sprite file.
 
 ```bash
-npm install @sweetamp/core @sweetamp/ui @sweetamp/plugin-thumbnails
+npm install sweetamp
 ```
 
 ```ts
-import { create } from '@sweetamp/core';
-import { attachControls } from '@sweetamp/ui';
-import '@sweetamp/plugin-thumbnails';
+import { create } from 'sweetamp/core';
+import { attachControls } from 'sweetamp/ui';
+import 'sweetamp/thumbnails';
 
 const player = create('#player', { manifest: '/api/video/123' });
 attachControls(player);
@@ -17,7 +17,7 @@ attachControls(player);
 
 Importing it is enough: it switches on by itself when the manifest has `thumbnails`. `plugins: { thumbnails: false }` turns it off.
 
-Already included in [`@sweetamp/bundle`](../bundle/).
+Already included in [`sweetamp`](../sweetamp/).
 
 ## What it does
 

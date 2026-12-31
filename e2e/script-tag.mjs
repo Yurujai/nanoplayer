@@ -10,7 +10,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 
-const IIFE = new URL('../packages/bundle/dist/sweetamp.min.js', import.meta.url);
+const IIFE = new URL('../packages/sweetamp/dist/sweetamp.min.js', import.meta.url);
 const script = readFileSync(IIFE, 'utf8');
 // Stands in for the CDN: the same build, served locally so the check needs no network.
 const hlsBuild = readFileSync(createRequire(import.meta.url).resolve('hls.js/dist/hls.min.js'), 'utf8');

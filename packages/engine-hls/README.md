@@ -1,12 +1,16 @@
-# @sweetamp/engine-hls
+# sweetamp/hls
 
 HLS engine on top of [hls.js](https://github.com/video-dev/hls.js). It is the
 second `MediaEngine` implementation, and proof the abstraction holds: you
 register it and that is all, without touching the core.
 
+```bash
+npm install sweetamp
+```
+
 ```ts
-import { createPlayer, nativeEngineFactory } from '@sweetamp/core';
-import { enginesWithHls } from '@sweetamp/engine-hls';
+import { createPlayer, nativeEngineFactory } from 'sweetamp/core';
+import { enginesWithHls } from 'sweetamp/hls';
 
 createPlayer({
   container,
@@ -30,7 +34,7 @@ with not dragging the library along just in case.
 CDN's `window.Hls` for instance, build the factory with a loader:
 
 ```ts
-import { createHlsEngineFactory } from '@sweetamp/engine-hls';
+import { createHlsEngineFactory } from 'sweetamp/hls';
 
 const fromPage = createHlsEngineFactory(async () => window.Hls, {
   // Asked at each engine choice: false keeps it out, and the native engine plays.
@@ -38,7 +42,7 @@ const fromPage = createHlsEngineFactory(async () => window.Hls, {
 });
 ```
 
-That is what the `<script>` bundle does. It never mentions the package, so no
+That is what the `<script>` file does. It never mentions the package, so no
 `import('hls.js')` ends up in a build that could not resolve it.
 
 ## How it splits with the native engine

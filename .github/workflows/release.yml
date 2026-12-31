@@ -1,0 +1,71 @@
+name: Release
+
+# A tag such as v0.1.1 publishes that version to npm and opens its GitHub
+# release. npm trusts this workflow by its file name: renaming it breaks publishing.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      # Signs in to npm without a stored token.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # Accessibility and the browser checks run there, not here.
+      - name: CI must have passed for this commit
+        run: |
+          passed=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          if [ "$passed" -eq 0 ]; then
+            echo "::error::CI has not passed for $GITHUB_SHA. Wait for it, then run this again."
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      # No cache: what gets published must not depend on another run's files.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - run: node dist.mjs
+        working-directory: e2e
+      - name: Publish
+        run: node scripts/release.mjs --publish
+        env:
+          NOTES_FILE: ${{ runner.temp }}/notes.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: ${{ runner.temp }}/notes.md
+
+  github:
+    name: GitHub release
+    needs: npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: notes
+      - run: gh release view "$TAG" || gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

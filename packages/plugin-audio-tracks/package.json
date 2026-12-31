@@ -1,19 +1,14 @@
 {
   "name": "@sweetamp/plugin-audio-tracks",
   "version": "0.0.0",
+  "private": true,
   "description": "Audio track picker for SweetAmp: audio description and other languages.",
-  "keywords": ["video", "player", "html5-video", "audio-description", "audio-tracks", "multi-language"],
   "type": "module",
   "license": "Apache-2.0",
-  "author": "Pablo Ogando Ferreira",
-  "homepage": "https://sweetamp.com/",
-  "repository": { "type": "git", "url": "git+https://github.com/Yurujai/sweetamp.git", "directory": "packages/plugin-audio-tracks" },
-  "bugs": "https://github.com/Yurujai/sweetamp/issues",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
-  "files": ["dist", "NOTICE"],
-  "scripts": { "build": "vite build && tsc -p tsconfig.build.json", "typecheck": "tsc --noEmit" },
-  "dependencies": { "@sweetamp/core": "workspace:*" },
-  "devDependencies": { "vite": "^8.4.6" }
+  "exports": {".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"}},
+  "scripts": {"build": "vite build && tsc -p tsconfig.build.json", "typecheck": "tsc --noEmit"},
+  "dependencies": {"@sweetamp/core": "workspace:*"},
+  "devDependencies": {"vite": "^8.4.6"}
 }

@@ -1,0 +1,26 @@
+# Changelog
+
+Until 1.0, a minor version (0.2.0) may change
+the API and a patch (0.1.1) never does.
+
+## 0.1.0
+
+First release.
+
+- **Playback:** MP4, HLS through a lazily loaded hls.js, audio only, live with a
+  DVR window, trimming, and an intro and outro chained without a gap.
+- **Several videos in sync:** two streams, recorded or live, plus an optional sign
+  language interpreter, with layouts to arrange them.
+- **Accessible interface:** WCAG 2.1 AA and EN 301 549 checked in CI, usable
+  entirely from the keyboard and with screen readers, in English and Spanish and
+  open to any other language.
+- **Nothing downloaded until someone presses play,** and one player at a time
+  however many share the page.
+- **Plugins:** captions, chapters, transcript, thumbnails, quality, audio tracks,
+  picture in picture, media session, cast, resume, links to a moment, sign
+  language, H5P, analytics and xAPI. Playlists too.
+- **Two ways to install:** one npm package, `sweetamp`, whole or by parts, or one
+  file for a `<script>` tag.
+
+Not yet tried against real hardware or services: Chromecast and Apple TV, and
+xAPI with a production LRS.
