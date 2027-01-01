@@ -8,6 +8,7 @@ import {
   type QualityInfo,
 } from './engine.js';
 import type { Source, Stream } from './manifest.js';
+import { playerError } from './errors.js';
 import { MediaElementEngine, mediaElementError } from './media-element-engine.js';
 
 /** WebKit only (S2): TypeScript's DOM types leave it out. */
@@ -39,10 +40,19 @@ export class NativeEngine extends MediaElementEngine {
       s.type = source.type;
       el.appendChild(s);
     }
-    return this.#whenUsable(el).catch((pe) => {
+    // They are tried in order, so the last one failing means none is left.
+    // see docs/browser-quirks.md#source-error
+    const noneLeft = new Promise<never>((_, reject) => {
+      const fail = () => reject(playerError('engine/failed',
+        `No source of stream "${stream.id}" could be loaded: ${stream.sources.map((s) => s.src).join(', ')}`));
+      el.lastElementChild?.addEventListener('error', fail, { once: true });
+    });
+    // Also after attaching: iOS does not ask for the file until the first play().
+    noneLeft.catch((pe) => this.callbacks.onError?.(pe));
+    return Promise.race([noneLeft, this.#whenUsable(el).catch((pe) => {
       this.callbacks.onError?.(pe);
       throw pe;
-    });
+    })]);
   }
 
   /**

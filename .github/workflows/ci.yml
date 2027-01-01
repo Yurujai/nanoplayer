@@ -105,6 +105,11 @@ jobs:
         run: node script-tag.mjs
         working-directory: e2e
 
+      # A file that did not exist left the player loading forever.
+      - name: Videos that do not exist
+        run: node missing-video.mjs
+        working-directory: e2e
+
       # Changes used to go unannounced, or be said twice, and axe saw nothing wrong.
       - name: What screen readers are given to say
         run: node announcements.mjs

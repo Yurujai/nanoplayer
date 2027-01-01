@@ -25,6 +25,7 @@ change: Safari 26 already relaxed at least one of them.
 | [sync-profiles](#sync-profiles) | WebKit vs Blink | Same sync settings, different drift |
 | [live-currenttime-origin](#live-currenttime-origin) | All (live) | Live `currentTime` is not comparable between streams |
 | [live-segment-latency](#live-segment-latency) | All (live) | Too close to the edge starves with long segments |
+| [source-error](#source-error) | All | A missing file is not an error of the `<video>` |
 | [decoder-release](#decoder-release) | All | Removing a `<video>` does not free its decoder |
 | [decoder-limit](#decoder-limit) | All | About 17–18 videos can decode at once |
 | [first-frame-latency](#first-frame-latency) | All | A ready element still takes 250–430 ms to show a frame |
@@ -240,6 +241,22 @@ engine-less fallback is still 3 s.
 **Code.** `packages/core/src/live-edge.ts`, `packages/engine-hls/src/index.ts`.
 **Tests.** `packages/core/test/live-edge.test.ts`, `packages/core/test/player.test.ts`.
 **Revisit.** Never.
+
+## source-error
+
+**What happens.** When a `<video>` takes its files from `<source>` children and
+none loads (a 404, a corrupt file), the `<video>` fires no `error` and its
+`error` stays `null`. Each `<source>` fires its own, which does not bubble, and
+`play()` never settles. The player kept loading forever without a word.
+
+**What we do.** Listen to the last `<source>`: they are tried in order, so when
+it fails none is left. The browser does not say why, hence `engine/failed` and
+not a network error.
+
+**Code.** `packages/core/src/native-engine.ts`.
+**Tests.** `packages/core/test/native-engine.test.ts`, `e2e/missing-video.mjs`.
+**Evidence.** Chrome 159, Firefox 162 and WebKit 27.2.
+**Revisit.** Never: it is what the HTML standard says.
 
 ## decoder-release
 

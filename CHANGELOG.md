@@ -3,6 +3,12 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
+## Unreleased
+
+- **Missing videos:** when an MP4 does not exist or cannot be read, the player says
+  so and offers to try again. It used to keep loading forever. A missing intro is
+  skipped.
+
 ## 0.2.0
 
 Nothing to change when updating from 0.1.

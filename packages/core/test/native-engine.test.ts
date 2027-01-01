@@ -171,6 +171,33 @@ describe('NativeEngine · attach', () => {
     );
   });
 
+  it('rejects when no source can be loaded, which the element never reports', async () => {
+    // It used to load forever. see docs/browser-quirks.md#source-error
+    const onError = vi.fn();
+    const p = engine().attach(container, stream({
+      sources: [{ src: 'a.mp4', type: 'video/mp4' }, { src: 'b.mp4', type: 'video/mp4' }],
+    }), { callbacks: { onError } });
+    const [first, last] = video.querySelectorAll('source');
+    first!.dispatchEvent(new Event('error'));
+    await Promise.resolve();
+    expect(onError, 'there is still one to try').not.toHaveBeenCalled();
+
+    last!.dispatchEvent(new Event('error'));
+    await expect(p).rejects.toMatchObject({ code: 'engine/failed', retryable: true });
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError.mock.calls[0]![0].message).toContain('a.mp4, b.mp4');
+  });
+
+  it('reports it after attaching too, as on iOS, where play() is what loads', async () => {
+    const onError = vi.fn();
+    const p = engine().attach(container, stream(), { callbacks: { onError } });
+    video.simulateSuspend();
+    await p;
+    video.querySelector('source')!.dispatchEvent(new Event('error'));
+    await new Promise((r) => setTimeout(r));
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'engine/failed' }));
+  });
+
   it('does not allow attaching twice', async () => {
     const e = engine();
     const p = e.attach(container, stream());
