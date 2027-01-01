@@ -29,6 +29,8 @@ export class NativeEngine extends MediaElementEngine {
   readonly autoQuality = false;
 
   #sources: readonly Source[] = [];
+  /** A quality on its way, and how to leave things once it loads. */
+  #switching: { id: string; at: number; rate: number; playing: boolean } | null = null;
 
   protected prepare(el: HTMLVideoElement, stream: Stream, _options: AttachOptions): Promise<void> {
     el.preload = 'auto';
@@ -144,6 +146,7 @@ export class NativeEngine extends MediaElementEngine {
   }
 
   getQuality(): string | null {
+    if (this.#switching) return this.#switching.id;
     const el = this.element;
     if (!el?.currentSrc) return null;
     const playing = this.#qualitySources()
@@ -158,23 +161,52 @@ export class NativeEngine extends MediaElementEngine {
   /**
    * Another file means loading again, which resets position and rate: both are
    * restored once metadata arrives, and playback resumes if it was running.
-   * Setting `src` leaves the `<track>` children, the captions, in place.
+   * Setting `src` leaves the `<track>` children, the captions, in place. Another
+   * choice before it loads keeps what was to be restored, not the reset values
+   * (test: "two quick choices keep the position").
    */
   setQuality(id: string): void {
     const el = this.element;
     const target = this.#qualitySources().find(({ index }) => String(index) === id);
     if (!el || !target || this.getQuality() === id) return;
 
-    const at = el.currentTime;
-    const rate = el.playbackRate;
-    const wasPlaying = !el.paused;
-    el.addEventListener('loadedmetadata', () => {
-      try { el.currentTime = at; } catch { /* out of range: starts over */ }
-      el.playbackRate = rate;
-      if (wasPlaying) void el.play().catch(() => {});
-      this.callbacks.onQualities?.();
-    }, { once: true });
+    const waiting = this.#switching !== null;
+    this.#switching = {
+      ...(this.#switching ?? { at: el.currentTime, rate: el.playbackRate, playing: !el.paused }), id,
+    };
+    if (!waiting) el.addEventListener('loadedmetadata', this.#restore, { once: true });
     el.src = target.source.src;
+  }
+
+  readonly #restore = (): void => {
+    const el = this.element;
+    const state = this.#switching;
+    this.#switching = null;
+    if (!el || !state) return;
+    try { el.currentTime = state.at; } catch { /* out of range: starts over */ }
+    el.playbackRate = state.rate;
+    if (state.playing) void el.play().catch(() => {});
+    this.callbacks.onQualities?.();
+  };
+
+  override seek(seconds: number): void {
+    super.seek(seconds);
+    if (this.#switching && Number.isFinite(seconds) && seconds >= 0) this.#switching.at = seconds;
+  }
+
+  override async play(): Promise<void> {
+    if (this.#switching) this.#switching.playing = true;
+    return super.play();
+  }
+
+  override pause(): void {
+    if (this.#switching) this.#switching.playing = false;
+    super.pause();
+  }
+
+  protected override release(el: HTMLVideoElement): void {
+    el.removeEventListener('loadedmetadata', this.#restore);
+    this.#switching = null;
   }
 
   /**

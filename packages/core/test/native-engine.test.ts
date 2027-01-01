@@ -568,6 +568,38 @@ describe('NativeEngine · quality between MP4 sources', () => {
     expect(e.getQuality()).toBe('1');
   });
 
+  it('two quick choices keep the position', async () => {
+    const e = await attached();
+    await video.play();
+    video.currentTime = 42;
+    video.playbackRate = 1.5;
+    e.setQuality('1');
+    // What the browser does on a new `src`, before its metadata arrives.
+    video.currentTime = 0;
+    video.playbackRate = 1;
+    video.pause();
+    vi.mocked(video.play).mockClear();
+    e.setQuality('0');
+    expect(e.getQuality()).toBe('0');
+    video.simulateMetadata();
+    expect([video.currentTime, video.playbackRate]).toEqual([42, 1.5]);
+    expect(video.play).toHaveBeenCalledOnce();
+  });
+
+  it('pausing and seeking while it changes are respected', async () => {
+    const e = await attached();
+    await video.play();
+    video.currentTime = 42;
+    e.setQuality('1');
+    e.seek(50);
+    e.pause();
+    video.currentTime = 0;
+    vi.mocked(video.play).mockClear();
+    video.simulateMetadata();
+    expect(video.currentTime).toBe(50);
+    expect(video.play).not.toHaveBeenCalled();
+  });
+
   it('ignores a source the browser cannot play', async () => {
     const e = await attached();
     e.setQuality('2');
