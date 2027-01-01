@@ -209,7 +209,7 @@ players in several iframes stop coordinating with each other.
 
 ## Languages
 
-Spanish and English built in. **Adding another is configuration, not a fork:**
+English and Spanish built in. **Adding another is configuration, not a fork:**
 
 ```ts
 create('#player', {
@@ -225,7 +225,7 @@ create('#player', {
 });
 ```
 
-Whatever the new language does not cover falls back to the base catalogue, so a
+Whatever the new language does not cover falls back to English, so a
 half-done translation leaves the player usable instead of with blank buttons. A
 key that exists nowhere **is shown as is** (`ui.play`), because an empty gap
 does not say where to look.
@@ -234,8 +234,8 @@ It works the same for changing a single word, the most common case and the one
 that fits worst in a PR to the project:
 
 ```ts
-create('#player', { manifest, strings: {
-  es: { 'ui.layout.presentation': 'Pizarra' },
+create('#player', { manifest, lang: 'en', strings: {
+  en: { 'ui.layout.presentation': 'Whiteboard' },
 } });
 ```
 
@@ -244,8 +244,8 @@ plugins inherit it. `attachControls(player, { lang })` exists only for the rare
 case where the bar must speak a different one.
 
 When nothing is given, the language of the document containing the player
-(`<html lang>`) is used, and `es` if it declares none. An `es-MX` gets the `es`
-catalogue.
+(`<html lang>`) is used: an `es-MX` page gets the `es` catalogue. English if it
+declares none, or one that is neither built in nor in your `strings`.
 
 ### Keys
 
@@ -272,8 +272,8 @@ goes first (`% 35`) and in Spanish it is separated by a space.
 
 ### Adding a language to the project
 
-One more object in `packages/ui/src/strings.ts`, with the same keys as the base
-language. Nothing else needs touching.
+One more object in `packages/ui/src/strings.ts`, with the same keys as English,
+the base language. Nothing else needs touching.
 
 **CI checks that the translation is complete**, against the base language, so a
 new language is covered without touching the test. It fails if:

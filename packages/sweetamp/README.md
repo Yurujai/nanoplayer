@@ -168,7 +168,7 @@ hls.js plays the stream, and the file contains none of it.
 
 ## Languages
 
-Spanish and English out of the box; the rest is configuration:
+English and Spanish out of the box; the rest is configuration:
 
 ```js
 SweetAmp.create('#player', { manifest, lang: 'eu', strings: {

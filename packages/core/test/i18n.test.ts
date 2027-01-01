@@ -21,8 +21,10 @@ describe('StringRegistry', () => {
 
   it('falls back to the base language when there is no catalogue', () => {
     const r = registry();
+    r.register('en', { 'ui.play': 'Play' });
     r.register('es', { 'ui.play': 'Reproducir' });
-    expect(r.translator('fr')('ui.play')).toBe('Reproducir');
+    expect(r.translator('fr')('ui.play')).toBe('Play');
+    expect(r.translator('fr').lang, 'times in the same language as the words').toBe('en');
   });
 
   it('returns the key if missing, instead of a blank', () => {
@@ -50,11 +52,12 @@ describe('StringRegistry', () => {
 
   it('allows adding a whole language without touching the code', () => {
     const r = registry();
-    r.register('es', { 'ui.play': 'Reproducir', 'ui.pause': 'Pausar' });
+    r.register('en', { 'ui.play': 'Play', 'ui.pause': 'Pause' });
     const t = r.translator('eu', { eu: { 'ui.play': 'Erreproduzitu' } });
     expect(t('ui.play')).toBe('Erreproduzitu');
     // What the new language lacks falls back to the base.
-    expect(t('ui.pause')).toBe('Pausar');
+    expect(t('ui.pause')).toBe('Pause');
+    expect(t.lang, 'times and percentages too').toBe('eu');
   });
 
   it('interpolates variables', () => {
@@ -74,20 +77,21 @@ describe('StringRegistry', () => {
     // Packages register on import, maybe after the player is built: a `lang`
     // computed early would stick to the fallback and spoken times would disagree.
     const r = registry();
-    r.register('es', { 'ui.play': 'Reproducir' });
-    const t = r.translator('en');
-    expect(t.lang).toBe('es');
-    expect(t('ui.play')).toBe('Reproducir');
-
     r.register('en', { 'ui.play': 'Play' });
+    const t = r.translator('es');
     expect(t.lang).toBe('en');
     expect(t('ui.play')).toBe('Play');
+
+    r.register('es', { 'ui.play': 'Reproducir' });
+    expect(t.lang).toBe('es');
+    expect(t('ui.play')).toBe('Reproducir');
   });
 
   it('with no requested language, uses the base', () => {
     const r = registry();
+    r.register('en', { 'ui.play': 'Play' });
     r.register('es', { 'ui.play': 'Reproducir' });
-    expect(r.translator('')('ui.play')).toBe('Reproducir');
+    expect(r.translator('')('ui.play')).toBe('Play');
   });
 
   it('keeps track of registered languages', () => {

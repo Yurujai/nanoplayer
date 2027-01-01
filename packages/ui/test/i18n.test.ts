@@ -31,9 +31,9 @@ const labels = () => [...host.querySelectorAll('button')]
 
 describe('UI language', () => {
   it('uses the document language when nothing is said', () => {
-    document.documentElement.lang = 'en';
+    document.documentElement.lang = 'es-MX';
     attachControls(player());
-    expect(labels()).toContain('Play');
+    expect(labels()).toContain('Reproducir');
   });
 
   it("the player's language wins over the document's", () => {
@@ -44,8 +44,13 @@ describe('UI language', () => {
 
   it('falls back to the base language for an unknown one instead of going blank', () => {
     attachControls(player({ lang: 'is' }));
-    expect(labels()).toContain('Reproducir');
+    expect(labels()).toContain('Play');
     expect(labels().every((e) => e && e.length > 0)).toBe(true);
+  });
+
+  it('a page that does not say its language gets English', () => {
+    attachControls(player());
+    expect(labels()).toContain('Play');
   });
 });
 
@@ -75,10 +80,10 @@ describe('custom strings', () => {
   });
 
   it('changes a single word and leaves the rest', () => {
-    attachControls(player({ strings: { es: { 'ui.play': 'Dale al play' } } }));
+    attachControls(player({ strings: { en: { 'ui.play': 'Roll it' } } }));
     const l = labels();
-    expect(l).toContain('Dale al play');
-    expect(l).toContain('Silenciar');
+    expect(l).toContain('Roll it');
+    expect(l).toContain('Mute');
   });
 
   it('the bar can speak a different language than the player', () => {

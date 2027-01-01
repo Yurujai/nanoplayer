@@ -4,6 +4,8 @@
  * so every language gets correct plurals, conjunctions and percent placement.
  */
 
+import { BASE_LANGUAGE } from './i18n.js';
+
 function hoursMinutesSeconds(seconds: number): { h: number; m: number; s: number } {
   const total = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
   return { h: Math.floor(total / 3600), m: Math.floor((total % 3600) / 60), s: total % 60 };
@@ -17,7 +19,7 @@ export function formatTime(seconds: number): string {
 }
 
 /** `1 hour, 5 minutes and 3 seconds`, for `aria-valuetext`. */
-export function spokenTime(seconds: number, lang = 'es'): string {
+export function spokenTime(seconds: number, lang: string = BASE_LANGUAGE): string {
   const { h, m, s } = hoursMinutesSeconds(seconds);
 
   const unit = (value: number, unit: 'hour' | 'minute' | 'second') =>
@@ -32,7 +34,7 @@ export function spokenTime(seconds: number, lang = 'es'): string {
 }
 
 /** `35 %` for the volume. Spacing and sign position depend on the language. */
-export function formatPercent(value: number, lang = 'es'): string {
+export function formatPercent(value: number, lang: string = BASE_LANGUAGE): string {
   const clamped = Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
   return new Intl.NumberFormat(lang, { style: 'percent' }).format(clamped);
 }

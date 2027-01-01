@@ -84,9 +84,9 @@ async function mount(manifest: Manifest, ladders: Parameters<typeof enginesWith>
 describe('quality plugin', () => {
   it('offers Auto first, saying what it picked, then the heights tallest first', async () => {
     const { panel } = await mount(single, { cam: { qualities: HLS_LADDER, auto: true } });
-    expect(panel()?.label).toBe('Calidad');
+    expect(panel()?.label).toBe('Quality');
     expect(panel()?.options.map((o) => o.label))
-      .toEqual(['Automática (360p)', '1080p', '720p', '360p']);
+      .toEqual(['Auto (360p)', '1080p', '720p', '360p']);
     expect(panel()?.getValue()).toBe(AUTO_QUALITY);
   });
 
@@ -98,7 +98,7 @@ describe('quality plugin', () => {
     expect(panel()!.getValue()).toBe('2');
     panel()!.onSelect(AUTO_QUALITY);
     engines.state['cam']!.playing = '1';
-    expect(panel()!.options[0]!.label).toBe('Automática (720p)');
+    expect(panel()!.options[0]!.label).toBe('Auto (720p)');
     expect(panel(), 'the same panel: rebuilding it would throw out a viewer inside').toBe(first);
   });
 

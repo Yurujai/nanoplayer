@@ -111,14 +111,14 @@ describe('picture-in-picture plugin', () => {
   it('floats the master video and the label turns into closing it', async () => {
     const { request } = browserWithPip();
     const { player, label, press, refresh } = await mount();
-    expect(label()).toBe('Abrir en una ventana flotante');
+    expect(label()).toBe('Open in a floating window');
     await press();
     expect(request.mock.contexts[0]).toBe(player.master?.element);
     expect(refresh, 'repaints when the browser says it floats').toHaveBeenCalled();
-    expect(label()).toBe('Cerrar la ventana flotante');
+    expect(label()).toBe('Close the floating window');
     await press();
     expect(document.exitPictureInPicture).toHaveBeenCalled();
-    expect(label()).toBe('Abrir en una ventana flotante');
+    expect(label()).toBe('Open in a floating window');
   });
 
   it('floats the slides when the layout shows only them', async () => {
@@ -134,6 +134,6 @@ describe('picture-in-picture plugin', () => {
     request.mockRejectedValueOnce(new DOMException('No metadata yet', 'InvalidStateError'));
     const { label, press } = await mount();
     await press();
-    expect(label()).toBe('Abrir en una ventana flotante');
+    expect(label()).toBe('Open in a floating window');
   });
 });

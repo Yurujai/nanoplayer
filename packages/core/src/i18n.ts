@@ -21,8 +21,8 @@ export interface Translate {
   readonly lang: string;
 }
 
-/** The language to fall back to. */
-export const BASE_LANGUAGE = 'es';
+/** For a page that does not say its language, or says one without a catalogue. */
+export const BASE_LANGUAGE = 'en';
 
 /** `es-MX` is also served by an `es` catalogue. */
 function candidates(lang: string): string[] {
@@ -93,7 +93,7 @@ export class StringRegistry {
     // Resolved on read: packages may register after the translator is created,
     // and a precomputed value would stick to the fallback language.
     Object.defineProperty(t, 'lang', {
-      get: () => order.find((l) => this.#catalogues.has(l)) ?? order[0] ?? BASE_LANGUAGE,
+      get: () => order.find((l) => own?.has(l) || this.#catalogues.has(l)) ?? order[0] ?? BASE_LANGUAGE,
       enumerable: true,
     });
     return t as Translate;

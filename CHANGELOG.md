@@ -3,6 +3,17 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
+## Unreleased
+
+When updating from 0.3: if your page is in Spanish and does not say so, add
+`<html lang="es">` or pass `lang: 'es'`. If it already does, nothing changes.
+
+- **English by default:** a page that does not say its language, or is in one the
+  player does not have, now gets the player in English instead of Spanish. Spanish
+  is still built in.
+- **Your own languages:** times and percentages are now said in the language you
+  add with `strings`, like the rest.
+
 ## 0.3.2
 
 Update if your titles, chapters or subtitle names are written by other people.

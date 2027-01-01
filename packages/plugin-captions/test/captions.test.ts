@@ -121,7 +121,7 @@ describe('caption style', () => {
     expect(ui.group().panels.map((p) => p.id))
       .toEqual(['size', 'color', 'background', 'opacity', 'font', 'edge']);
     expect(ui.group().onReset).toBeTypeOf('function');
-    expect(ui.choice('color').options.map((o) => o.label)).toContain('Amarillo');
+    expect(ui.choice('color').options.map((o) => o.label)).toContain('Yellow');
   });
 
   it('applies a choice to the captions layer', async () => {
@@ -234,8 +234,8 @@ describe('text descriptions', () => {
   it('have a panel of their own that says who they are for', async () => {
     const { panel } = await mountWith(withDescriptions);
     const descriptions = panel('descriptions')!;
-    expect(descriptions.label).toBe('Descripciones (lector de pantalla)');
-    expect(descriptions.options.map((o) => o.label)).toEqual(['Desactivados', 'English descriptions']);
+    expect(descriptions.label).toBe('Descriptions (screen reader)');
+    expect(descriptions.options.map((o) => o.label)).toEqual(['Off', 'English descriptions']);
     expect(descriptions.getValue()).toBe('__off__');
   });
 

@@ -71,7 +71,7 @@ describe('audio tracks plugin', () => {
     const { panel } = await mount([SPANISH, DESCRIBED, ENGLISH]);
     expect(panel()?.label).toBe('Audio');
     expect(panel()?.options.map((o) => o.label))
-      .toEqual(['español', 'español (audiodescripción)', 'English (original)']);
+      .toEqual(['español', 'español (audio description)', 'English (original)']);
     expect(panel()?.getValue()).toBe('0');
   });
 

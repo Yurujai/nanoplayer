@@ -102,7 +102,7 @@ describe('resume plugin', () => {
     expect(overlays).toHaveLength(0);
     player.bus.emit('play', { at: 750 });
     const notice = overlays[0]!.querySelector('[role="status"]')!;
-    expect(notice.textContent).toBe('Continuando desde 12:30');
+    expect(notice.textContent).toBe('Resuming from 12:30');
   });
 
   it('a finished lecture starts over next time', async () => {
