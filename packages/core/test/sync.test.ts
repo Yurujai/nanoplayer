@@ -3,7 +3,7 @@ import type { CoreEvents } from '../src/core-events.js';
 import type { MediaEngine } from '../src/engine.js';
 import { EventBus } from '../src/events.js';
 import {
-  SYNC_PROFILES, Synchronizer, detectProfile,
+  SYNC_PROFILES, Synchronizer, defaultScheduler, detectProfile,
   type Scheduler, type SyncProfile,
 } from '../src/sync.js';
 
@@ -500,5 +500,44 @@ describe('Synchronizer · a video shorter than the master', () => {
     slave._set(10);
     sync().tick();
     expect(slave.paused, 'held back while another loads').toBe(true);
+  });
+});
+
+describe('defaultScheduler', () => {
+  const lossy = (paused: boolean) => {
+    vi.useFakeTimers();
+    const frames: Array<() => void> = [];
+    const video = {
+      paused,
+      requestVideoFrameCallback: (f: () => void) => frames.push(f),
+      cancelVideoFrameCallback: vi.fn(),
+    };
+    const tick = vi.fn();
+    const s = defaultScheduler(video as never);
+    s.start(tick);
+    return { video, frames, tick, s };
+  };
+
+  it('goes on when the browser loses a frame callback', () => {
+    const { frames, tick, s } = lossy(false);
+    expect(tick).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(300);
+    expect(tick).toHaveBeenCalledTimes(2);
+    frames.at(-1)!();
+    expect(tick, 'and frames drive it again').toHaveBeenCalledTimes(3);
+    s.stop();
+    vi.advanceTimersByTime(2000);
+    expect(tick).toHaveBeenCalledTimes(3);
+    vi.useRealTimers();
+  });
+
+  it('a paused video has no frames to lose', () => {
+    const { video, tick } = lossy(true);
+    vi.advanceTimersByTime(1000);
+    expect(tick).toHaveBeenCalledTimes(1);
+    video.paused = false;
+    vi.advanceTimersByTime(300);
+    expect(tick).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
   });
 });

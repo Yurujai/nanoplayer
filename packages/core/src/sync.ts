@@ -53,6 +53,9 @@ export function detectProfile(): SyncProfileName {
 /** No measuring after a hard seek, in ms, while the position settles. */
 const SEEK_COOLDOWN_MS = 700;
 
+/** Without a frame for this long while playing, the callback is taken as lost. */
+const LOST_FRAME_MS = 250;
+
 /** The same after aligning everything, which moves more pieces. */
 const ALIGN_COOLDOWN_MS = 1200;
 
@@ -113,27 +116,44 @@ export interface Scheduler {
 /**
  * `requestVideoFrameCallback` when available: it fires on actual frame
  * presentation. `requestAnimationFrame` otherwise.
+ *
+ * In WebKit the callback sometimes never came, seen right after a pause and a
+ * resume, and the loop stopped for good with both videos playing (test:
+ * "goes on when the browser loses a frame callback"). Hence the timer.
  */
 export function defaultScheduler(video: HTMLVideoElement | null): Scheduler {
   let running = false;
   let handle = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const withRvfc = video !== null && 'requestVideoFrameCallback' in video;
 
   return {
     start(tick) {
       running = true;
       const step = () => {
+        clearTimeout(timer);
         if (!running) return;
         tick();
-        if (!running) return;
-        handle = withRvfc
-          ? (video as HTMLVideoElement).requestVideoFrameCallback(step)
-          : requestAnimationFrame(step);
+        if (running) next();
+      };
+      const next = () => {
+        if (!withRvfc) {
+          handle = requestAnimationFrame(step);
+          return;
+        }
+        const v = video as HTMLVideoElement;
+        handle = v.requestVideoFrameCallback(step);
+        timer = setTimeout(() => {
+          v.cancelVideoFrameCallback?.(handle);
+          if (v.paused) next();
+          else step();
+        }, LOST_FRAME_MS);
       };
       step();
     },
     stop() {
       running = false;
+      clearTimeout(timer);
       if (!handle) return;
       if (withRvfc) (video as HTMLVideoElement).cancelVideoFrameCallback?.(handle);
       else cancelAnimationFrame(handle);

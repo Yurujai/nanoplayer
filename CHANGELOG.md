@@ -13,6 +13,8 @@ Update if your titles, chapters or subtitle names are written by other people.
   first thing pressed.
 - **Videos of different lengths:** slides that end before the camera stay on their
   last frame, without stuttering or starting over; longer ones stop with it.
+- **Back in step, in Safari:** a video that came back with "Try again" could still,
+  now and then, be left uncorrected.
 - **Pause:** it now works while the video is loading or waiting for data, and the
   button says so.
 - **HLS:** a piece that never arrives shows the error and "Try again". It used to
