@@ -51,9 +51,15 @@ const CONTROL_KEYS = new Set([
 ]);
 
 const isControl = (el: EventTarget | null) => el instanceof HTMLInputElement
-  || el instanceof HTMLButtonElement
+  || el instanceof HTMLButtonElement;
+
+const NOT_TYPED = new Set(['range', 'button', 'checkbox', 'radio', 'submit', 'reset']);
+
+/** Somewhere letters are written, as in a plugin's own form over the video. */
+const isTyping = (el: EventTarget | null) => (el instanceof HTMLInputElement && !NOT_TYPED.has(el.type))
   || el instanceof HTMLSelectElement
-  || el instanceof HTMLTextAreaElement;
+  || el instanceof HTMLTextAreaElement
+  || (el instanceof HTMLElement && el.isContentEditable);
 
 /**
  * Player keyboard shortcuts, as one table: a shortcut that moves the position
@@ -91,6 +97,7 @@ export class KeyboardShortcuts {
   }
 
   handle(ev: KeyboardEvent): void {
+    if (isTyping(ev.target)) return;
     if (isControl(ev.target) && CONTROL_KEYS.has(ev.key)) return;
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
     if (this.actions.isMenuOpen()) return;

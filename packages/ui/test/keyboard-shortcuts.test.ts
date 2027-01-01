@@ -60,3 +60,31 @@ describe('KeyboardShortcuts · help', () => {
     expect(missing).toEqual([]);
   });
 });
+
+describe('KeyboardShortcuts · typing', () => {
+  const pressOn = (target: HTMLElement, key: string) => {
+    const { player, actions } = setup('main');
+    const ev = new KeyboardEvent('keydown', { key, cancelable: true });
+    Object.defineProperty(ev, 'target', { value: target });
+    new KeyboardShortcuts(player, actions).handle(ev);
+    return { player, actions, ev };
+  };
+
+  it.each(['input', 'textarea', 'select'])('no shortcut steals a letter from a %s', (tag) => {
+    for (const key of ['m', 'f', 'k', 'j', '5', '?']) {
+      const { player, actions, ev } = pressOn(document.createElement(tag), key);
+      expect(actions.toggleMute).not.toHaveBeenCalled();
+      expect(actions.toggleFullscreen).not.toHaveBeenCalled();
+      expect(actions.togglePlay).not.toHaveBeenCalled();
+      expect(actions.showHelp).not.toHaveBeenCalled();
+      expect(player.seek).not.toHaveBeenCalled();
+      expect(ev.defaultPrevented).toBe(false);
+    }
+  });
+
+  it('the sliders are not for typing: letters still work there', () => {
+    const range = document.createElement('input');
+    range.type = 'range';
+    expect(pressOn(range, 'm').actions.toggleMute).toHaveBeenCalled();
+  });
+});

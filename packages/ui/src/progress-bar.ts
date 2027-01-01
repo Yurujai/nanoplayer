@@ -92,6 +92,16 @@ export class ProgressBar {
     // `input` while dragging, `change` on release: seeking on every pixel would
     // be a storm of seeks.
     this.#listeners.on(this.#range, 'pointerdown', () => { this.#dragging = true; });
+    // Pressed and let go without moving, there is no `change` to end the drag,
+    // and the bar stayed frozen (test: "a press that moves nothing").
+    const release = () => {
+      if (!this.#dragging || this.#target !== null) return;
+      this.#dragging = false;
+      this.render();
+    };
+    for (const type of ['pointerup', 'pointercancel']) {
+      this.#listeners.on(doc, type, () => { setTimeout(release); }, true);
+    }
     this.#listeners.on(this.#range, 'input', () => this.#preview());
     this.#listeners.on(this.#range, 'change', () => this.#commit());
     this.#listeners.on(this.#range, 'keydown', () => { this.#dragging = false; });
@@ -149,7 +159,7 @@ export class ProgressBar {
 
     const buffered = p.master?.buffered;
     if (buffered && buffered.length > 0 && d > 0) {
-      const end = buffered.end(buffered.length - 1);
+      const end = p.toVisibleTime(buffered.end(buffered.length - 1));
       this.#range.style.setProperty('--sa-buffered', `${Math.min(100, (end / d) * 100)}%`);
     }
   }

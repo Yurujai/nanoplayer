@@ -140,3 +140,33 @@ describe('progress bar · one step from the keyboard or a screen reader', () => 
     expect(onDrag).toHaveBeenCalledOnce();
   });
 });
+
+describe('progress bar · filled', () => {
+  const buffered = { length: 1, start: () => 0, end: () => 20 };
+  const mount = (over: object) => {
+    let now = 0;
+    const p = {
+      duration: 30, get currentTime() { return now; }, phase: 'main', manifest: { id: 'x', streams: [] },
+      toVisibleTime: (s: number) => s - 8, toMediaTime: (s: number) => s + 8, master: { buffered }, ...over,
+    } as unknown as Player;
+    const progress = new ProgressBar(document, p, t, () => {});
+    document.body.appendChild(progress.row);
+    return { progress, range: progress.row.querySelector<HTMLInputElement>('input')!, to: (s: number) => { now = s; } };
+  };
+
+  it('a press that moves nothing leaves it running', async () => {
+    const { progress, range, to } = mount({});
+    range.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 5));
+    to(15);
+    progress.render();
+    expect(Number(range.value)).toBeCloseTo(0.5);
+  });
+
+  it('with a trim, what is loaded counts from the trim', () => {
+    const { progress } = mount({});
+    progress.render();
+    expect(progress.row.innerHTML).toMatch(/40%|0\.4\b/);
+  });
+});
