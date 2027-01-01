@@ -86,6 +86,15 @@ describe('resume plugin', () => {
     expect(again.player.resumeAt).toBe(130);
   });
 
+  it('resumes too when play is the first thing asked', async () => {
+    localPositionStore.save('lecture-7', { time: 130, duration: 600 });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const player = create(host, { manifest: lecture, engines, registry: false });
+    await player.attach();
+    expect(player.resumeAt).toBe(130);
+  });
+
   it('says where it continues from, once playback starts', async () => {
     localPositionStore.save('lecture-7', { time: 750, duration: 3600 });
     const { player, overlays } = await mount();

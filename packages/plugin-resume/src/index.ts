@@ -137,17 +137,19 @@ class Resume implements PluginImpl {
     // already chosen wins over a remembered one. A store answering later still
     // applies, unless the viewer already pressed play or seeked.
     let saved: SavedPosition | null = null;
-    let attaching = false;
+    let attaching = player.state === 'attaching';
     const apply = () => {
       if (started || resumedFrom !== null || !shouldResume(saved)) return;
       if (player.resumeAt > 0) return;
       resumedFrom = saved.time;
       player.seek(saved.time);
     };
-    void Promise.resolve()
-      .then(() => store.load(id))
-      .then((answer) => { saved = answer; if (attaching) apply(); })
-      .catch(() => {});
+    const answered = (answer: SavedPosition | null) => { saved = answer; if (attaching) apply(); };
+    // At once when it can: playing right away does not wait for a later turn.
+    quietly(() => {
+      const answer = store.load(id);
+      return answer instanceof Promise ? answer.then(answered) : answered(answer);
+    });
     this.#unsubscribe.push(player.on('engine:attach:start', () => { attaching = true; apply(); }));
 
     this.#unsubscribe.push(

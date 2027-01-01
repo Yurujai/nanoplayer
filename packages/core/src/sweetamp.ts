@@ -103,7 +103,10 @@ export function create(
 
   // Plugins activate once there is a manifest: their conditions depend on it.
   player.on('manifest:resolve:ok', ({ manifest }) => {
-    void plugins.activate(player, config.plugins ?? {}, manifest);
+    const report = (what: string, error: unknown) => console.error(`[sweetamp] ${what}:`, error);
+    plugins.activate(player, config.plugins ?? {}, manifest).then(({ failed }) => {
+      for (const { id, error } of failed) report(`plugin "${id}" could not start`, error);
+    }, (error) => report('the plugins could not start', error));
   });
 
   if (config.loop) {

@@ -210,3 +210,18 @@ describe('SweetAmp.create · attaching streams', () => {
     expect(p.state).toBe('attached');
   });
 });
+
+describe('SweetAmp.create · a plugin that fails', () => {
+  it('is said in the console, and the player goes on', async () => {
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('boom');
+    const { plugins } = await import('../src/sweetamp.js');
+    plugins.register({ id: 'broken', load: () => ({ activate: () => { throw error; }, deactivate() {} }) });
+    const p = create('#p', { manifest: MANIFEST as never, engines: [fakeEngine], plugins: { broken: {} } });
+    await p.play();
+    expect(said).toHaveBeenCalledWith('[sweetamp] plugin "broken" could not start:', error);
+    expect(p.paused).toBe(false);
+    p.destroy();
+    said.mockRestore();
+  });
+});

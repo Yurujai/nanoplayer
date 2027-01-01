@@ -250,3 +250,25 @@ describe('registration and activation', () => {
     expect(r.active).toEqual([]);
   });
 });
+
+describe('PluginRegistry · in time', () => {
+  it('activates what is ready in the same turn: playback does not wait', () => {
+    const trace: string[] = [];
+    const r = new PluginRegistry();
+    r.register(plug('a', {}, trace));
+    r.register(plug('b', { dependsOn: ['a'] }, trace));
+    void r.activate(player, { a: {}, b: {} }, MANIFEST);
+    expect(trace).toEqual(['activate:a', 'activate:b']);
+  });
+
+  it('does not activate on a player destroyed while it loaded', async () => {
+    const trace: string[] = [];
+    const late = plug('late', {}, trace);
+    const r = new PluginRegistry();
+    r.register({ ...late, load: async () => late.load() });
+    const done = r.activate(player, { late: {} }, MANIFEST);
+    player.destroy();
+    await done;
+    expect(trace).toEqual([]);
+  });
+});

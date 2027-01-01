@@ -153,6 +153,9 @@ export class PluginRegistry {
   /**
    * Loads and activates what applies. A failing plugin does not stop the others;
    * the failure is returned, not swallowed.
+   *
+   * It waits only for what is asynchronous: playback goes on meanwhile, and a
+   * plugin a few turns late missed `engine:attach:start` (test: "in the same turn").
    */
   async activate(
     player: Player,
@@ -189,8 +192,12 @@ export class PluginRegistry {
             else player.bus.once('ui:ready', () => { if (player.ui) fn(player.ui); });
           },
         };
-        const impl = await m.load();
-        await impl.activate(ctx);
+        const loaded = m.load();
+        const impl = loaded instanceof Promise ? await loaded : loaded;
+        // Destroyed while it loaded: nobody would deactivate it.
+        if (player.state === 'destroyed') break;
+        const activating = impl.activate(ctx);
+        if (activating instanceof Promise) await activating;
         active.set(m.id, { impl, ctx });
         result.activated.push(m.id);
       } catch (error) {
