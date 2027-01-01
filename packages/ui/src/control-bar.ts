@@ -18,9 +18,10 @@ import { ErrorDisplay } from './error-display.js';
 import { FullscreenButton } from './fullscreen-button.js';
 import { ICONS } from './icons.js';
 import { KeyboardShortcuts } from './keyboard-shortcuts.js';
-import { applyLayout, layoutsFor, type LayoutDef, type LayoutId } from './layouts.js';
+import { applyLayout, currentLayout, layoutsFor, type LayoutDef, type LayoutId } from './layouts.js';
 import { LiveNotices } from './live-notices.js';
 import { LoadingIndicator } from './loading-indicator.js';
+import { PIP_CORNERS, pipCorner, type PipCorner } from './pip-corner.js';
 import { PluginControls } from './plugin-controls.js';
 import { Poster } from './poster.js';
 import { ProgressBar } from './progress-bar.js';
@@ -50,6 +51,8 @@ export interface ControlBarOptions {
    * it the player is as wide as its container and as tall as the video.
    */
   aspectRatio?: string;
+  /** Where the small video of picture in picture starts; viewers can move it. */
+  pipCorner?: PipCorner;
 }
 
 /** `'16:9'` or `'16/9'` to CSS's `16 / 9`; anything else is ignored. */
@@ -68,6 +71,7 @@ export class ControlBar implements UiSlots {
   readonly #root: HTMLElement;
   readonly #t: Translate;
   readonly #listeners = new Listeners();
+  readonly #pipCorner: PipCorner | undefined;
 
   #bar!: HTMLElement;
   #stage!: HTMLElement;
@@ -90,7 +94,6 @@ export class ControlBar implements UiSlots {
   #poster: Poster | null = null;
   #resizeObserver: ResizeObserver | null = null;
   #panels: HTMLElement[] = [];
-  #layout: LayoutId = 'side-by-side';
   #destroyed = false;
 
   constructor(player: Player, options: ControlBarOptions = {}) {
@@ -99,6 +102,7 @@ export class ControlBar implements UiSlots {
     this.#t = (options.lang || options.strings)
       ? strings.translator(options.lang ?? player.lang, options.strings)
       : player.t;
+    this.#pipCorner = options.pipCorner;
     this.#autoHide = new AutoHide(this.#root, options.hideAfterMs ?? 2500,
       () => !this.#player.paused && !this.#menu.isOpen);
 
@@ -290,18 +294,31 @@ export class ControlBar implements UiSlots {
   }
 
   #addLayoutPanel(layouts: LayoutDef[]): void {
-    applyLayout(this.#root, this.#layout);
+    applyLayout(this.#root, 'side-by-side');
     this.#menu.addPanel({
       id: 'layout',
       label: this.#t('ui.layout.label'),
       priority: 20,
       options: layouts.map((l) => ({ value: l.id, label: l.label })),
-      getValue: () => this.#layout,
+      getValue: () => currentLayout(this.#root),
       onSelect: (v) => {
-        this.#layout = v as LayoutId;
-        applyLayout(this.#root, this.#layout);
-        this.#player.bus.emit('layout:change', { layout: this.#layout });
+        applyLayout(this.#root, v as LayoutId);
+        this.#player.bus.emit('layout:change', { layout: v });
       },
+    });
+
+    // The stylesheet places the small video from this.
+    const place = () => { this.#root.dataset['pipCorner'] = pipCorner.get(this.#pipCorner); };
+    place();
+    this.#listeners.add(pipCorner.subscribe(place));
+    this.#menu.addPanel({
+      id: 'pip-corner',
+      label: this.#t('ui.layout.corner'),
+      priority: 21,
+      options: PIP_CORNERS.map((c) => ({ value: c, label: this.#t(`ui.layout.corner.${c}`) })),
+      getValue: () => pipCorner.get(this.#pipCorner),
+      onSelect: (v) => pipCorner.set(v as PipCorner),
+      isAvailable: () => currentLayout(this.#root) === 'pip',
     });
   }
 
@@ -486,6 +503,7 @@ export class ControlBar implements UiSlots {
     this.#stage.remove();
     this.#root.classList.remove('sa', 'sa--ratio');
     this.#root.style.removeProperty('aspect-ratio');
+    delete this.#root.dataset['pipCorner'];
     this.#root.removeAttribute('role');
     this.#root.removeAttribute('aria-label');
   }

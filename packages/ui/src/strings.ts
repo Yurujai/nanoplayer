@@ -84,6 +84,11 @@ strings.register('es', {
   'ui.layout.presenter': 'Solo ponente',
   'ui.layout.presentation': 'Solo presentación',
   'ui.layout.pip': 'Imagen en imagen',
+  'ui.layout.corner': 'Posición del vídeo pequeño',
+  'ui.layout.corner.bottom-right': 'Abajo a la derecha',
+  'ui.layout.corner.bottom-left': 'Abajo a la izquierda',
+  'ui.layout.corner.top-right': 'Arriba a la derecha',
+  'ui.layout.corner.top-left': 'Arriba a la izquierda',
 });
 
 strings.register('en', {
@@ -165,4 +170,9 @@ strings.register('en', {
   'ui.layout.presenter': 'Presenter only',
   'ui.layout.presentation': 'Presentation only',
   'ui.layout.pip': 'Picture in picture',
+  'ui.layout.corner': 'Small video position',
+  'ui.layout.corner.bottom-right': 'Bottom right',
+  'ui.layout.corner.bottom-left': 'Bottom left',
+  'ui.layout.corner.top-right': 'Top right',
+  'ui.layout.corner.top-left': 'Top left',
 });

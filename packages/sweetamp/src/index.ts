@@ -142,7 +142,7 @@ export {
 
 export type {
   ControlBarOptions, SettingsAction, SettingsChoicePanel, SettingsGroupPanel, SettingsOption, SettingsPanel,
-  LayoutDef, LayoutId,
+  LayoutDef, LayoutId, PipCorner,
 } from '@sweetamp/ui';
 
 export {

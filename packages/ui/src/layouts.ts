@@ -11,21 +11,22 @@ export interface LayoutDef {
   label: string;
 }
 
+const LAYOUTS: readonly LayoutId[] = ['side-by-side', 'pip', 'presenter', 'presentation'];
+
 /** Every layout arranges two streams: with one there is nothing to choose. */
 const MIN_STREAMS = 2;
 
 export function layoutsFor(streamCount: number, t: Translate): LayoutDef[] {
   if (streamCount < MIN_STREAMS) return [];
-  return (['side-by-side', 'pip', 'presenter', 'presentation'] as const)
-    .map((id) => ({ id, label: t(`ui.layout.${id}`) }));
+  return LAYOUTS.map((id) => ({ id, label: t(`ui.layout.${id}`) }));
 }
 
-const LAYOUT_CLASSES: readonly string[] = [
-  'sa--layout-side-by-side', 'sa--layout-presenter',
-  'sa--layout-presentation', 'sa--layout-pip',
-];
-
 export function applyLayout(root: HTMLElement, layout: LayoutId): void {
-  root.classList.remove(...LAYOUT_CLASSES);
+  root.classList.remove(...LAYOUTS.map((id) => `sa--layout-${id}`));
   root.classList.add(`sa--layout-${layout}`);
+}
+
+/** Read from the page, as `applyLayout` can be called without the menu knowing. */
+export function currentLayout(root: HTMLElement): LayoutId {
+  return LAYOUTS.find((id) => root.classList.contains(`sa--layout-${id}`)) ?? 'side-by-side';
 }

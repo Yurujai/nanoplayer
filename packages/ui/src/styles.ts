@@ -368,6 +368,8 @@ button.sa__live:focus-visible{outline:3px solid var(--sa-color-focus);outline-of
 }
 
 .sa--inactive.sa--layout-pip .sa__stage>[data-role="presenter"]{bottom:1rem}
+.sa--layout-pip[data-pip-corner^="top"] .sa__stage>[data-role="presenter"]{top:1rem;bottom:auto}
+.sa--layout-pip[data-pip-corner$="left"] .sa__stage>[data-role="presenter"]{left:1rem;right:auto}
 
 /* --- sign language interpreter ---
    Over the picture in a corner, never laid out beside it, and big enough to
@@ -386,8 +388,12 @@ button.sa__live:focus-visible{outline:3px solid var(--sa-color-focus);outline-of
 .sa[data-interpreter-corner$="left"] .sa__stage>[data-role="interpreter"]{left:1rem;right:auto}
 /* Hidden, not removed: it keeps in step and comes back without a seek. */
 .sa[data-interpreter="off"] .sa__stage>[data-role="interpreter"]{visibility:hidden}
-/* The two never share a corner: picture in picture's speaker moves aside. */
-.sa--layout-pip:has(.sa__stage>[data-role="interpreter"]):not([data-interpreter="off"]):not([data-interpreter-corner$="left"]):not([data-interpreter-corner^="top"]) .sa__stage>[data-role="presenter"]{right:auto;left:1rem}
+/* The two never share a corner: picture in picture's speaker moves across.
+   Without the plugin the interpreter says no corner: it is bottom right. */
+.sa--layout-pip:has(.sa__stage>[data-role="interpreter"]):not([data-interpreter="off"])[data-pip-corner="bottom-right"]:not([data-interpreter-corner$="left"]):not([data-interpreter-corner^="top"]) .sa__stage>[data-role="presenter"],
+.sa--layout-pip:has(.sa__stage>[data-role="interpreter"]):not([data-interpreter="off"])[data-pip-corner="top-right"][data-interpreter-corner="top-right"] .sa__stage>[data-role="presenter"]{right:auto;left:1rem}
+.sa--layout-pip:has(.sa__stage>[data-role="interpreter"]):not([data-interpreter="off"])[data-pip-corner="bottom-left"][data-interpreter-corner="bottom-left"] .sa__stage>[data-role="presenter"],
+.sa--layout-pip:has(.sa__stage>[data-role="interpreter"]):not([data-interpreter="off"])[data-pip-corner="top-left"][data-interpreter-corner="top-left"] .sa__stage>[data-role="presenter"]{left:auto;right:1rem}
 /* Captions leave it room: whoever needs the interpreter often reads the captions too. */
 .sa:has(.sa__stage>[data-role="interpreter"]):not([data-interpreter="off"]):not([data-interpreter-corner^="top"]) .sa__overlay--captions{
   padding-right:calc(var(--sa-interpreter-width) + 2rem);
@@ -400,6 +406,8 @@ button.sa__live:focus-visible{outline:3px solid var(--sa-color-focus);outline-of
    wide page must adapt too. */
 @container (max-width:640px){
   .sa--layout-side-by-side .sa__stage{flex-direction:column}
+  /* Lower, or the small video would be halfway up, or out of the top. */
+  .sa--layout-pip .sa__stage>[data-role="presenter"],.sa__stage>[data-role="interpreter"]{bottom:5.75rem}
 }
 
 /* --- narrow players ---
@@ -411,6 +419,10 @@ button.sa__live:focus-visible{outline:3px solid var(--sa-color-focus);outline-of
   /* Just above the compact controls: the full bar's offset left a short
      player no room for a caption. */
   .sa:not(.sa--inactive) .sa__overlay--captions{bottom:3.4rem}
+  .sa--layout-pip .sa__stage>[data-role="presenter"],.sa__stage>[data-role="interpreter"]{bottom:3.9rem}
+  /* Too short for the small video and the interpreter one above the other. */
+  .sa--layout-pip:has(.sa__stage>[data-role="interpreter"]):not([data-interpreter="off"])[data-pip-corner$="right"]:not([data-interpreter-corner$="left"]) .sa__stage>[data-role="presenter"]{right:auto;left:1rem}
+  .sa--layout-pip:has(.sa__stage>[data-role="interpreter"]):not([data-interpreter="off"])[data-pip-corner$="left"][data-interpreter-corner$="left"] .sa__stage>[data-role="presenter"]{left:auto;right:1rem}
   .sa__cue{--sa-cue-size:clamp(.8rem,4.5cqw,.95rem)}
   .sa__volume .sa__range{display:none}
   .sa__segment{display:none}

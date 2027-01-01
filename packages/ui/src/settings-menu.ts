@@ -22,6 +22,8 @@ export interface SettingsChoicePanel {
   /** Current value, to tick the option and summarise it in the main menu. */
   getValue: () => string;
   onSelect: (value: string) => void;
+  /** Asked each time the main menu is drawn; without it, always offered. */
+  isAvailable?: () => boolean;
   /** Lower goes first. Defaults to 100. */
   priority?: number;
 }
@@ -189,6 +191,7 @@ export class SettingsMenu {
 
     if (!panel) {
       const sorted = [...this.#panels.values()]
+        .filter((p) => !('isAvailable' in p) || p.isAvailable?.() !== false)
         .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
       for (const p of sorted) menu.appendChild(this.#panelRow(p));
     } else {

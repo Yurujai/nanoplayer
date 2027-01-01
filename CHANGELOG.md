@@ -3,6 +3,16 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
+## Unreleased
+
+- **Picture in picture:** viewers can move the small video to any corner, in
+  Settings → Small video position, and it is remembered. `pipCorner` sets where
+  it starts.
+- **Narrow players:** the small video and the sign language interpreter no longer
+  stick out of the top while the controls are shown.
+- **Layout menu:** it ticks the layout in use also when the page chose it with
+  `applyLayout`.
+
 ## 0.1.3
 
 - **Speed:** the speed chosen before playing is applied, and kept when the player

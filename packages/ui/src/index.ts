@@ -10,5 +10,6 @@ export type {
 } from './settings-menu.js';
 export { applyLayout, layoutsFor } from './layouts.js';
 export type { LayoutDef, LayoutId } from './layouts.js';
+export type { PipCorner } from './pip-corner.js';
 export { CSS, injectStyles } from './styles.js';
 export { ICONS } from './icons.js';

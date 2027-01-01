@@ -29,6 +29,7 @@ attachControls(player, { timeDisplay: 'remaining', aspectRatio: '16:9' });
 |---|---|---|
 | `timeDisplay` | `'elapsed'` | `'remaining'` counts down to the end: "−7:30 / 10:00" |
 | `aspectRatio` | none | A fixed shape, `'16:9'` or `'4:3'`, the videos fitted inside. Without it the player is as wide as its container and as tall as the video |
+| `pipCorner` | `'bottom-right'` | Where the small video of picture in picture starts: `'bottom-left'`, `'top-right'` or `'top-left'` instead. See [Picture in picture](#picture-in-picture) |
 | `hideAfterMs` | `2500` | Idle time before the bar hides; `0` keeps it visible |
 | `lang`, `strings` | the player's | Labels; see [Languages](#languages) |
 | `label` | "Video player" | Accessible name of the player region |
@@ -57,6 +58,17 @@ reach. The settings menu is placed within the player; in one too short for it,
 it covers the player and scrolls. Captions scale with the player's width, and
 thumbnails shrink to the room above the bar. `e2e/responsive.mjs` checks all
 of this from 240 to 1440 px in Chromium, Firefox and WebKit.
+
+## Picture in picture
+
+With two videos, one of the layouts puts the speaker small over the slides.
+While it is the one in use, **Settings → Small video position** moves it to any
+of the four corners. The choice wins over `pipCorner`, is remembered between
+visits (in `localStorage`) and is shared by every player on the page.
+
+If a sign language interpreter is in that same corner, the small video moves
+across to the other side. Under 480 px, being on the same side is enough, as
+the two do not fit one above the other.
 
 ## Accessibility
 

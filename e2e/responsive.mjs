@@ -62,12 +62,53 @@ const inspect = () => {
   return problems;
 };
 
-async function open(browser, width, { single = false, bumpers = false } = {}) {
+/**
+ * The small video in its corner: inside the player, where it was sent, and
+ * clear of the interpreter. Each pair of corners, as the stylesheet resolves
+ * the clash and only a real layout engine can tell.
+ */
+const inspectCorners = () => {
+  const root = document.querySelector('.sa');
+  const small = root.querySelector('[data-role="presenter"]');
+  const sign = root.querySelector('[data-role="interpreter"]');
+  const names = ['bottom-right', 'bottom-left', 'top-right', 'top-left'];
+  const problems = [];
+  const style = document.createElement('style');
+  style.textContent = '.sa *{transition:none!important}';
+  document.head.append(style);
+  for (const idle of [false, true]) {
+    root.classList.toggle('sa--inactive', idle);
+    for (const corner of names) {
+      for (const other of ['off', ...names]) {
+        root.dataset.pipCorner = corner;
+        root.dataset.interpreter = other === 'off' ? 'off' : 'on';
+        root.dataset.interpreterCorner = other === 'off' ? 'bottom-right' : other;
+        const box = root.getBoundingClientRect();
+        const r = small.getBoundingClientRect();
+        const s = sign.getBoundingClientRect();
+        const at = `small video ${corner}, interpreter ${other}${idle ? ', bar hidden' : ''}`;
+        // In a narrow player the same side is already a clash.
+        const crosses = box.width <= 480 ? corner.split('-')[1] === other.split('-')[1] : corner === other;
+        // The bottom corner sits on the bar, which in a short player is not the lower half.
+        const top = r.top - box.top < 17;
+        const left = r.left - box.left < box.right - r.right;
+        if (r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom) problems.push(`${at}: outside the player`);
+        if (top !== corner.startsWith('top')) problems.push(`${at}: at the wrong height`);
+        if (left !== (corner.endsWith('left') !== crosses)) problems.push(`${at}: on the wrong side`);
+        if (other !== 'off' && r.left < s.right && s.left < r.right && r.top < s.bottom && s.top < r.bottom) problems.push(`${at}: over the interpreter`);
+      }
+    }
+  }
+  return problems;
+};
+
+async function open(browser, width, { single = false, bumpers = false, interpreter = false } = {}) {
   const context = await browser.newContext({ viewport: { width, height: 800 } });
   const page = await context.newPage();
   await page.goto(`${BASE_URL}video/`);
   if (single) await page.click('label:has(#mode-single)');
   if (bumpers) await page.click('#bumpers');
+  if (interpreter) await page.click('#interpreter');
   await page.click('.sa__poster-play');
   await page.waitForSelector('.sa video');
   // Phones open in picture in picture; side by side is the tighter fit.
@@ -109,6 +150,15 @@ for (const [name, type] of [['Chromium', chromium], ['Firefox', firefox], ['WebK
   for (const width of [240, 320, 480]) {
     const { context, page } = await open(browser, width, { bumpers: true });
     await check(page, `during the intro, ${width} px`);
+    await context.close();
+  }
+  // Narrower than this there is no room for the three of them.
+  for (const width of [320, 480, 520, 640, 1024]) {
+    const { context, page } = await open(browser, width, { interpreter: true });
+    await page.click('[data-layout="pip"]');
+    const problems = await page.evaluate(inspectCorners);
+    if (problems.length === 0) console.log(`  ✓ small video in every corner, ${width} px`);
+    else for (const p of problems) fail(`${width} px: ${p}`);
     await context.close();
   }
   await browser.close();
