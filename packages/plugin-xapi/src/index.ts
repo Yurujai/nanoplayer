@@ -149,15 +149,21 @@ class Xapi implements PluginImpl {
       emit('completed', { completion: true, duration: isoDuration(player.duration) }, state());
     };
 
+    const begin = () => {
+      if (!inContent()) return;
+      if (!initialized) {
+        initialized = true;
+        emit('initialized');
+      }
+      segments.start(now());
+      emit('played', {}, { [ext('time')]: round(now()) });
+    };
+
     this.#unsubscribe.push(
-      player.on('play', () => {
-        if (!inContent()) return;
-        if (!initialized) {
-          initialized = true;
-          emit('initialized');
-        }
-        segments.start(now());
-        emit('played', {}, { [ext('time')]: round(now()) });
+      player.on('play', () => { if (!segments.playing) begin(); }),
+      // After an intro the content goes on from it, with no `play` of its own.
+      player.on('chain:phase', ({ to }) => {
+        if (to === 'main' && !player.paused && !segments.playing) begin();
       }),
       player.on('pause', () => {
         if (!initialized || !segments.playing) return;

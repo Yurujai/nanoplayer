@@ -143,6 +143,17 @@ describe('xAPI plugin', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it('the lecture after an intro is reported, with no play of its own', async () => {
+    const { player, drive, verbs } = await mount();
+    const phase = vi.spyOn(player, 'phase', 'get').mockReturnValue('intro');
+    drive.play();
+    vi.spyOn(player, 'paused', 'get').mockReturnValue(false);
+    phase.mockReturnValue('main');
+    player.bus.emit('chain:phase', { from: 'intro', to: 'main', skipped: false });
+    await settle();
+    expect(verbs()).toEqual(['initialized', 'played']);
+  });
+
   it('posts to an LRS endpoint with the xAPI headers, and its failures stay quiet', async () => {
     const fetchMock = vi.fn(async () => { throw new Error('LRS down'); });
     vi.stubGlobal('fetch', fetchMock);
