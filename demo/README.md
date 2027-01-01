@@ -31,10 +31,12 @@ at once while developing. Every page shares its styles,
 `<!-- footer -->`. The buttons over the players are in
 [`src/stage.ts`](src/stage.ts).
 
-The videos live in [`public/film/`](public/film/) and are versioned: the first
-40 seconds of the trailer of [Sintel](https://durian.blender.org/) (© Blender
-Foundation, CC BY 3.0), cropped to 16:9, and our own notes that change with each
-shot, intro, outro and a card where an interpreter would be.
+The videos live in [`public/film/`](public/film/) and are versioned: a
+40-second explainer and its slides, intro, outro and a card where an interpreter
+would be. The explainer is drawn with code, in [`explainer/`](explainer/):
+`scenes.js` has the pictures, `render.mjs` makes the videos and `sound.mjs` the
+soundtrack. The narration is the voice `af_heart` of
+[Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), at speed 0.9.
 [`src/film.ts`](src/film.ts) describes them once for every page. Only the test
 bench uses the generated media, for its burned-in timecode.
 

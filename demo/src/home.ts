@@ -3,23 +3,23 @@ import './copy';
 import { film } from './film';
 import { all, connect, press } from './stage';
 
-const sintel = film('');
+const explainer = film('');
 const root = document.querySelector<HTMLElement>('#player')!;
-const title = 'Sintel, shot by shot';
+const title = 'SweetAmp in 40 seconds';
 
 const player = create(root, {
   lang: 'en',
   controls: { label: title },
   plugins: { resume: false },
   manifest: {
-    id: 'home-sintel',
+    id: 'home-explainer',
     title,
-    duration: sintel.duration,
-    poster: sintel.poster(true),
-    streams: [sintel.picture, sintel.notes],
-    thumbnails: sintel.thumbnails,
-    textTracks: sintel.textTracks,
-    annotations: sintel.chapters,
+    duration: explainer.duration,
+    poster: explainer.poster(true),
+    streams: [explainer.picture, explainer.notes],
+    thumbnails: explainer.thumbnails,
+    textTracks: explainer.textTracks,
+    annotations: explainer.chapters,
   },
 });
 connect(player, root, 2);

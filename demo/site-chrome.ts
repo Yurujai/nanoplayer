@@ -29,7 +29,7 @@ function metaFor(html: string, page: string): string {
 <meta property="og:image" content="${SITE}share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The SweetAmp player with a film on the left and notes about the shot on the right">
+<meta property="og:image:alt" content="The SweetAmp player with an animated talk on the left and its slides on the right">
 <meta name="twitter:card" content="summary_large_image">${page ? '' : `
 <script type="application/ld+json">${JSON.stringify(app)}</script>`}`;
 }
@@ -76,10 +76,6 @@ ${pages.map((page) => `  <url><loc>${SITE}${page}</loc></url>`).join('\n')}
     Apache-2.0 · First versions, the API may still change ·
     <a href="https://github.com/Yurujai/sweetamp#readme">Documentation</a> ·
     <a href="${up}bench/">Test bench</a>
-  </p>
-  <p>
-    Film: <a href="https://durian.blender.org/">Sintel</a>, © Blender Foundation,
-    <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened. The shot notes are ours.
   </p>
 </footer>`;
         return html.replace('<!-- header -->', header).replace('<!-- footer -->', footer)

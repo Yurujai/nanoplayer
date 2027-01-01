@@ -3,24 +3,24 @@ import './copy';
 import { film } from './film';
 import { connect } from './stage';
 
-const TITLE = 'Sintel, shot by shot';
-const sintel = film();
+const TITLE = 'SweetAmp in 40 seconds';
+const explainer = film();
 
 function manifestFor(dual: boolean, withBumpers: boolean, withInterpreter: boolean) {
   return {
     id: `demo-${dual ? 'dual' : 'single'}${withBumpers ? '-bumpers' : ''}${withInterpreter ? '-sign' : ''}`,
     title: TITLE,
-    duration: sintel.duration,
-    poster: sintel.poster(dual),
+    duration: explainer.duration,
+    poster: explainer.poster(dual),
     streams: [
-      sintel.picture,
-      ...(dual ? [sintel.notes] : []),
-      ...(withInterpreter ? [sintel.interpreter] : []),
+      explainer.picture,
+      ...(dual ? [explainer.notes] : []),
+      ...(withInterpreter ? [explainer.interpreter] : []),
     ],
-    ...(withBumpers ? { intro: sintel.intro, outro: sintel.outro } : {}),
-    thumbnails: sintel.thumbnails,
-    textTracks: sintel.textTracks,
-    annotations: sintel.chapters,
+    ...(withBumpers ? { intro: explainer.intro, outro: explainer.outro } : {}),
+    thumbnails: explainer.thumbnails,
+    textTracks: explainer.textTracks,
+    annotations: explainer.chapters,
   };
 }
 

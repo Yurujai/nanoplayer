@@ -2,25 +2,25 @@ import { createPlaylist, type Manifest } from 'sweetamp';
 import './copy';
 import { film } from './film';
 
-const sintel = film();
-const common = { textTracks: sintel.textTracks, thumbnails: sintel.thumbnails };
+const explainer = film();
+const common = { textTracks: explainer.textTracks, thumbnails: explainer.thumbnails };
 /** What each video shows, for the list above the player. */
 const VIDEOS: Array<{ manifest: Manifest; summary: string; two: boolean }> = [
   {
     summary: 'One video', two: false,
-    manifest: { id: 'playlist-1', title: 'The film', duration: sintel.duration, poster: sintel.poster(false),
-      streams: [sintel.picture], ...common },
+    manifest: { id: 'playlist-1', title: 'The explainer', duration: explainer.duration, poster: explainer.poster(false),
+      streams: [explainer.picture], ...common },
   },
   {
     summary: 'Two videos, with chapters', two: true,
-    manifest: { id: 'playlist-2', title: 'Shot by shot', duration: sintel.duration, poster: sintel.poster(true),
-      streams: [sintel.picture, sintel.notes], annotations: sintel.chapters, ...common },
+    manifest: { id: 'playlist-2', title: 'With its slides', duration: explainer.duration, poster: explainer.poster(true),
+      streams: [explainer.picture, explainer.notes], annotations: explainer.chapters, ...common },
   },
   {
     summary: 'Two videos, intro and outro', two: true,
-    manifest: { id: 'playlist-3', title: 'The desert', poster: sintel.poster(true),
-      streams: [sintel.picture, sintel.notes], ...common,
-      annotations: [{ kind: 'trim', start: 32, end: 40 }], intro: sintel.intro, outro: sintel.outro },
+    manifest: { id: 'playlist-3', title: 'Make it yours', poster: explainer.poster(true),
+      streams: [explainer.picture, explainer.notes], ...common,
+      annotations: [{ kind: 'trim', start: 28.2, end: 40 }], intro: explainer.intro, outro: explainer.outro },
   },
 ];
 

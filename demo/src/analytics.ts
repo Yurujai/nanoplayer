@@ -4,15 +4,15 @@ import { create } from 'sweetamp';
 import './copy';
 import { film } from './film';
 
-const sintel = film();
+const explainer = film();
 const manifest = {
   id: 'analytics-demo',
-  title: 'Sintel',
-  duration: sintel.duration,
-  poster: sintel.poster(false),
-  streams: [sintel.picture],
-  textTracks: sintel.textTracks,
-  annotations: sintel.chapters,
+  title: 'SweetAmp in 40 seconds',
+  duration: explainer.duration,
+  poster: explainer.poster(false),
+  streams: [explainer.picture],
+  textTracks: explainer.textTracks,
+  annotations: explainer.chapters,
 };
 
 /** Newest first, capped: a long session would make the page heavy. */

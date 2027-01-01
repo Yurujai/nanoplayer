@@ -1,24 +1,24 @@
 {
-  "id": "sintel-1",
-  "title": "Sintel, shot by shot",
+  "id": "explainer",
+  "title": "SweetAmp in 40 seconds",
   "poster": "../film/poster-pip.jpg",
   "duration": 40,
   "streams": [
     {
       "id": "film",
       "role": "presenter",
-      "label": "Film",
+      "label": "Explainer",
       "kind": "video",
       "audio": true,
       "poster": "../film/poster-pip.jpg",
       "sources": [
-        { "src": "../film/film.mp4", "type": "video/mp4", "height": 540, "label": "540p" }
+        { "src": "../film/film.mp4", "type": "video/mp4", "height": 720, "label": "720p" }
       ]
     },
     {
       "id": "notes",
       "role": "presentation",
-      "label": "Shot notes",
+      "label": "Slides",
       "audio": false,
       "sources": [
         { "src": "../film/notes.mp4", "type": "video/mp4" }
@@ -42,10 +42,10 @@
   },
   "annotations": [
     { "kind": "trim", "start": 1, "end": 39 },
-    { "kind": "chapter", "start": 1, "end": 11.9, "title": "The mountain" },
-    { "kind": "chapter", "start": 11.9, "end": 21.8, "title": "The search" },
-    { "kind": "chapter", "start": 21.8, "title": "The loss" },
-    { "kind": "h5p", "start": 21, "data": { "src": "activity.html", "title": "Quick check" } }
+    { "kind": "chapter", "start": 1, "end": 7.2, "title": "One talk, two videos" },
+    { "kind": "chapter", "start": 7.2, "end": 14, "title": "Always in step" },
+    { "kind": "chapter", "start": 14, "title": "Each viewer chooses" },
+    { "kind": "h5p", "start": 13.5, "data": { "src": "activity.html", "title": "Quick check" } }
   ],
   "textTracks": [
     { "src": "../film/en.vtt", "lang": "en", "label": "English", "kind": "captions", "default": true },

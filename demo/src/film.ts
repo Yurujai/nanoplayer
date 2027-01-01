@@ -3,15 +3,15 @@ import type { Annotation, Stream, TextTrackDef } from '@sweetamp/core';
 /** Side by side is too small on a phone. */
 export const narrow = matchMedia('(max-width: 640px)').matches;
 
-/** The film and our notes on it, for a page `base` away from the site root. */
+/** The explainer and its slides (see ../explainer/), for a page `base` away from the site root. */
 export function film(base = '../') {
   const at = (file: string) => `${base}film/${file}`;
-  const mp4 = (file: string) => [{ src: at(file), type: 'video/mp4', height: 540 }];
+  const mp4 = (file: string) => [{ src: at(file), type: 'video/mp4', height: 720 }];
   return {
     at,
     duration: 40,
-    picture: { id: 'film', role: 'presenter', label: 'Film', audio: true, sources: mp4('film.mp4') } satisfies Stream,
-    notes: { id: 'notes', role: 'presentation', label: 'Shot notes', audio: false, sources: mp4('notes.mp4') } satisfies Stream,
+    picture: { id: 'film', role: 'presenter', label: 'Explainer', audio: true, sources: mp4('film.mp4') } satisfies Stream,
+    notes: { id: 'notes', role: 'presentation', label: 'Slides', audio: false, sources: mp4('notes.mp4') } satisfies Stream,
     interpreter: { id: 'interpreter', role: 'interpreter', label: 'Sign language interpreter', audio: false,
       sources: [{ src: at('interpreter.mp4'), type: 'video/mp4' }] } satisfies Stream,
     intro: { sources: [{ src: at('intro.mp4'), type: 'video/mp4' }] },
@@ -25,10 +25,12 @@ export function film(base = '../') {
       { src: at('descriptions.vtt'), lang: 'en', label: 'English', kind: 'descriptions' },
     ] satisfies TextTrackDef[],
     chapters: [
-      { kind: 'chapter', start: 0, end: 11.9, title: 'The mountain' },
-      { kind: 'chapter', start: 11.9, end: 21.8, title: 'The search' },
-      { kind: 'chapter', start: 21.8, end: 35.1, title: 'The loss' },
-      { kind: 'chapter', start: 35.1, title: 'The desert' },
+      { kind: 'chapter', start: 0, end: 7.2, title: 'One talk, two videos' },
+      { kind: 'chapter', start: 7.2, end: 14, title: 'Always in step' },
+      { kind: 'chapter', start: 14, end: 20.8, title: 'Each viewer chooses' },
+      { kind: 'chapter', start: 20.8, end: 28.2, title: 'For everyone' },
+      { kind: 'chapter', start: 28.2, end: 34.5, title: 'Make it yours' },
+      { kind: 'chapter', start: 34.5, title: 'Two videos. One player.' },
     ] satisfies Annotation[],
   };
 }
