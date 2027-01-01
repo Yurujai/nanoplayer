@@ -12,7 +12,10 @@ const film = (...files) => ({ id: 'film', role: 'presenter', audio: true, source
 const notes = (...files) => ({ id: 'notes', role: 'presentation', audio: false, sources: mp4(...files) });
 const CASES = [
   { what: 'one video, missing', streams: [film('gone')], fails: true },
-  { what: 'the second video missing', streams: [film('film'), notes('gone')], fails: true },
+  { what: 'the second video missing: the first goes on', streams: [film('film'), notes('gone')], alone: true },
+  { what: 'the second one back on its own "Try again"', streams: [film('film'), notes('later')], alone: true, retry: true },
+  { what: 'the second one breaking halfway', streams: [film('film'), notes('notes')], breaks: true },
+  { what: 'the one with the sound missing: nothing plays', streams: [film('gone'), notes('notes')], fails: true },
   { what: 'every alternative missing', streams: [film('gone', 'gone-too')], fails: true },
   { what: 'the first alternative missing, the second there', streams: [film('gone', 'film')] },
   { what: 'the intro missing', streams: [film('film')], intro: { sources: mp4('gone') } },
@@ -28,12 +31,15 @@ const server = await serve(5207, (path) => {
   return { html: '<!doctype html><html lang="en"><body><div id="p"></div><script src="/sweetamp.min.js"></script>' };
 });
 
+const comesBack = (page) =>
+  page.route('**/later.mp4', (route) => route.continue({ url: 'http://127.0.0.1:5207/film.mp4' }));
+
 let failures = 0;
 async function run(name, type) {
   const browser = name === 'Chromium'
     ? await type.launch({ channel: 'chrome' }).catch(() => type.launch())
     : await type.launch();
-  const lines = await Promise.all(CASES.map(async ({ what, fails, retry, ...manifest }) => {
+  const lines = await Promise.all(CASES.map(async ({ what, fails, alone, breaks, retry, ...manifest }) => {
     const page = await browser.newPage();
     page.setDefaultTimeout(10000);
     try {
@@ -44,12 +50,30 @@ async function run(name, type) {
         const button = page.locator('.sa__error:not([hidden]) .sa__error-retry');
         await button.waitFor();
         if (retry) {
-          await page.route('**/later.mp4', (route) => route.continue({ url: 'http://127.0.0.1:5207/film.mp4' }));
+          await comesBack(page);
           await button.click();
         }
       }
-      if (!fails || retry) {
+      if (breaks) {
+        await page.waitForFunction(() => window.p.currentTime > 0.3);
+        await page.evaluate(() => document.querySelector('[data-stream="notes"] video').dispatchEvent(new Event('error')));
+      }
+      if (alone || breaks) await page.locator('[data-stream="notes"] .sa__missing').waitFor();
+      if (alone && retry) {
         await page.waitForFunction(() => window.p.currentTime > 0.5);
+        await comesBack(page);
+        await page.locator('.sa__missing button').click();
+        await page.locator('.sa__missing').waitFor({ state: 'detached' });
+        await page.waitForTimeout(1500);
+        const apart = await page.evaluate(() => {
+          const [a, b] = document.querySelectorAll('[data-stream] video');
+          return a.paused || b.paused ? 'paused' : Math.abs(a.currentTime - b.currentTime);
+        });
+        if (!(apart < 0.1)) throw new Error(`back but out of step: ${apart}`);
+      }
+      if (!fails || retry) {
+        const from = await page.evaluate(() => window.p.currentTime);
+        await page.waitForFunction((t) => window.p.currentTime > t + 0.5, from);
         if (await page.locator('.sa__error:not([hidden])').count()) throw new Error('plays with an error shown');
       }
       return `  ✓ ${what}`;

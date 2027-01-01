@@ -38,8 +38,8 @@ export class ContentSet {
   }
 
   /**
-   * Attaches a stream and returns the chosen engine's name. In a live stream
-   * the box is kept on failure: the UI puts the "not on air" notice in it.
+   * Attaches a stream and returns the chosen engine's name. The box is kept on
+   * failure when the others can go on: the UI puts the notice in it.
    */
   async attach(stream: Stream, options: AttachOptions, keepBoxOnFailure: boolean): Promise<string> {
     const factory = selectEngine(this.options.engines, stream);
@@ -70,6 +70,13 @@ export class ContentSet {
       throw error;
     }
     return factory.name;
+  }
+
+  /** Releases a stream that broke and leaves its box, for the notice. */
+  drop(streamId: string): void {
+    this.#sync?.drop(streamId);
+    this.#engines.get(streamId)?.destroy();
+    this.#engines.delete(streamId);
   }
 
   mountSync(manifest: Manifest): void {

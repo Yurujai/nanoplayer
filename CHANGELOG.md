@@ -3,6 +3,13 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
+## Unreleased
+
+- **One of several videos missing:** the others go on, and the notice and its retry
+  appear only in its place. Only the one with the sound stops everything. It comes
+  as `stream:unavailable`, no longer as `error`; `player.unavailableStreams` lists
+  them and `player.retryStream(id)` asks again.
+
 ## 0.2.1
 
 - **Missing videos:** when an MP4 does not exist or cannot be read, the player says

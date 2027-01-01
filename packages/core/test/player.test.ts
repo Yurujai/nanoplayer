@@ -632,3 +632,105 @@ describe('Player · a live stream that joins late', () => {
     p.destroy();
   });
 });
+
+describe('Player · a video that is missing', () => {
+  const TRIO = { ...DUAL, streams: [...DUAL.streams,
+    { id: 'guest', role: 'guest', audio: false, sources: [{ src: 'c.mp4', type: 'video/mp4' }] }] };
+
+  const missing = (...ids: string[]) => {
+    const gone = new Set(ids);
+    const fake = fakeFactory();
+    const engines: Record<string, any> = {};
+    const factory: EngineFactory = {
+      ...fake.factory,
+      create() {
+        const e = fake.factory.create();
+        const attach = e.attach.bind(e);
+        e.attach = async (box, stream, options) => {
+          const error = { code: 'engine/failed', message: '404', retryable: true } as const;
+          if (gone.has(stream.id)) { options?.callbacks?.onError?.(error); throw error; }
+          engines[stream.id] = e;
+          return attach(box, stream, options);
+        };
+        return e;
+      },
+    };
+    const p = new Player({ container, manifest: TRIO as never, engines: [factory] });
+    const events: string[] = [];
+    p.on('stream:unavailable', ({ stream }) => events.push(`-${stream}`));
+    p.on('stream:available', ({ stream }) => events.push(`+${stream}`));
+    p.on('error', ({ error }) => events.push(`error ${error.code}`));
+    return { p, gone, engines, events };
+  };
+
+  it('does not stop the others, and is said once, not as an error', async () => {
+    const { p, engines, events } = missing('slides');
+    await p.play();
+    expect(p.state).toBe('active');
+    expect(engines['guest'].paused).toBe(false);
+    expect(events).toEqual(['-slides']);
+    expect([...p.unavailableStreams.keys()]).toEqual(['slides']);
+    expect(container.querySelector('[data-stream="slides"]'), 'the slot for the notice').not.toBeNull();
+    p.destroy();
+  });
+
+  it('stops everything when it is the one with the sound', async () => {
+    const { p, events } = missing('cam', 'slides');
+    await expect(p.play()).rejects.toMatchObject({ code: 'engine/failed' });
+    expect(p.state).toBe('resolved');
+    expect(events.filter((e) => e.startsWith('-'))).toEqual([]);
+    expect(events).toContain('error engine/failed');
+    expect(container.querySelector('[data-stream]')).toBeNull();
+  });
+
+  it('comes back in step when retried', async () => {
+    const { p, gone, engines, events } = missing('slides');
+    await p.play();
+    engines['cam']._set(20);
+    await p.retryStream('slides');
+    expect(events, 'still missing').toEqual(['-slides', '-slides']);
+
+    gone.clear();
+    await p.retryStream('slides');
+    expect(events.at(-1)).toBe('+slides');
+    expect(p.unavailableStreams.size).toBe(0);
+    expect(engines['slides'].paused).toBe(false);
+    expect(engines['slides'].currentTime).toBe(20);
+    expect(container.querySelectorAll('[data-stream="slides"]')).toHaveLength(1);
+    p.destroy();
+  });
+
+  it('retried twice at once, loads once; while paused, comes back paused', async () => {
+    const { p, gone, engines, events } = missing('slides');
+    await p.play();
+    p.pause();
+    gone.clear();
+    await Promise.all([p.retryStream('slides'), p.retryStream('slides')]);
+    expect(events).toEqual(['-slides', '+slides']);
+    expect(engines['slides'].paused).toBe(true);
+    p.destroy();
+  });
+
+  it('breaking halfway, while the others wait for it, lets them go on', async () => {
+    const { p, engines, events } = missing();
+    await p.play();
+    engines['slides']._cb().onStallStart();
+    expect(engines['cam'].paused).toBe(true);
+    engines['slides']._cb().onError({ code: 'media/decode', message: 'x', retryable: false });
+    expect(engines['cam'].paused).toBe(false);
+    expect(engines['guest'].paused).toBe(false);
+    expect(events).toEqual(['-slides']);
+    p.destroy();
+  });
+
+  it('is asked for again after an eviction', async () => {
+    const { p, gone } = missing('slides');
+    await p.play();
+    p.detach();
+    expect(p.unavailableStreams.size).toBe(0);
+    gone.clear();
+    await p.attach();
+    expect(container.querySelectorAll('video')).toHaveLength(3);
+    p.destroy();
+  });
+});

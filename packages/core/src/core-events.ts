@@ -60,6 +60,13 @@ export interface CoreEvents {
    * long and was forced to reposition.
    */
   'sync:drift': { stream: string; drift: number; action: SyncAction };
+  /**
+   * A video without the sound could not load or broke, and the rest go on
+   * without it. Not an `error`. Live streams use `live:status` instead.
+   */
+  'stream:unavailable': { stream: string; error: PlayerError };
+  /** It was retried and is back in step with the others. */
+  'stream:available': { stream: string };
   'layout:change': { layout: string };
   /** Drift cannot be measured, so it is not corrected: a live stream without EXT-X-PROGRAM-DATE-TIME. */
   'sync:unavailable': { reason: string };

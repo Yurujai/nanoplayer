@@ -21,6 +21,7 @@ export class LoadingIndicator {
     this.#unsubscribe.push(
       player.on('stall:start', ({ stream }) => { this.#stalled.add(stream); this.#render(); }),
       player.on('stall:end', ({ stream }) => { this.#stalled.delete(stream); this.#render(); }),
+      player.on('stream:unavailable', ({ stream }) => { this.#stalled.delete(stream); this.#render(); }),
       // No `stall:end` follows these: without clearing, the spinner would stay forever.
       player.on('engine:detach', clear),
       player.on('error', clear),

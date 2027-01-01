@@ -102,6 +102,10 @@ export class Player {
   /** In flight, so that asking twice while loading waits for the same work. */
   #resolving: Promise<Manifest> | null = null;
   #attaching: Promise<void> | null = null;
+  /** Videos the rest go on without, and why. */
+  readonly #unavailable = new Map<string, PlayerError>();
+  /** Being attached: whoever asked handles the failure, not `onError`. */
+  readonly #joining = new Set<string>();
   /** A seek already announced, whose `seeked` from the media is not another one. */
   #seekAnnounced = false;
 
@@ -215,6 +219,11 @@ export class Player {
 
   liveStatusOf(streamId: string): LiveStatus {
     return this.#broadcast.status(streamId);
+  }
+
+  /** Recorded videos that could not load or broke, which the rest go on without. */
+  get unavailableStreams(): ReadonlyMap<string, PlayerError> {
+    return this.#unavailable;
   }
 
   /** Image while waiting for a live stream. Falls back to the poster. */
@@ -369,6 +378,9 @@ export class Player {
       // Together: in turn, the viewer waits for the sum of the loads. Each box
       // is added before its first wait, so order holds.
       const results = await Promise.allSettled(m.streams.map((stream) => this.#attachStream(stream)));
+      // Without the sound there is no clock to follow, and nothing else plays.
+      const master = results[m.streams.findIndex((s) => s.audio)];
+      if (!m.live && master?.status === 'rejected') throw master.reason;
       results.forEach((result, i) => {
         const stream = m.streams[i]!;
         if (result.status === 'fulfilled') {
@@ -376,9 +388,11 @@ export class Player {
           if (m.live) this.#broadcast.markLive(stream.id);
           return;
         }
-        // Live, one stream not broadcasting does not block the others; on
-        // demand a missing source means incomplete content.
-        if (!m.live) throw result.reason;
+        // One video missing does not block the others.
+        if (!m.live) {
+          this.#drop(stream.id, this.#toPlayerError(result.reason, 'engine/failed'));
+          return;
+        }
         failed.push(stream.id);
         this.#broadcast.markUnavailable(stream.id);
         this.#broadcast.retryLater(stream.id);
@@ -410,6 +424,7 @@ export class Player {
   }
 
   async #attachStream(stream: Stream): Promise<string> {
+    this.#joining.add(stream.id);
     const engine = await this.#content.attach(stream, {
       // `resumeAt` is visible time; with a trim, this makes a cold attach start at `start`.
       startAt: this.toMediaTime(this.#lc.resumeAt),
@@ -417,7 +432,9 @@ export class Player {
       muted: this.#muted || !stream.audio || this.#chain.phase === 'intro',
       playsInline: true,
       callbacks: this.#callbacks(stream),
-    }, this.#manifest?.live === true);
+    }, this.#manifest?.live === true || !stream.audio).finally(() => {
+      this.#joining.delete(stream.id);
+    });
     if (stream.audio) {
       this.master?.setVolume(this.#volume);
       this.master?.setPlaybackRate(this.#rate);
@@ -438,18 +455,52 @@ export class Player {
         this.#lc.transition('attaching');
         this.#lc.transition('attached');
       }
-      const engine = this.#content.engine(stream.id);
-      if (this.#lc.state === 'active' || this.#stalls.playing) {
-        await engine?.play().catch(() => {});
-        // Evicted while it started.
-        if (this.#content.engine(stream.id) !== engine) return;
-      }
-      this.#content.mountSync(this.#manifest);
-      if (this.#lc.state === 'active') this.#content.startSync();
+      await this.#join(stream.id, this.#manifest);
     } catch {
       this.#broadcast.markUnavailable(stream.id);
       this.#broadcast.retryLater(stream.id);
     }
+  }
+
+  /** Puts a stream attached later in step with the rest. `false` if it was released meanwhile. */
+  async #join(streamId: string, manifest: Manifest): Promise<boolean> {
+    const engine = this.#content.engine(streamId);
+    if (this.#lc.state === 'active' || this.#stalls.playing) {
+      await engine?.play().catch(() => {});
+      if (this.#content.engine(streamId) !== engine) return false;
+    }
+    this.#content.mountSync(manifest);
+    if (this.#lc.state === 'active') this.#content.startSync();
+    return true;
+  }
+
+  /** Goes on without a video that is not the one with the sound. */
+  #drop(streamId: string, error: PlayerError): void {
+    this.#content.drop(streamId);
+    // The others may be waiting for it.
+    this.#stalls.stallEnded(streamId);
+    this.#unavailable.set(streamId, error);
+    this.bus.emit('stream:unavailable', { stream: streamId, error });
+  }
+
+  /**
+   * Asks again for one of `unavailableStreams`. Resolves whether or not it
+   * worked: `stream:available` or `stream:unavailable` says which.
+   */
+  async retryStream(streamId: string): Promise<void> {
+    const m = this.#manifest;
+    const stream = m?.streams.find((s) => s.id === streamId);
+    if (!m || !stream || !this.#lc.hasEngine) return;
+    if (!this.#unavailable.has(streamId) || this.#joining.has(streamId)) return;
+    try {
+      await this.#attachStream(stream);
+    } catch (error) {
+      if (this.#lc.hasEngine) this.#drop(streamId, this.#toPlayerError(error, 'engine/failed'));
+      return;
+    }
+    if (!await this.#join(streamId, m)) return;
+    this.#unavailable.delete(streamId);
+    this.bus.emit('stream:available', { stream: streamId });
   }
 
   /* ---------------------------------------------------- attached → resolved */
@@ -476,6 +527,8 @@ export class Player {
   #releaseEngines(): void {
     this.#broadcast.cancelRetries();
     this.#content.release();
+    this.#unavailable.clear();
+    this.#joining.clear();
     this.#chain.release();
     // Otherwise a stream stalled at release leaves the set stalled forever.
     this.#stalls.reset();
@@ -726,6 +779,10 @@ export class Player {
         this.bus.emit('audio:tracks', { tracks: this.audioTracks, active: this.audioTrack });
       },
       onError: (error: PlayerError) => {
+        if (!isMaster && !this.#manifest?.live) {
+          if (!this.#joining.has(stream.id)) this.#drop(stream.id, error);
+          return;
+        }
         this.bus.emit('error', { error });
         // A network failure on a stream that did broadcast is an interruption.
         if (this.#manifest?.live && error.retryable) {

@@ -27,6 +27,7 @@ import { Poster } from './poster.js';
 import { ProgressBar } from './progress-bar.js';
 import { SettingsMenu } from './settings-menu.js';
 import { ShortcutsDialog } from './shortcuts-dialog.js';
+import { StreamNotices } from './stream-notices.js';
 import { injectStyles } from './styles.js';
 import { VideoGestures } from './video-gestures.js';
 import { VolumeControl } from './volume-control.js';
@@ -88,6 +89,7 @@ export class ControlBar implements UiSlots {
   #progress!: ProgressBar;
   #loading!: LoadingIndicator;
   #error!: ErrorDisplay;
+  #streamNotices!: StreamNotices;
   #gestures!: VideoGestures;
   #shortcutsDialog!: ShortcutsDialog;
   #autoHide: AutoHide;
@@ -358,6 +360,12 @@ export class ControlBar implements UiSlots {
       announce: (m) => this.#announcer.say(m),
       collectStreams: () => this.#collectStreams(),
     });
+    this.#streamNotices = new StreamNotices({
+      player: p, t: this.#t,
+      announce: (m) => this.#announcer.say(m),
+      collectStreams: () => this.#collectStreams(),
+    });
+    l.add(p.on('stream:unavailable', () => this.#stopBuffering()));
     l.add(p.on('live:status', ({ stream, status }) => {
       notices.update(stream, status);
       this.#progress.render();
@@ -491,6 +499,7 @@ export class ControlBar implements UiSlots {
     this.#progress.destroy();
     this.#loading.destroy();
     this.#error.destroy();
+    this.#streamNotices.destroy();
     this.#gestures.destroy();
     this.#shortcutsDialog.destroy();
     for (const panel of this.#panels) panel.remove();

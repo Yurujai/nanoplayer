@@ -139,7 +139,7 @@ export function defaultScheduler(video: HTMLVideoElement | null): Scheduler {
 
 export class Synchronizer {
   readonly #master: { id: string; engine: MediaEngine };
-  readonly #slaves: Slave[];
+  #slaves: Slave[];
   readonly #profile: SyncProfile;
   readonly #bus: EventBus<CoreEvents> | undefined;
   readonly #scheduler: Scheduler;
@@ -204,6 +204,11 @@ export class Synchronizer {
       s.correcting = false;
       s.engine.setPlaybackRate(this.#master.engine.getPlaybackRate());
     }
+  }
+
+  /** Forgets a slave that is gone, without disturbing the others. */
+  drop(id: string): void {
+    this.#slaves = this.#slaves.filter((s) => s.id !== id);
   }
 
   /** One step of the control loop. Public to test it step by step. */

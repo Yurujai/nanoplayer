@@ -264,6 +264,17 @@ button.sa__error-retry{
 }
 button.sa__error-retry:focus-visible{outline:3px solid var(--sa-color-focus);outline-offset:2px}
 
+/* --- a video the others go on without --- */
+.sa__missing{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;
+  padding:.5rem;background:#16181d;text-align:center;line-height:1.3;
+  font-size:clamp(.75rem,2cqw,1rem);
+}
+.sa__missing p{margin:0}
+.sa__missing button.sa__error-retry{min-height:2rem;padding:.35rem .8rem;font-size:inherit}
+.sa__missing button[aria-disabled="true"]{opacity:.5;cursor:default}
+
 /* --- short notices from plugins --- */
 .sa__notice{
   position:absolute;top:.75rem;left:.75rem;margin:0;

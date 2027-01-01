@@ -47,6 +47,7 @@ export type AnalyticsConfig = {
 export const DEFAULT_EVENTS: readonly (keyof CoreEvents)[] = [
   'play', 'pause', 'ended', 'seek:end', 'ratechange', 'error', 'stall:end',
   'quality:change', 'audio:tracks', 'chain:phase', 'live:status', 'engine:attach:ok',
+  'stream:unavailable',
   'manifest:resolve:fail',
 ];
 

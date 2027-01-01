@@ -505,6 +505,19 @@ Only `http(s)` URLs are accepted, and the iframe is sandboxed so the activity
 cannot navigate the page. Results stay with whatever hosts the content: report
 them from there, or with the xAPI plugin for the video itself.
 
+### A video that is missing
+
+When one of several recorded videos cannot be loaded, or breaks halfway, **the
+others go on** and the notice appears in its slot, with its own retry. Only the
+one with `audio: true` stops everything: it is the clock the rest follow.
+
+| | |
+|---|---|
+| `stream:unavailable` | `{ stream, error }`. It is not an `error` event: the content goes on |
+| `stream:available` | `{ stream }`: it was retried and is back in step |
+| `player.unavailableStreams` | A map from stream id to its error |
+| `player.retryStream(id)` | Asks for it again, without stopping the others |
+
 ### Live
 
 ```json
@@ -529,6 +542,9 @@ They usually mean different things. If missing, the poster is used.
 notice appears in the missing stream's slot, and it is retried with growing
 delays until it starts. The status is read with `player.liveStatus` and
 `player.liveStatusOf(id)`, and arrives through the `live:status` event.
+
+This is for live streams; for recorded ones see
+[A video that is missing](#a-video-that-is-missing).
 
 **"Has not started yet"** is told apart from **"has been interrupted"**: saying
 the former to someone who had been watching for twenty minutes would be
