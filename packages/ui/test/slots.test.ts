@@ -66,6 +66,18 @@ describe('SettingsMenu · contract with plugins', () => {
     expect(item?.getAttribute('aria-label')).toBe('speed: B');
   });
 
+  it('a label is text, never markup', () => {
+    const label = '<img src=x onerror=alert(1)>';
+    const m = new SettingsMenu(host, t);
+    m.addPanel(panel('chapters', { label, options: [{ value: 'a', label }, { value: 'b', label: 'B' }] }));
+    m.open();
+    expect(host.querySelector('img')).toBeNull();
+    expect(host.querySelector('[role="menuitem"]')!.textContent).toContain(label);
+    host.querySelector<HTMLElement>('[role="menuitem"]')!.click();
+    expect(host.querySelector('[role="menuitemradio"]')!.textContent).toContain(label);
+    expect(host.querySelector('img')).toBeNull();
+  });
+
   it('marks the active option with aria-checked', () => {
     const m = new SettingsMenu(host, t);
     m.addPanel(panel('speed'));

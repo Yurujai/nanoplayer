@@ -52,6 +52,18 @@ export type SettingsPanel = SettingsChoicePanel | SettingsGroupPanel | SettingsA
 const isGroup = (p: SettingsPanel): p is SettingsGroupPanel => 'panels' in p;
 const isAction = (p: SettingsPanel): p is SettingsAction => 'onActivate' in p;
 
+/**
+ * Labels are titles from the manifest, written by whoever uploads the video:
+ * as markup, one could run code in the page (test: "a label is text, never markup").
+ */
+function span(doc: Document, text: string, className = '', hidden = false): HTMLElement {
+  const el = doc.createElement('span');
+  if (className) el.className = className;
+  if (hidden) el.setAttribute('aria-hidden', 'true');
+  el.textContent = text;
+  return el;
+}
+
 /** Less room than this above the controls, and the menu covers the player instead. */
 const MIN_MENU_HEIGHT = 160;
 const MENU_GAP = 8;
@@ -208,8 +220,8 @@ export class SettingsMenu {
           item.className = 'sa__menu-item';
           item.setAttribute('role', 'menuitemradio');
           item.setAttribute('aria-checked', String(option.value === current));
-          item.innerHTML = `<span class="sa__menu-tick" aria-hidden="true">` +
-            `${option.value === current ? '✓' : ''}</span><span>${option.label}</span>`;
+          item.append(span(doc, option.value === current ? '✓' : '', 'sa__menu-tick', true),
+            span(doc, option.label));
           item.addEventListener('click', () => {
             panel.onSelect(option.value);
             this.#back();
@@ -250,12 +262,12 @@ export class SettingsMenu {
   }
 
   #backItem(label: string): HTMLElement {
-    const back = this.#popup.ownerDocument.createElement('button');
+    const doc = this.#popup.ownerDocument;
+    const back = doc.createElement('button');
     back.type = 'button';
     back.className = 'sa__menu-back';
     back.setAttribute('role', 'menuitem');
-    back.innerHTML = `<span class="sa__menu-chevron" aria-hidden="true">‹</span>` +
-      `<span>${label}</span>`;
+    back.append(span(doc, '‹', 'sa__menu-chevron', true), span(doc, label));
     back.setAttribute('aria-label', `${this.#t('ui.settings.back')}: ${label}`);
     back.addEventListener('click', () => this.#back());
     return back;
@@ -302,9 +314,9 @@ export class SettingsMenu {
     item.setAttribute('role', 'menuitem');
     item.setAttribute('aria-haspopup', 'true');
     // The space keeps the visible text matching the accessible name; e2e/a11y.mjs checks it.
-    item.innerHTML = `<span>${panel.label}</span> ` +
-      `<span class="sa__menu-value">${current?.label ?? ''}` +
-      `<span class="sa__menu-chevron" aria-hidden="true">›</span></span>`;
+    const value = span(doc, current?.label ?? '', 'sa__menu-value');
+    value.append(span(doc, '›', 'sa__menu-chevron', true));
+    item.append(span(doc, panel.label), ' ', value);
     // The current value is part of the accessible name, so it is known without opening the panel.
     item.setAttribute('aria-label', current ? `${panel.label}: ${current.label}` : panel.label);
     item.addEventListener('click', () => this.#enter(panel.id));
