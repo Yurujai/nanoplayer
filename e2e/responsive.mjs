@@ -152,6 +152,26 @@ for (const [name, type] of [['Chromium', chromium], ['Firefox', firefox], ['WebK
     await check(page, `during the intro, ${width} px`);
     await context.close();
   }
+  {
+    // Choosing a layout resizes the player with the menu open.
+    const { context, page } = await open(browser, 1024);
+    await page.locator('.sa__btn--settings').click({ force: true });
+    const problems = [];
+    for (const layout of ['Picture in picture', 'Side by side']) {
+      await page.locator('[data-panel="layout"]').click();
+      await page.locator('[role="menuitemradio"]', { hasText: layout }).click();
+      problems.push(...(await page.evaluate(inspect)).map((p) => `${p} (${layout})`));
+      const gap = await page.evaluate(() => {
+        const menu = document.querySelector('.sa__menu');
+        const room = menu.getBoundingClientRect().top - document.querySelector('.sa').getBoundingClientRect().top;
+        return menu.scrollHeight > menu.clientHeight + 1 ? room : 0;
+      });
+      if (gap > 20) problems.push(`the menu scrolls with ${Math.round(gap)} px free above (${layout})`);
+    }
+    if (problems.length === 0) console.log('  ✓ the menu follows the player when the layout changes');
+    else for (const p of problems) fail(p);
+    await context.close();
+  }
   // Narrower than this there is no room for the three of them.
   for (const width of [320, 480, 520, 640, 1024]) {
     const { context, page } = await open(browser, width, { interpreter: true });

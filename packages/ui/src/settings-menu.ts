@@ -137,7 +137,6 @@ export class SettingsMenu {
     this.#path = [];
     this.#popup.hidden = false;
     this.#button.setAttribute('aria-expanded', 'true');
-    this.#place();
     this.#render();
     this.#focusFirst();
   }
@@ -179,6 +178,8 @@ export class SettingsMenu {
   }
 
   #render(): void {
+    // Each time: choosing a layout changes the player's height under the open menu.
+    this.#place();
     const doc = this.#popup.ownerDocument;
     this.#popup.textContent = '';
 

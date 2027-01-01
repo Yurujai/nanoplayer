@@ -11,7 +11,8 @@ the API and a patch (0.1.1) never does.
 - **Narrow players:** the small video and the sign language interpreter no longer
   stick out of the top while the controls are shown.
 - **Layout menu:** it ticks the layout in use also when the page chose it with
-  `applyLayout`.
+  `applyLayout`. It no longer gets cut off when the new layout resizes the
+  player.
 
 ## 0.1.3
 
