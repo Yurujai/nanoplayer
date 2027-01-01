@@ -3,6 +3,29 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
+## Unreleased
+
+Update if your titles, chapters or subtitle names are written by other people.
+
+- **Security:** the text of a chapter, a playlist title or a track name was put in
+  the menus as HTML, so it could run code in your page. Now it is only text.
+- **Resume:** the saved position was ignored when the page opened and play was the
+  first thing pressed.
+- **Videos of different lengths:** slides that end before the camera stay on their
+  last frame, without stuttering or starting over; longer ones stop with it.
+- **Pause:** it now works while the video is loading or waiting for data, and the
+  button says so.
+- **HLS:** a piece that never arrives shows the error and "Try again". It used to
+  wait forever.
+- **MP4 quality:** choosing twice in a row no longer goes back to the start.
+- **Progress bar:** pressing it without moving froze it, and with a trim it showed
+  less or more loaded than there was.
+- **Subtitles:** two tracks in the same language can both be chosen, also in the
+  transcript.
+- **Keyboard:** typing in a field over the video no longer triggers the shortcuts.
+- **xAPI:** a video with an intro was not reported.
+- **Plugins:** one that cannot start says so in the console.
+
 ## 0.3.1
 
 - **Back in step:** a video that came back with "Try again", or joined a live
