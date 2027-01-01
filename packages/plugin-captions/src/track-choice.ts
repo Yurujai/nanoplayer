@@ -10,14 +10,20 @@ export const OFF = '__off__';
 export class TrackChoice {
   #elements: HTMLTrackElement[] = [];
   #active = OFF;
+  /**
+   * What names each track: its language, numbered when it repeats, as plain
+   * subtitles and captions for the deaf do. By language alone the second could
+   * not be chosen (test: "two tracks in the same language").
+   */
+  readonly keys: readonly string[];
   #stopListening: (() => void) | null = null;
 
   constructor(
     readonly defs: readonly TextTrackDef[],
     private readonly onCues: (cues: TextTrackCue[]) => void,
   ) {
-    const byDefault = defs.find((x) => x.default);
-    if (byDefault) this.#active = byDefault.lang;
+    this.keys = defs.map((def, i) => (defs.findIndex((x) => x.lang === def.lang) === i ? def.lang : `${def.lang}#${i}`));
+    this.#active = this.keys[defs.findIndex((x) => x.default)] ?? OFF;
   }
 
   get active(): string {
@@ -44,8 +50,8 @@ export class TrackChoice {
     this.#apply();
   }
 
-  select(lang: string): void {
-    this.#active = lang;
+  select(key: string): void {
+    this.#active = key;
     this.#apply();
   }
 
@@ -58,7 +64,7 @@ export class TrackChoice {
   /** The cues showing now; none while off. */
   cues(): TextTrackCue[] {
     if (this.#active === OFF) return [];
-    const cues = this.#elements.find((e) => e.srclang === this.#active)?.track?.activeCues;
+    const cues = this.#elements[this.keys.indexOf(this.#active)]?.track?.activeCues;
     return cues ? Array.from(cues) : [];
   }
 
@@ -70,10 +76,10 @@ export class TrackChoice {
   #apply(): void {
     this.#stop();
     let active: TextTrack | null = null;
-    for (const el of this.#elements) {
+    for (const [i, el] of this.#elements.entries()) {
       const track = el.track;
       if (!track) continue;
-      if (el.srclang === this.#active) { track.mode = 'hidden'; active = track; }
+      if (this.keys[i] === this.#active) { track.mode = 'hidden'; active = track; }
       else track.mode = 'disabled';
     }
     if (active) {

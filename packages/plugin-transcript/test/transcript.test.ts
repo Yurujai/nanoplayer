@@ -130,4 +130,17 @@ describe('transcript plugin', () => {
     const { decl } = await mount({ ...lecture, textTracks: [{ src: 'desc.vtt', lang: 'en', kind: 'descriptions' }] });
     expect(decl()).toBeUndefined();
   });
+
+  it('two tracks in the same language can both be read', async () => {
+    const { element, open, phrases } = await mount({ ...lecture, textTracks: [
+      { src: 'es.vtt', lang: 'en', label: 'One' }, { src: 'en.vtt', lang: 'en', label: 'Two' },
+    ] });
+    await open();
+    expect(phrases()).toHaveLength(1);
+    const select = element.querySelector('select')!;
+    select.selectedIndex = 1;
+    select.dispatchEvent(new Event('change'));
+    await settle(); await settle();
+    expect(phrases()).toHaveLength(3);
+  });
 });

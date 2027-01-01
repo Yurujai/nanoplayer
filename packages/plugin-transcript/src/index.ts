@@ -132,15 +132,15 @@ class TranscriptView {
     const label = document.createElement('label');
     label.textContent = `${this.t('transcript.language')} `;
     const select = document.createElement('select');
-    for (const track of tracks) {
+    for (const [i, track] of tracks.entries()) {
       const option = document.createElement('option');
-      option.value = track.lang;
+      option.value = String(i);
       option.textContent = trackName(track);
       option.selected = track === this.#track;
       select.appendChild(option);
     }
     select.addEventListener('change', () => {
-      const track = tracks.find((x) => x.lang === select.value);
+      const track = tracks[Number(select.value)];
       if (track) void this.#show(track);
     });
     label.appendChild(select);

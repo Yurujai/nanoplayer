@@ -184,9 +184,9 @@ class Captions implements PluginImpl {
     this.#unsubscribe.push(captionStyle.subscribe(() => this.#applyStyle()));
     this.#renderCues(captions.cues());
 
-    const select = (lang: string) => {
-      captions.select(lang);
-      if (lang !== OFF) this.#last = lang;
+    const select = (key: string) => {
+      captions.select(key);
+      if (key !== OFF) this.#last = key;
       ui.refresh();
     };
 
@@ -198,7 +198,7 @@ class Captions implements PluginImpl {
       // at once read as "Turn on subtitles, not pressed".
       label: t('captions.label'),
       pressed: () => captions.active !== OFF,
-      onActivate: () => select(captions.active === OFF ? (this.#last ?? captions.defs[0]!.lang) : OFF),
+      onActivate: () => select(captions.active === OFF ? (this.#last ?? captions.keys[0]!) : OFF),
     }));
 
     this.#unsubscribe.push(ui.addSettingsPanel({
@@ -207,7 +207,7 @@ class Captions implements PluginImpl {
       priority: 5,
       options: [
         { value: OFF, label: t('captions.off') },
-        ...captions.defs.map((x) => ({ value: x.lang, label: trackName(x) })),
+        ...captions.defs.map((x, i) => ({ value: captions.keys[i]!, label: trackName(x) })),
       ],
       getValue: () => captions.active,
       onSelect: select,
@@ -241,10 +241,10 @@ class Captions implements PluginImpl {
       priority: 6,
       options: [
         { value: OFF, label: t('captions.off') },
-        ...descriptions.defs.map((x) => ({ value: x.lang, label: trackName(x) })),
+        ...descriptions.defs.map((x, i) => ({ value: descriptions.keys[i]!, label: trackName(x) })),
       ],
       getValue: () => descriptions.active,
-      onSelect: (lang) => descriptions.select(lang),
+      onSelect: (key) => descriptions.select(key),
     }));
   }
 

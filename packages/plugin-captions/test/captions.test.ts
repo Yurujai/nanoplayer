@@ -5,6 +5,7 @@ import {
   type SettingsGroupDecl, type SettingsPanelDecl, type UiSlots,
 } from '@sweetamp/core';
 import '../src/index.js';
+import { TrackChoice } from '../src/track-choice.js';
 import { captionStyle, cssVariables, DEFAULT_STYLE } from '../src/style.js';
 
 /** An engine that mounts a real `<video>` in its box and removes it on detach. */
@@ -95,7 +96,7 @@ function fakeUi() {
   };
   const group = () => panels.find((p): p is SettingsGroupDecl => 'panels' in p)!;
   const choice = (id: string) => group().panels.find((p) => p.id === id)!;
-  return { slots, layer, group, choice };
+  return { slots, layer, group, choice, panels };
 }
 
 async function mountWithUi() {
@@ -295,5 +296,37 @@ describe('text descriptions', () => {
     expect(bar).not.toContain('captions');
     expect(panel('captions')).toBeUndefined();
     expect(panel('descriptions')).toBeDefined();
+  });
+});
+
+describe('two tracks in the same language', () => {
+  const defs = [{ src: 'plain.vtt', lang: 'es' }, { src: 'deaf.vtt', lang: 'es', kind: 'captions' as const }];
+
+  it('each can be chosen, and only that one is ticked', async () => {
+    // happy-dom ignores `mode`.
+    const modes = new WeakMap<object, { mode: string; activeCues: never[]; addEventListener(): void; removeEventListener(): void }>();
+    vi.spyOn(HTMLTrackElement.prototype, 'track', 'get').mockImplementation(function (this: object) {
+      if (!modes.has(this)) modes.set(this, { mode: '', activeCues: [], addEventListener() {}, removeEventListener() {} });
+      return modes.get(this) as never;
+    });
+    const host = page.appendChild(document.createElement('div'));
+    const player = create(host, { manifest: { ...lecture, textTracks: defs }, engines, registry: false });
+    await player.resolve();
+    await player.attach();
+    const ui = fakeUi();
+    player.setUi(ui.slots);
+    const menu = ui.panels.find((p): p is SettingsChoiceDecl => 'options' in p)!;
+    const values = menu.options.map((o) => o.value);
+    expect(new Set(values).size).toBe(3);
+    menu.onSelect(values[2]!);
+    expect(menu.getValue()).toBe(values[2]);
+    const [plain, deaf] = player.master!.element!.querySelectorAll('track');
+    expect(deaf!.track.mode).toBe('hidden');
+    expect(plain!.track.mode).toBe('disabled');
+    vi.restoreAllMocks();
+  });
+
+  it('the language alone still names the first', () => {
+    expect(new TrackChoice(defs, () => {}).keys).toEqual(['es', 'es#1']);
   });
 });
