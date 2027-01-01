@@ -25,7 +25,12 @@ if (args[0] === '--serve') {
 
 const WIDTHS = [240, 280, 320, 360, 414, 480, 640, 768, 1024, 1440];
 let failures = 0;
-const fail = (t) => { console.log(`  ✗ ${t}`); failures++; };
+const fail = (t) => {
+  console.log(`  ✗ ${t}`);
+  // Shown on the run's page, where the log needs signing in.
+  if (process.env.GITHUB_ACTIONS) console.log(`::error::${t}`);
+  failures++;
+};
 
 /** What is wrong with the player as laid out now; nothing means all good. */
 const inspect = () => {
@@ -207,6 +212,9 @@ for (const [name, type] of [['Chromium', chromium], ['Firefox', firefox], ['WebK
     const { context, page } = await open(browser, width, { interpreter: true, missing: 'interpreter.mp4' });
     await page.click('[data-layout="pip"]');
     await page.locator('.sa__missing').waitFor();
+    // Its box moves when the bar comes back; measured halfway it is under the bar.
+    await page.mouse.move(40, 40);
+    await page.waitForTimeout(400);
     const problems = await page.evaluate(inspectMissing);
     if (problems.length === 0) console.log(`  ✓ the interpreter missing, ${width} px`);
     else for (const p of problems) fail(`the interpreter missing, ${width} px: ${p}`);
