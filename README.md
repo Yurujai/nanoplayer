@@ -11,7 +11,7 @@ recorded, and is accessible by design.
 
 ```html
 <div id="player"></div>
-<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.3.2"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.4.0"></script>
 <script>
   SweetAmp.create('#player', { manifest: '/video.json' });
 </script>

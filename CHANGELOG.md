@@ -3,7 +3,7 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
-## Unreleased
+## 0.4.0
 
 When updating from 0.3: if your page is in Spanish and does not say so, add
 `<html lang="es">` or pass `lang: 'es'`. If it already does, nothing changes.
