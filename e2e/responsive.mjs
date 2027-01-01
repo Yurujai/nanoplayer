@@ -32,6 +32,8 @@ const fail = (t) => {
   failures++;
 };
 
+process.on('uncaughtException', (error) => { fail(String(error.message).split('\n')[0]); process.exit(1); });
+
 /** What is wrong with the player as laid out now; nothing means all good. */
 const inspect = () => {
   const root = document.querySelector('.sa');
@@ -138,6 +140,8 @@ async function open(browser, width, { single = false, bumpers = false, interpret
   if (interpreter) await page.click('#interpreter');
   await page.click('.sa__poster-play');
   await page.waitForSelector('.sa video');
+  // Until each one knows its size the player has no height of its own.
+  await page.waitForFunction(() => [...document.querySelectorAll('.sa [data-stream] video')].every((v) => v.videoWidth > 0));
   // Phones open in picture in picture; side by side is the tighter fit.
   if (!single) await page.click('[data-layout="side-by-side"]');
   await page.waitForTimeout(800);

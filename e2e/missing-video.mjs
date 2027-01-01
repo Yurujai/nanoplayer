@@ -98,7 +98,10 @@ async function run(name, type) {
   await browser.close();
   console.log(`\n${name}\n${lines.join('\n')}`);
 }
-await Promise.all([run('Chromium', chromium), run('Firefox', firefox), run('WebKit', webkit)]);
+// One engine at a time: together they are some fifty videos, too many for CI.
+await run('Chromium', chromium);
+await run('Firefox', firefox);
+await run('WebKit', webkit);
 
 server.close();
 console.log(failures === 0 ? '\nAll good.\n' : `\n${failures} failure(s).\n`);
