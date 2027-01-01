@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { MediaEngine } from '../src/engine.js';
 import { StallCoordinator } from '../src/stall-coordinator.js';
 
-const engine = () => ({ pause: vi.fn(), play: vi.fn(async () => {}) }) as unknown as MediaEngine
+const engine = () => ({ paused: false, pause: vi.fn(), play: vi.fn(async () => {}) }) as unknown as MediaEngine
   & { pause: ReturnType<typeof vi.fn>; play: ReturnType<typeof vi.fn> };
 
 const setup = () => {
@@ -45,5 +45,20 @@ describe('StallCoordinator', () => {
     c.userPaused();
     c.stallEnded('slides');
     expect(cam.play).not.toHaveBeenCalled();
+  });
+});
+
+describe('StallCoordinator · who is held back', () => {
+  it('knows its own pauses and plays from the viewer\'s', () => {
+    const { c } = setup();
+    c.markPlaying();
+    c.stallStarted('slides');
+    expect(c.isHeld('cam')).toBe(true);
+    expect(c.causedPause('cam')).toBe(true);
+    expect(c.isHeld('slides')).toBe(false);
+    c.stallEnded('slides');
+    expect(c.isHeld('cam')).toBe(false);
+    expect(c.causedPlay('cam')).toBe(true);
+    expect(c.causedPlay('cam'), 'the next one is the viewer').toBe(false);
   });
 });

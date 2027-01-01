@@ -58,3 +58,29 @@ describe('ContentSet', () => {
     expect(container.children).toHaveLength(0);
   });
 });
+
+describe('ContentSet · paused while starting', () => {
+  it('a pause while the master loads starts nobody else', async () => {
+    let started!: () => void;
+    const order: string[] = [];
+    const factory: EngineFactory = {
+      name: 'fake', canPlay: () => 'probably',
+      create: () => {
+        let id = '';
+        return {
+          async attach(_c: HTMLElement, s: Stream) { id = s.id; },
+          play() { order.push(id); return new Promise<void>((r) => { started = r; }); },
+          pause() {}, destroy() {},
+        } as never;
+      },
+    };
+    const c = new ContentSet({ container, engines: [factory], bus: new EventBus<CoreEvents>() });
+    await c.attach(stream('cam', true), {}, false);
+    await c.attach(stream('slides'), {}, false);
+    const playing = c.play('cam');
+    c.pause();
+    started();
+    await playing;
+    expect(order).toEqual(['cam']);
+  });
+});

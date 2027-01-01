@@ -28,7 +28,7 @@ function fakeFactory() {
         // The Player relies on callbacks to know it really plays. A real <video>
         // fires `play` when asked and `playing` when it starts; HLS has a gap.
         async play() { paused = false; cb.onPlay?.(); cb.onPlaying?.(); },
-        pause() { paused = true; cb.onPause?.(); },
+        pause() { if (!paused) { paused = true; cb.onPause?.(); } },
         seek(s: number) { currentTime = s; },
         get currentTime() { return currentTime; },
         get duration() { return 60; },
@@ -731,7 +731,7 @@ describe('Player · a video that is missing', () => {
     const back = p.retryStream('slides');
     await vi.waitFor(() => expect(engines['slides']).toBeDefined());
     engines['slides']._cb().onStallStart();
-    expect(p.state, 'held back').toBe('attached');
+    expect(engines['cam'].paused, 'held back').toBe(true);
     await back;
     engines['slides']._cb().onStallEnd(100);
     const drift = vi.fn();
@@ -750,5 +750,56 @@ describe('Player · a video that is missing', () => {
     await p.attach();
     expect(container.querySelectorAll('video')).toHaveLength(3);
     p.destroy();
+  });
+});
+
+describe('Player · pausing', () => {
+  it('a pause while it loads is not lost', async () => {
+    const { p, created } = setup(DUAL);
+    const playing = p.play();
+    p.pause();
+    await playing;
+    expect(created.every((e) => e.paused)).toBe(true);
+    await p.play();
+    expect(created.every((e) => !e.paused)).toBe(true);
+  });
+
+  it('waiting for another video is not paused, and pausing then is for real', async () => {
+    const { p, created } = setup(DUAL);
+    await p.play();
+    const seen: string[] = [];
+    p.on('pause', () => { seen.push('pause'); });
+    p.on('play', () => { seen.push('play'); });
+
+    created[1]!._cb().onStallStart();
+    expect(created[0]!.paused, 'its media does wait').toBe(true);
+    expect(p.paused, 'the button must offer Pause').toBe(false);
+    created[1]!._cb().onStallEnd(100);
+    expect(seen, 'nobody pressed anything').toEqual([]);
+
+    created[1]!._cb().onStallStart();
+    p.pause();
+    expect(p.paused).toBe(true);
+    expect(seen).toEqual(['pause']);
+    created[1]!._cb().onStallEnd(100);
+    expect(created.every((e) => e.paused)).toBe(true);
+  });
+
+  it('pressing play while it waits does not start one alone', async () => {
+    const { p, created } = setup(DUAL);
+    await p.play();
+    created[1]!._cb().onStallStart();
+    await p.play();
+    expect(created[0]!.paused).toBe(true);
+  });
+
+  it('videos longer than the one with the sound stop with it', async () => {
+    const { p, created } = setup(DUAL);
+    const ended = vi.fn();
+    p.on('ended', ended);
+    await p.play();
+    created[0]!._cb().onEnded();
+    expect(created[1]!.paused).toBe(true);
+    expect(ended).toHaveBeenCalledOnce();
   });
 });

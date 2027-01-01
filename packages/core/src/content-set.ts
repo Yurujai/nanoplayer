@@ -22,6 +22,8 @@ export class ContentSet {
   readonly #engines = new Map<string, MediaEngine>();
   readonly #boxes = new Map<string, HTMLElement>();
   #sync: Synchronizer | null = null;
+  /** Bumped by a pause, so a `play` still waiting for data does not go on. */
+  #turn = 0;
 
   constructor(private readonly options: ContentSetOptions) {}
 
@@ -31,6 +33,15 @@ export class ContentSet {
 
   entries(): IterableIterator<[string, MediaEngine]> {
     return this.#engines.entries();
+  }
+
+  /** All but those past their own end. */
+  *unfinished(): IterableIterator<[string, MediaEngine]> {
+    for (const entry of this.#engines) if (!this.finished(entry[0])) yield entry;
+  }
+
+  finished(streamId: string): boolean {
+    return this.#sync?.finished(streamId) ?? false;
   }
 
   engines(): IterableIterator<MediaEngine> {
@@ -103,10 +114,13 @@ export class ContentSet {
    * loop starts, or the start-up lag would stay as an offset.
    */
   async play(masterId: string): Promise<void> {
+    const turn = ++this.#turn;
     await this.#engines.get(masterId)?.play();
-    for (const [id, e] of this.#engines) {
+    for (const [id, e] of this.unfinished()) {
+      if (turn !== this.#turn) return;
       if (id !== masterId) await e.play().catch(() => {});
     }
+    if (turn !== this.#turn) return;
     this.startSync();
   }
 
@@ -116,6 +130,7 @@ export class ContentSet {
   }
 
   pause(): void {
+    this.#turn++;
     this.#sync?.stop();
     for (const e of this.#engines.values()) e.pause();
   }
@@ -126,6 +141,7 @@ export class ContentSet {
   }
 
   release(): void {
+    this.#turn++;
     this.#sync?.stop();
     this.#sync = null;
     for (const e of this.#engines.values()) e.destroy();

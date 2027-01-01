@@ -84,7 +84,7 @@ export class Player {
   readonly #broadcast: LiveBroadcast;
   readonly #edge = new LiveEdge(() => this.master);
   readonly #t: Translate;
-  readonly #stalls = new StallCoordinator(() => this.#content.entries());
+  readonly #stalls = new StallCoordinator(() => this.#content.unfinished());
   #timelineCache = new TrimTimeline(null);
   #timelineFor: Manifest | null = null;
   /** A preloaded manifest, validated only once. */
@@ -106,6 +106,8 @@ export class Player {
   readonly #unavailable = new Map<string, PlayerError>();
   /** Being attached: whoever asked handles the failure, not `onError`. */
   readonly #joining = new Set<string>();
+  /** Counts pauses, so one that arrives while loading is not lost. */
+  #pauses = 0;
   /** A seek already announced, whose `seeked` from the media is not another one. */
   #seekAnnounced = false;
 
@@ -305,7 +307,15 @@ export class Player {
     return fromEngine > 0 ? fromEngine : this.#manifest?.duration ?? 0;
   }
 
-  get paused(): boolean { return this.#chain.currentEngine()?.paused ?? true; }
+  /** Held back to wait for another stream is not paused. */
+  get paused(): boolean {
+    if (this.#heldBack) return false;
+    return this.#chain.currentEngine()?.paused ?? true;
+  }
+
+  get #heldBack(): boolean {
+    return !!this.#manifest && this.#stalls.isHeld(masterStream(this.#manifest).id);
+  }
 
   get phase(): ChainPhase { return this.#chain.phase; }
 
@@ -465,7 +475,7 @@ export class Player {
   /** Puts a stream attached later in step with the rest. `false` if it was released meanwhile. */
   async #join(streamId: string, manifest: Manifest): Promise<boolean> {
     const engine = this.#content.engine(streamId);
-    if (this.#lc.state === 'active' || this.#stalls.playing) {
+    if ((this.#lc.state === 'active' || this.#stalls.playing) && !this.#heldBack) {
       await engine?.play().catch(() => {});
       if (this.#content.engine(streamId) !== engine) return false;
     }
@@ -541,10 +551,13 @@ export class Player {
   /* ------------------------------------------------------------- playback */
 
   async play(): Promise<void> {
+    // Already on, only waiting for data.
+    if (this.#heldBack) return;
+    const pauses = this.#pauses;
     if (!this.#lc.hasEngine) await this.attach();
     const m = this.#manifest;
-    if (!m) return;
-    if (await this.#chain.play()) return;
+    if (!m || pauses !== this.#pauses) return;
+    if (await this.#chain.play() || pauses !== this.#pauses) return;
     await this.#playContent(m);
     this.#chain.watch();
   }
@@ -561,9 +574,13 @@ export class Player {
   }
 
   pause(): void {
+    this.#pauses++;
+    const held = this.#heldBack;
     this.#chain.pause();
     this.#stalls.userPaused();
     this.#content.pause();
+    // Its media was paused already, so no event will say it.
+    if (held) this.#reflectPause();
   }
 
   /** Skips the intro. The outro cannot be skipped, hence no `skipOutro()`. */
@@ -737,13 +754,13 @@ export class Player {
         });
       },
       onPlay: () => {
-        if (!isMaster || !counts()) return;
+        if (!isMaster || this.#stalls.causedPlay(stream.id) || !counts()) return;
         this.#reflectPlay();
       },
       // Separates initial buffering, which is normal, from a mid-playback stall.
       onPlaying: () => { if (isMaster) this.#stalls.markPlaying(); },
       onPause: () => {
-        if (!isMaster || !counts()) return;
+        if (!isMaster || !counts() || this.#stalls.causedPause(stream.id)) return;
         this.#stalls.markNotPlaying();
         this.#reflectPause();
       },
@@ -751,7 +768,11 @@ export class Player {
         if (!isMaster || this.#chain.phase !== 'main') return;
         // Safety net in case the watcher did not switch to the outro early.
         if (this.#chain.onContentEnd()) return;
-        if (counts()) this.bus.emit('ended', { at: this.currentTime });
+        if (!counts()) return;
+        // The others may be longer, and went on alone.
+        this.#stalls.userPaused();
+        this.#content.pause();
+        this.bus.emit('ended', { at: this.currentTime });
       },
       // Only the browser's own seeks, such as those of the iPhone's full screen.
       onSeeked: (at: number) => {
@@ -761,12 +782,12 @@ export class Player {
         if (!announced && counts()) this.bus.emit('seek:end', { at: this.toVisibleTime(at) });
       },
       onStallStart: () => {
-        if (!counts()) return;
+        if (!counts() || this.#content.finished(stream.id)) return;
         this.bus.emit('stall:start', { stream: stream.id });
         this.#stalls.stallStarted(stream.id);
       },
       onStallEnd: (durationMs: number) => {
-        if (!counts() && !this.#stalls.isStalled(stream.id)) return;
+        if (!this.#stalls.isStalled(stream.id)) return;
         this.bus.emit('stall:end', { stream: stream.id, durationMs });
         this.#stalls.stallEnded(stream.id);
       },

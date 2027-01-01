@@ -56,6 +56,9 @@ const SEEK_COOLDOWN_MS = 700;
 /** The same after aligning everything, which moves more pieces. */
 const ALIGN_COOLDOWN_MS = 1200;
 
+/** `waiting` and the end itself come a few frames before the duration, in seconds. */
+const END_MARGIN = 0.25;
+
 /**
  * How long a slave may stay unmeasurable while the master plays before it is
  * taken as stuck, in ms. Generous: a normal seek on a slow network takes seconds.
@@ -63,7 +66,7 @@ const ALIGN_COOLDOWN_MS = 1200;
 const STUCK_MS = 4000;
 
 /**
- * `waiting` — the slave cannot be measured now (it is seeking or has no clock).
+ * `waiting` — the slave cannot be measured now (it is seeking, has no clock or is over).
  * `recover` — it stayed that way too long and was forced to reposition.
  */
 export type SyncAction = 'ok' | 'correcting' | 'hard-seek' | 'waiting' | 'recover';
@@ -79,6 +82,8 @@ interface Slave {
   id: string;
   engine: MediaEngine;
   correcting: boolean;
+  /** Resting on its last frame, the master past its end. */
+  over: boolean;
   /** Since when it cannot be measured while the master plays. */
   unmeasuredSince: number | null;
 }
@@ -152,7 +157,7 @@ export class Synchronizer {
 
   constructor(options: SynchronizerOptions) {
     this.#master = options.master;
-    this.#slaves = options.slaves.map((s) => ({ ...s, correcting: false, unmeasuredSince: null }));
+    this.#slaves = options.slaves.map((s) => ({ ...s, correcting: false, over: false, unmeasuredSince: null }));
     this.#profile = options.profile ?? SYNC_PROFILES[detectProfile()];
     this.#bus = options.bus;
     this.#live = options.live === true;
@@ -211,6 +216,19 @@ export class Synchronizer {
     this.#slaves = this.#slaves.filter((s) => s.id !== id);
   }
 
+  /**
+   * Past its own end, as slides shorter than the talk: it stays on its last
+   * frame. Playing it again would start it over.
+   */
+  finished(id: string): boolean {
+    const s = this.#slaves.find((x) => x.id === id);
+    return s !== undefined && this.#isOver(s, this.#master.engine.currentTime + END_MARGIN);
+  }
+
+  #isOver(s: Slave, masterTime: number): boolean {
+    return !this.#live && s.engine.duration > 0 && masterTime >= s.engine.duration;
+  }
+
   /** One step of the control loop. Public to test it step by step. */
   tick(): SyncSample[] {
     const master = this.#master.engine;
@@ -261,6 +279,13 @@ export class Synchronizer {
   }
 
   #correct(s: Slave, masterTime: number, base: number): SyncSample {
+    if (this.#isOver(s, masterTime)) return this.#rest(s, base);
+    if (s.over && !this.#master.engine.paused) {
+      // The viewer went back to where it still has something to show.
+      s.over = false;
+      if (s.engine.paused) void s.engine.play().catch(() => {});
+    }
+
     const p = this.#profile;
     const measured = this.#drift(s, masterTime);
     if (measured === null) return this.#wait(s, 0);
@@ -295,6 +320,18 @@ export class Synchronizer {
     const rate = base + delta;
     s.engine.setPlaybackRate(rate);
     return { stream: s.id, drift, action: 'correcting', rate };
+  }
+
+  #rest(s: Slave, base: number): SyncSample {
+    const { engine } = s;
+    if (!engine.element?.seeking && engine.currentTime < engine.duration - this.#profile.hardSeek) {
+      engine.seek(engine.duration);
+    }
+    engine.setPlaybackRate(base);
+    s.over = true;
+    s.correcting = false;
+    s.unmeasuredSince = null;
+    return { stream: s.id, drift: 0, action: 'waiting', rate: base };
   }
 
   /**
@@ -332,7 +369,7 @@ export class Synchronizer {
     const base = this.#master.engine.getPlaybackRate();
     for (const s of this.#slaves) {
       const d = this.#drift(s, t);
-      s.engine.seek(d === null ? t : s.engine.currentTime - d);
+      s.engine.seek(this.#isOver(s, t) ? s.engine.duration : d === null ? t : s.engine.currentTime - d);
       s.engine.setPlaybackRate(base);
       s.correcting = false;
       s.unmeasuredSince = null;

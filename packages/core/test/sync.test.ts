@@ -12,6 +12,8 @@ function fakeEngine(t = 0) {
   let currentTime = t;
   let rate = 1;
   let seeking = false;
+  let duration = 100;
+  let paused = false;
   const seeks: number[] = [];
   return {
     name: 'fake',
@@ -19,12 +21,12 @@ function fakeEngine(t = 0) {
     get attached() { return true; },
     attach: async () => {},
     detach: () => {},
-    play: async () => {},
+    play: async () => { paused = false; },
     pause: () => {},
     seek(s: number) { currentTime = s; seeks.push(s); },
     get currentTime() { return currentTime; },
-    get duration() { return 100; },
-    get paused() { return false; },
+    get duration() { return duration; },
+    get paused() { return paused; },
     get ended() { return false; },
     get buffered() { return null; },
     get seekable() { return null; },
@@ -37,6 +39,8 @@ function fakeEngine(t = 0) {
     _set(s: number) { currentTime = s; },
     _seeking(v: boolean) { seeking = v; },
     _seeks: seeks,
+    /** Reaches its end, as a browser leaves it: paused on the last frame. */
+    _end(at: number) { duration = at; currentTime = at; paused = true; },
   } satisfies MediaEngine & Record<string, unknown>;
 }
 
@@ -457,5 +461,44 @@ describe('Synchronizer · stuck slave', () => {
     slave._seeking(true);
     t.value += 3000;
     expect(s.tick()[0]!.action, 'the count started over').toBe('waiting');
+  });
+});
+
+describe('Synchronizer · a video shorter than the master', () => {
+  it('rests on its last frame, without dragging it back every time', () => {
+    slave._end(8);
+    const s = sync();
+    for (let i = 0; i < 5; i++) expect(s.tick()[0]!.action).toBe('waiting');
+    expect(slave._seeks).toEqual([]);
+    expect(slave.paused).toBe(true);
+    expect(s.finished('slides')).toBe(true);
+  });
+
+  it('does not stop the others from being corrected', () => {
+    const third = fakeEngine(7);
+    slave._end(8);
+    const s = new Synchronizer({
+      master: { id: 'cam', engine: master },
+      slaves: [{ id: 'slides', engine: slave }, { id: 'third', engine: third }], profile: P,
+    });
+    expect(s.tick()[1]!.action).toBe('hard-seek');
+  });
+
+  it('plays again when the viewer goes back', () => {
+    slave._end(8);
+    const s = sync();
+    s.tick();
+    master._set(3);
+    slave._set(3);
+    s.tick();
+    expect(slave.paused).toBe(false);
+    expect(s.finished('slides')).toBe(false);
+  });
+
+  it('leaves alone one that is paused for another reason', () => {
+    slave._end(50);
+    slave._set(10);
+    sync().tick();
+    expect(slave.paused, 'held back while another loads').toBe(true);
   });
 });
