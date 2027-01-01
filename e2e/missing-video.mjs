@@ -64,6 +64,11 @@ async function run(name, type) {
         await comesBack(page);
         await page.locator('.sa__missing button').click();
         await page.locator('.sa__missing').waitFor({ state: 'detached' });
+        // Close by luck is not enough: the correction has to be running.
+        await page.evaluate(() => new Promise((done, fail) => {
+          window.p.on('sync:drift', done);
+          setTimeout(() => fail(new Error('back, but nothing keeps it in step')), 5000);
+        }));
         await page.waitForTimeout(1500);
         const apart = await page.evaluate(() => {
           const [a, b] = document.querySelectorAll('[data-stream] video');

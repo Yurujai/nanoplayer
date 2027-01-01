@@ -8,6 +8,7 @@ export class StallCoordinator {
   readonly #stalled = new Set<string>();
   #pausedHere = false;
   #playing = false;
+  #wanted = false;
 
   constructor(private readonly engines: () => Iterable<[string, MediaEngine]>) {}
 
@@ -16,12 +17,18 @@ export class StallCoordinator {
     return this.#playing;
   }
 
+  /** Played and not paused by the user since, even if held back right now. */
+  get wanted(): boolean {
+    return this.#wanted;
+  }
+
   isStalled(streamId: string): boolean {
     return this.#stalled.has(streamId);
   }
 
   markPlaying(): void {
     this.#playing = true;
+    this.#wanted = true;
   }
 
   markNotPlaying(): void {
@@ -31,6 +38,7 @@ export class StallCoordinator {
   /** What was held here is not resumed: that would restart a video the user paused. */
   userPaused(): void {
     this.#playing = false;
+    this.#wanted = false;
     this.#pausedHere = false;
   }
 
@@ -58,5 +66,6 @@ export class StallCoordinator {
   reset(): void {
     this.#stalled.clear();
     this.#pausedHere = false;
+    this.#wanted = false;
   }
 }

@@ -470,7 +470,9 @@ export class Player {
       if (this.#content.engine(streamId) !== engine) return false;
     }
     this.#content.mountSync(manifest);
-    if (this.#lc.state === 'active') this.#content.startSync();
+    // Not by the state: loading, it may be holding the others back, and nothing
+    // would start the correction once they go on.
+    if (this.#stalls.wanted) this.#content.startSync();
     return true;
   }
 

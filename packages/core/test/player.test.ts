@@ -723,6 +723,24 @@ describe('Player · a video that is missing', () => {
     p.destroy();
   });
 
+  it('stays in step when it held the others back while coming back', async () => {
+    const { p, gone, engines } = missing('slides');
+    await p.play();
+    gone.clear();
+    engines['cam']._set(20);
+    const back = p.retryStream('slides');
+    await vi.waitFor(() => expect(engines['slides']).toBeDefined());
+    engines['slides']._cb().onStallStart();
+    expect(p.state, 'held back').toBe('attached');
+    await back;
+    engines['slides']._cb().onStallEnd(100);
+    const drift = vi.fn();
+    p.on('sync:drift', drift);
+    await new Promise((r) => setTimeout(r, 1400));
+    expect(drift).toHaveBeenCalled();
+    p.destroy();
+  });
+
   it('is asked for again after an eviction', async () => {
     const { p, gone } = missing('slides');
     await p.play();
