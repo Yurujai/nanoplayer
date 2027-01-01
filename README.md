@@ -13,7 +13,7 @@ recorded, and is accessible by design.
 
 ```html
 <div id="player"></div>
-<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.2.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.3.0"></script>
 <script>
   SweetAmp.create('#player', { manifest: '/video.json' });
 </script>

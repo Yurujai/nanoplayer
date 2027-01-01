@@ -3,7 +3,10 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
-## Unreleased
+## 0.3.0
+
+When updating from 0.2: if your page listens to `error` to know that one of several
+videos is missing, listen to `stream:unavailable` too.
 
 - **One of several videos missing:** the others go on, and the notice and its retry
   appear only in its place. Only the one with the sound stops everything. It comes
