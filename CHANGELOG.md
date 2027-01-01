@@ -3,7 +3,9 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
-## Unreleased
+## 0.2.0
+
+Nothing to change when updating from 0.1.
 
 - **Picture in picture:** viewers can move the small video to any corner, in
   Settings → Small video position, and it is remembered. `pipCorner` sets where

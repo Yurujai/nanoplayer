@@ -25,7 +25,7 @@ Or without npm or a build:
 
 ```html
 <div id="player"></div>
-<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.1.3"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.2.0"></script>
 <script>
   SweetAmp.create('#player', { manifest: '/api/video/123' });
 </script>
@@ -146,7 +146,7 @@ more tag, from any CDN or your own server, before the player.
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"
         integrity="sha384-OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2"
         crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.1.3"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetamp@0.2.0"></script>
 ```
 
 | | HLS |
