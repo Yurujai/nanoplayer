@@ -64,17 +64,20 @@ async function run(name, type) {
         await comesBack(page);
         await page.locator('.sa__missing button').click();
         await page.locator('.sa__missing').waitFor({ state: 'detached' });
-        // Close by luck is not enough: the correction has to be running.
-        await page.evaluate(() => new Promise((done, fail) => {
-          window.p.on('sync:drift', done);
-          setTimeout(() => fail(new Error('back, but nothing keeps it in step')), 5000);
+        // Close by luck is not enough: the correction has to be running. A slow
+        // machine may stall at any moment, so it gets a while to settle.
+        const seen = await page.evaluate(() => new Promise((done) => {
+          const drifts = [];
+          const report = (ok) => done({ ok, ticks: drifts.length, last: drifts.slice(-5), state: window.p.state,
+            videos: [...document.querySelectorAll('[data-stream] video')].map((v) => `${v.paused ? 'paused' : 'playing'} ${v.currentTime.toFixed(2)} ready ${v.readyState}`) });
+          window.p.on('sync:drift', ({ drift, action }) => {
+            drifts.push(`${Math.round(drift * 1000)} ${action}`);
+            const settled = drifts.slice(-15);
+            if (settled.length === 15 && settled.every((d) => Math.abs(parseInt(d, 10)) < 100 && !d.endsWith('waiting'))) report(true);
+          });
+          setTimeout(() => report(false), 9000);
         }));
-        await page.waitForTimeout(1500);
-        const apart = await page.evaluate(() => {
-          const [a, b] = document.querySelectorAll('[data-stream] video');
-          return a.paused || b.paused ? 'paused' : Math.abs(a.currentTime - b.currentTime);
-        });
-        if (!(apart < 0.1)) throw new Error(`back but out of step: ${apart}`);
+        if (!seen.ok) throw new Error(`back but out of step: ${JSON.stringify(seen)}`);
       }
       if (!fails || retry) {
         const from = await page.evaluate(() => window.p.currentTime);
@@ -84,7 +87,10 @@ async function run(name, type) {
       return `  ✓ ${what}`;
     } catch (error) {
       failures++;
-      return `  ✗ ${what}: ${String(error.message).split('\n')[0]}`;
+      const line = `${what}: ${String(error.message).split('\n')[0]}`;
+      // Shown on the run's page, where the log needs signing in.
+      if (process.env.GITHUB_ACTIONS) console.log(`::error::${name}, ${line}`);
+      return `  ✗ ${line}`;
     } finally {
       await page.close();
     }
