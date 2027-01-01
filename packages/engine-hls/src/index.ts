@@ -19,6 +19,10 @@ export type HlsConstructor = typeof HlsType;
 export type HlsLoader = () => Promise<HlsConstructor>;
 
 const PLAYLIST_TIMEOUT_MS = 20000;
+/** How long playback may be stuck on a failing download before saying so. */
+const STUCK_MS = 30000;
+/** The server answered that it is not there: waiting changes little. */
+const MISSING_MS = 5000;
 
 let loading: Promise<HlsConstructor> | null = null;
 function loadFromPackage(): Promise<HlsConstructor> {
@@ -96,23 +100,47 @@ export class HlsEngine extends MediaElementEngine {
   }
 
   #recoverFromErrors(hls: Hls, Hls: typeof HlsType): void {
+    let stuck: { at: number; since: number } | null = null;
+    // Every attempt counts, not only the last: hls.js goes on by itself for half
+    // a minute before calling it fatal, and then it was started all over again.
+    const stuckFor = (): number => {
+      const el = this.element;
+      const at = el?.currentTime ?? 0;
+      // Downloading ahead while there is still something to play. hls.js nudges
+      // a stopped video a little, which is not moving on.
+      if (!stuck || Math.abs(stuck.at - at) > 1 || (el?.readyState ?? 0) >= 3) stuck = { at, since: performance.now() };
+      return performance.now() - stuck.since;
+    };
+    const hopeless = (waited: number, code = 0): boolean => {
+      // A live one may be back any moment.
+      if (this.#isLive(hls)) return false;
+      const missing = code >= 400 && code < 500;
+      return waited >= (missing ? MISSING_MS : STUCK_MS);
+    };
     const onError = (_e: unknown, data: {
-      fatal?: boolean; type?: string; details?: string;
+      fatal?: boolean; type?: string; details?: string; response?: { code?: number };
     }) => {
-      if (!data?.fatal) return;
-      switch (data.type) {
-        case Hls.ErrorTypes.NETWORK_ERROR:
-          hls.startLoad();
-          return;
-        case Hls.ErrorTypes.MEDIA_ERROR:
-          hls.recoverMediaError();
-          return;
-        default:
+      // On any of them: hls.js also says when the picture stops, before the next attempt.
+      const waited = stuckFor();
+      if (data?.type === Hls.ErrorTypes.NETWORK_ERROR) {
+        if (hopeless(waited, data.response?.code)) {
+          hls.stopLoad();
           this.callbacks.onError?.(this.#toPlayerError(data));
+        } else if (data.fatal) {
+          hls.startLoad();
+        }
+        return;
       }
+      if (!data?.fatal) return;
+      if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+      else this.callbacks.onError?.(this.#toPlayerError(data));
     };
     hls.on(Hls.Events.ERROR, onError as never);
     this.onDetach(() => hls.off(Hls.Events.ERROR, onError as never));
+  }
+
+  #isLive(hls: Hls): boolean {
+    return (hls.levels ?? []).some((level) => level.details?.live);
   }
 
   #watchAudioTracks(hls: Hls, Hls: typeof HlsType): void {
