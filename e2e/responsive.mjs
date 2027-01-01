@@ -102,9 +102,31 @@ const inspectCorners = () => {
   return problems;
 };
 
-async function open(browser, width, { single = false, bumpers = false, interpreter = false } = {}) {
+/** The notice of a video that is missing, in the smallest box: its button whole and within reach. */
+const inspectMissing = () => {
+  const problems = [];
+  const layer = document.querySelector('.sa__missing');
+  const button = layer.querySelector('button');
+  const box = layer.getBoundingClientRect();
+  for (const el of layer.children) {
+    const r = el.getBoundingClientRect();
+    if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5) {
+      problems.push(`"${el.textContent}" does not fit in its box`);
+    }
+  }
+  const r = button.getBoundingClientRect();
+  if (r.width < 24 || r.height < 24) problems.push('the retry is under 24 px');
+  for (const y of [r.top + 2, r.bottom - 2]) {
+    const hit = document.elementFromPoint(r.left + r.width / 2, y);
+    if (hit !== button) problems.push(`the retry is under "${hit?.className}"`);
+  }
+  return problems;
+};
+
+async function open(browser, width, { single = false, bumpers = false, interpreter = false, missing = null } = {}) {
   const context = await browser.newContext({ viewport: { width, height: 800 } });
   const page = await context.newPage();
+  if (missing) await page.route(`**/${missing}`, (route) => route.fulfill({ status: 404 }));
   await page.goto(`${BASE_URL}video/`);
   if (single) await page.click('label:has(#mode-single)');
   if (bumpers) await page.click('#bumpers');
@@ -179,6 +201,15 @@ for (const [name, type] of [['Chromium', chromium], ['Firefox', firefox], ['WebK
     const problems = await page.evaluate(inspectCorners);
     if (problems.length === 0) console.log(`  ✓ small video in every corner, ${width} px`);
     else for (const p of problems) fail(`${width} px: ${p}`);
+    await context.close();
+  }
+  for (const width of [320, 390, 480, 640, 1024]) {
+    const { context, page } = await open(browser, width, { interpreter: true, missing: 'interpreter.mp4' });
+    await page.click('[data-layout="pip"]');
+    await page.locator('.sa__missing').waitFor();
+    const problems = await page.evaluate(inspectMissing);
+    if (problems.length === 0) console.log(`  ✓ the interpreter missing, ${width} px`);
+    else for (const p of problems) fail(`the interpreter missing, ${width} px: ${p}`);
     await context.close();
   }
   await browser.close();

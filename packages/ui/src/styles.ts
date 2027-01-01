@@ -266,14 +266,23 @@ button.sa__error-retry:focus-visible{outline:3px solid var(--sa-color-focus);out
 
 /* --- a video the others go on without --- */
 .sa__missing{
-  position:absolute;inset:0;
+  position:absolute;inset:0;container-type:size;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;
-  padding:.5rem;background:#16181d;text-align:center;line-height:1.3;
+  padding:.25rem;background:#16181d;text-align:center;line-height:1.3;
   font-size:clamp(.75rem,2cqw,1rem);
 }
 .sa__missing p{margin:0}
 .sa__missing button.sa__error-retry{min-height:2rem;padding:.35rem .8rem;font-size:inherit}
 .sa__missing button[aria-disabled="true"]{opacity:.5;cursor:default}
+/* The small video or the interpreter: one line, so that the button fits, and
+   at the top, as the bar's shade reaches over the bottom and takes the click. */
+@container (max-width:14rem) or (max-height:8rem){
+  .sa__missing p{max-width:100%;font-size:.75rem;line-height:1.2}
+  .sa__missing p:not(:last-child){overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .sa__missing button.sa__error-retry{
+    min-height:1.5rem;margin:-.5rem 0 auto;padding:0 .6rem;font-size:.75rem;white-space:nowrap;
+  }
+}
 
 /* --- short notices from plugins --- */
 .sa__notice{
