@@ -3,7 +3,7 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
-## Unreleased
+## 0.3.2
 
 Update if your titles, chapters or subtitle names are written by other people.
 
