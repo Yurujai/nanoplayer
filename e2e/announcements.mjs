@@ -48,8 +48,14 @@ const results = await Promise.all([['Chromium', chromium], ['Firefox', firefox],
   const key = (k) => () => p.keyboard.press(k);
   const slider = (label) => p.locator(`#player input[aria-label="${label}"]`);
 
+  // However long it takes to load: the wait for the message counts from there.
+  const start = async () => {
+    await p.click('.sa__poster-play');
+    await p.waitForFunction(() => [...document.querySelectorAll('#player video')].some((v) => v.currentTime > 0));
+  };
+
   await p.goto('http://127.0.0.1:5207/');
-  await heard('starting', ['Playing'], () => p.click('.sa__poster-play'));
+  await heard('starting', ['Playing'], start);
   await p.focus('#player');
   await heard('space', ['Paused'], key('Space'));
   await heard('volume down', ['Volume 95%'], key('ArrowDown'));
@@ -74,7 +80,7 @@ const results = await Promise.all([['Chromium', chromium], ['Firefox', firefox],
   if (moved !== 5) failures++;
 
   await p.goto('http://127.0.0.1:5207/intro');
-  await heard('starting with an intro', ['Intro'], () => p.click('.sa__poster-play'));
+  await heard('starting with an intro', ['Intro'], start);
   await browser.close();
   return lines.join('\n');
 }));
