@@ -23,7 +23,7 @@ import { PlayerRegistry } from './registry.js';
 import type { SyncProfile } from './sync.js';
 
 /** Must match package.json (a test checks it). */
-export const VERSION = '0.3.0';
+export const VERSION = '0.3.1';
 
 export interface CreateConfig {
   /** A loaded manifest, or a URL to fetch it from. */

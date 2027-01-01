@@ -3,7 +3,7 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
-## Unreleased
+## 0.3.1
 
 - **Back in step:** a video that came back with "Try again", or joined a live
   stream late, was sometimes left uncorrected and could drift from the others.
