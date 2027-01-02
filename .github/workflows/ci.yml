@@ -115,6 +115,11 @@ jobs:
         run: node announcements.mjs
         working-directory: e2e
 
+      # Tab went on through the controls behind an open dialog.
+      - name: Dialogs keep the keyboard
+        run: node dialogs.mjs
+        working-directory: e2e
+
       # Safari refuses sound to a video that starts on its own after a trimmed one.
       - name: Playlist moving on by itself
         run: node playlist.mjs

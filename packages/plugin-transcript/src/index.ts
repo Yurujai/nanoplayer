@@ -200,6 +200,8 @@ class TranscriptView {
       time.textContent = formatTime(cue.start);
       const text = document.createElement('span');
       text.textContent = cue.text;
+      // The phrases, not the list: its name is in the interface's language.
+      if (this.#track.lang) text.lang = this.#track.lang;
       button.append(time, text);
       button.addEventListener('click', () => this.player.seek(cue.start));
       item.appendChild(button);

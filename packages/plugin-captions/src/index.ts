@@ -133,6 +133,12 @@ function stylePanel(key: CaptionStyleKey, t: Translate): SettingsChoiceDecl {
 const isDescription = (t: TextTrackDef) => t.kind === 'descriptions';
 const langOf = (tracks: TrackChoice | null) => tracks?.def?.lang ?? '';
 
+/** Or a screen reader reads them with the voice of the page's language. */
+function setLang(el: HTMLElement, lang: string): void {
+  if (lang) el.lang = lang;
+  else el.removeAttribute('lang');
+}
+
 class Captions implements PluginImpl {
   #captions: TrackChoice | null = null;
   #descriptions: TrackChoice | null = null;
@@ -337,6 +343,7 @@ class Captions implements PluginImpl {
     const layer = this.#layer;
     if (!layer) return;
     layer.textContent = '';
+    setLang(layer, langOf(this.#captions));
     if (!this.#inContent()) return;
     for (const cue of cues) {
       const line = document.createElement('div');
@@ -351,6 +358,7 @@ class Captions implements PluginImpl {
   /** An emptied region is not read, so a cue ending says nothing. */
   #announce(cues: TextTrackCue[]): void {
     if (!this.#announcer || !this.#inContent()) return;
+    setLang(this.#announcer, langOf(this.#descriptions));
     this.#announcer.textContent = this.#speakDescriptions(cues) ? '' : cueText(cues);
   }
 

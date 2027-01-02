@@ -296,8 +296,9 @@ for (const width of [1280, 375]) {
     ctx.drawImage(image, 0, 0);
     const pixel = (x, y) => [...ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3);
     const bar = document.querySelector('.sa__row--progress .sa__range').getBoundingClientRect();
+    const line = document.querySelector('.sa__row--progress').getBoundingClientRect();
     const time = document.querySelector('.sa__time').getBoundingClientRect();
-    const middle = bar.top + bar.height / 2;
+    const middle = line.top + line.height / 2;
     // The dot is the accent's brightest spot along the bar: look where it must be.
     const at = bar.left + 6.5 + (bar.width - 13) * Number(document.querySelector('.sa__row--progress .sa__range').value);
     const color = getComputedStyle(document.querySelector('.sa__time')).color.match(/[\d.]+/g).map(Number);
@@ -305,7 +306,7 @@ for (const width of [1280, 375]) {
     const alpha = color[3] ?? 1;
     return {
       time: color.slice(0, 3).map((c, i) => c * alpha + behind[i] * (1 - alpha)), behind,
-      track: pixel(bar.left + bar.width * 0.9, middle), above: pixel(bar.left + bar.width * 0.9, bar.top - 4),
+      track: pixel(bar.left + bar.width * 0.9, middle), above: pixel(bar.left + bar.width * 0.9, line.top - 4),
       dot: pixel(at, middle - 3.5), aboveDot: pixel(at, middle - 9),
     };
   }, png);
@@ -350,6 +351,57 @@ for (const width of [1280, 375]) {
   await p.keyboard.press('Escape');
   if (!(await tip())) ok('Escape closes it');
   else fail('Escape does not close it');
+  await p.close();
+}
+
+{
+  console.log('\n[touch] the progress bar takes more than its line');
+  const p = await fresh(375);
+  await p.focus('.sa__bar [aria-label="Pause"]');
+  await p.keyboard.press('Enter');
+  const line = await p.locator('.sa__row--progress').boundingBox();
+  const middle = line.y + line.height / 2;
+  const taken = await p.evaluate(([x, from]) => Array.from({ length: 60 }, (_, i) => from + i)
+    .filter((y) => document.elementFromPoint(x, y)?.matches('.sa__row--progress .sa__range')).length,
+  [line.x + line.width * 0.7, middle - 30]);
+  atLeast('its height, in pixels', taken, 24);
+  await p.mouse.click(line.x + line.width * 0.7, line.y - 9);
+  const at = await p.evaluate(() => Number(document.querySelector('.sa__row--progress .sa__range').value));
+  if (Math.abs(at - 0.7) < 0.05) ok('a little above the line, it seeks there');
+  else fail(`a little above the line, it does not seek (${at})`);
+  await p.close();
+}
+
+{
+  console.log('\n[forced colours] what has played can be told from what has not');
+  const p = await fresh(1280);
+  await p.emulateMedia({ forcedColors: 'active' });
+  await p.focus('.sa__bar [aria-label="Pause"]');
+  await p.keyboard.press('Enter');
+  await p.keyboard.press('5');
+  await p.waitForTimeout(400);
+  const line = await p.locator('.sa__row--progress').boundingBox();
+  const png = (await p.screenshot({ clip: { ...line, y: line.y - 6, height: line.height + 12 } })).toString('base64');
+  const seen = await p.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    const pixel = (x, y) => [...ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3);
+    const middle = image.height / 2;
+    const column = (x) => Array.from({ length: image.height }, (_, y) => pixel(x, y));
+    const at = Number(document.querySelector('.sa__row--progress .sa__range').value);
+    return {
+      played: pixel(image.width * 0.1, middle), left: pixel(image.width * 0.9, middle),
+      behind: pixel(image.width * 0.9, 1), edge: column(image.width * 0.9),
+      dot: pixel(6.5 + (image.width - 13) * at, middle),
+    };
+  }, png);
+  atLeast('the part played against the rest', contrast(seen.played, seen.left), 3);
+  atLeast('the dot against the rest', contrast(seen.dot, seen.left), 3);
+  atLeast('the edge of the line', Math.max(...seen.edge.map((c) => contrast(c, seen.behind))), 3);
   await p.close();
 }
 

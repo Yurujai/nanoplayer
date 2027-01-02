@@ -11,6 +11,8 @@ import { ICONS } from './icons.js';
 export interface SettingsOption {
   value: string;
   label: string;
+  /** Turned on and off by itself, rather than chosen among the others. */
+  pressed?: () => boolean;
 }
 
 /** A list of options with one ticked. */
@@ -22,6 +24,8 @@ export interface SettingsChoicePanel {
   /** Current value, to tick the option and summarise it in the main menu. */
   getValue: () => string;
   onSelect: (value: string) => void;
+  /** Each option does something of its own: there is none to tick among them. */
+  actions?: boolean;
   /** Asked each time the main menu is drawn; without it, always offered. */
   isAvailable?: () => boolean;
   /** Lower goes first. Defaults to 100. */
@@ -130,11 +134,13 @@ export class SettingsMenu {
   addPanel(panel: SettingsPanel): () => void {
     this.#panels.set(panel.id, panel);
     this.#button.hidden = this.#panels.size === 0;
-    if (this.#open) this.#render();
+    this.#refresh();
     return () => {
+      // Another one may have taken its place.
+      if (this.#panels.get(panel.id) !== panel) return;
       this.#panels.delete(panel.id);
       this.#button.hidden = this.#panels.size === 0;
-      if (this.#open) this.#render();
+      this.#refresh();
     };
   }
 
@@ -189,6 +195,21 @@ export class SettingsMenu {
     this.#popup.style.maxHeight = sheet ? '' : `${above}px`;
   }
 
+  /** Drawn again while open, without the keyboard losing its place. */
+  #refresh(): void {
+    if (!this.#open) return;
+    const before = this.#items();
+    const index = before.findIndex((el) => el === this.#popup.ownerDocument.activeElement);
+    const key = before[index]?.dataset['panel'];
+    this.#render();
+    if (index < 0) return;
+    const items = this.#items();
+    const same = key === undefined ? -1 : items.findIndex((el) => el.dataset['panel'] === key);
+    const next = same >= 0 ? same : Math.min(index, items.length - 1);
+    this.#setRovingIndex(this.#popup, next);
+    items[next]?.focus();
+  }
+
   #render(): void {
     // Each time: choosing a layout changes the player's height under the open menu.
     this.#place();
@@ -218,10 +239,12 @@ export class SettingsMenu {
           const item = doc.createElement('button');
           item.type = 'button';
           item.className = 'sa__menu-item';
-          item.setAttribute('role', 'menuitemradio');
-          item.setAttribute('aria-checked', String(option.value === current));
-          item.append(span(doc, option.value === current ? '✓' : '', 'sa__menu-tick', true),
-            span(doc, option.label));
+          item.dataset['panel'] = option.value;
+          const checked = panel.actions ? option.pressed?.() : option.value === current;
+          item.setAttribute('role', !panel.actions ? 'menuitemradio'
+            : checked === undefined ? 'menuitem' : 'menuitemcheckbox');
+          if (checked !== undefined) item.setAttribute('aria-checked', String(checked));
+          item.append(span(doc, checked ? '✓' : '', 'sa__menu-tick', true), span(doc, option.label));
           item.addEventListener('click', () => {
             panel.onSelect(option.value);
             this.#back();

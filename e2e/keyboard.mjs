@@ -50,7 +50,7 @@ async function walk(page, steps = 40) {
   return seen;
 }
 
-const CONTROLS = ['Play video', 'Seek', 'Mute', 'Volume', 'Settings', 'Full screen'];
+const CONTROLS = ['Seek', 'Mute', 'Volume', 'Settings', 'Full screen'];
 
 for (const [name, engine] of [['Chromium', chromium], ['Firefox', firefox], ['WebKit', webkit]]) {
   console.log(`\n[${name}] Tab walk from the document`);
@@ -65,6 +65,21 @@ for (const [name, engine] of [['Chromium', chromium], ['Firefox', firefox], ['We
   await page.goto(new URL('video/', BASE_URL).href, { waitUntil: 'load' });
   await page.waitForTimeout(500);
 
+  const covered = (await walk(page)).filter((v) => v.inside && !v.root).map((v) => v.what);
+  if (covered.every((what) => what === 'Play video')) ok('behind the poster, no hidden control takes the focus');
+  else fail('the focus goes through controls the poster covers', covered.join(', '));
+
+  await page.focus('.sa__poster-play');
+  await page.keyboard.press('Enter');
+  const kept = await page.evaluate(() => !!document.activeElement?.closest('.sa'));
+  if (kept) ok('pressing play keeps the focus in the player');
+  else fail('pressing play drops the focus out of the player');
+  await page.waitForFunction(() => document.querySelector('.sa video')?.currentTime > 0.2);
+  // Paused, so that the bar stays and Space below starts it again.
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => [...document.querySelectorAll('.sa video')].every((v) => v.paused));
+
+  await page.evaluate(() => document.activeElement?.blur());
   const seen = await walk(page);
   note('order: ' + seen.map((v) => v.what).join(' → '));
 

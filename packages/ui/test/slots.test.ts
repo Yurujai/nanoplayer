@@ -299,6 +299,30 @@ describe('control bar · lifetime', () => {
     expect(host.getAttribute('role')).toBeNull();
   });
 
+  it('leaves the container as it was, for the next player on it', async () => {
+    const { Player } = await import('@sweetamp/core');
+    const { attachControls } = await import('../src/control-bar.js');
+    const slides = { ...MANIFEST.streams[0]!, id: 'b', role: 'presentation', audio: false };
+    const player = new Player({ container: host, manifest: { ...MANIFEST, streams: [...MANIFEST.streams, slides] } });
+    const before = host.cloneNode(false) as HTMLElement;
+    attachControls(player, { aspectRatio: '4:3' });
+    await player.resolve();
+    expect(host.className).toContain('sa--layout-');
+    player.destroy();
+    const left = (el: HTMLElement) => [...el.attributes].filter((a) => a.value !== '').map((a) => `${a.name}=${a.value}`);
+    expect(left(host)).toEqual(left(before));
+  });
+
+  it('keeps a tabindex the page had set', async () => {
+    const { Player } = await import('@sweetamp/core');
+    const { attachControls } = await import('../src/control-bar.js');
+    host.tabIndex = -1;
+    const player = new Player({ container: host, manifest: MANIFEST });
+    attachControls(player);
+    player.destroy();
+    expect(host.getAttribute('tabindex')).toBe('-1');
+  });
+
   it('removed alone, it hands the stream boxes back to the player', async () => {
     const { Player } = await import('@sweetamp/core');
     const { attachControls } = await import('../src/control-bar.js');
@@ -309,6 +333,51 @@ describe('control bar · lifetime', () => {
     expect(box.parentElement?.classList.contains('sa__stage')).toBe(true);
     bar.destroy();
     expect(box.parentElement).toBe(host);
+  });
+});
+
+describe('plugin controls · the ones that do not fit', () => {
+  /** happy-dom lays out nothing, so all of them go to the menu. */
+  async function open() {
+    const { Player } = await import('@sweetamp/core');
+    const { attachControls } = await import('../src/control-bar.js');
+    const player = new Player({ container: host, lang: 'en', manifest: {
+      id: 'x', streams: [{ id: 'a', role: 'presenter', audio: true, sources: [{ src: 'a.mp4', type: 'video/mp4' }] }],
+    } });
+    const bar = attachControls(player, { poster: false });
+    let on = true;
+    bar.addBarControl({ id: 'cc', icon: '<svg></svg>', label: 'Subtitles', pressed: () => on, onActivate: () => { on = !on; } });
+    bar.addBarControl({ id: 'pip', icon: '<svg></svg>', label: 'Floating window', onActivate: () => {} });
+    bar.settings.open();
+    const item = (id: string) => host.querySelector<HTMLButtonElement>(`.sa__menu [data-panel="${id}"]`);
+    item('__overflow')!.click();
+    return { bar, item, set: (v: boolean) => { on = v; } };
+  }
+
+  it('say whether they are on, and only those that can be', async () => {
+    const { item } = await open();
+    expect(item('cc')!.getAttribute('role')).toBe('menuitemcheckbox');
+    expect(item('cc')!.getAttribute('aria-checked')).toBe('true');
+    expect(item('pip')!.getAttribute('role')).toBe('menuitem');
+    expect(item('pip')!.hasAttribute('aria-checked')).toBe(false);
+  });
+
+  it('change while open without closing nor losing the keyboard', async () => {
+    const { bar, item, set } = await open();
+    item('cc')!.focus();
+    set(false);
+    bar.refresh();
+    expect(item('cc')!.getAttribute('aria-checked')).toBe('false');
+    expect(document.activeElement).toBe(item('cc'));
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.activeElement, 'one level up, still inside').toBe(item('__overflow'));
+  });
+
+  it('unchanged, nothing is drawn again', async () => {
+    const { bar, item } = await open();
+    const same = item('cc');
+    bar.refresh();
+    expect(item('cc')).toBe(same);
   });
 });
 

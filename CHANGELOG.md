@@ -3,6 +3,29 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
+## Unreleased
+
+- **Live:** a stream that drops is retried until it comes back, and playback goes
+  on by itself. With two videos, the one still on air no longer waits for ever for
+  the other. Pressing play while it waits does not start two at once.
+- **Live in Safari:** the arrow keys and the double tap move a few seconds, and no
+  longer to the beginning.
+- **HLS:** a damaged video says so after a few attempts, where it used to retry
+  without end.
+- **xAPI and analytics:** what had been watched is no longer lost on going to the
+  next video or removing the player, and a seek made by the browser, as in the
+  iPhone's full screen, does not count as watched.
+- **Position saved:** closing the page while the video loads no longer erases it.
+- **Keyboard:** the focus stays in the player after pressing play and when the
+  intro ends, does not go through controls that are not in sight yet, and does not
+  leave an H5P activity while it is open.
+- **"More options":** says which buttons are on, and stays open when they change.
+- **Progress bar:** easier to touch, and visible in the high contrast modes of
+  Windows.
+- **Screen readers:** subtitles, descriptions and the transcript are read with the
+  voice of their language.
+- A player removed while it loads leaves nothing behind, nor do its controls.
+
 ## 0.6.0
 
 When updating from 0.5: the bar is a little darker, and a video with text

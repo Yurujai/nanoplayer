@@ -55,6 +55,13 @@ export function activitiesOf(m: Manifest | null, fallbackTitle: string): Activit
     .sort((a, b) => a.start - b.start);
 }
 
+function focusGuard(onFocus: () => void): HTMLElement {
+  const guard = document.createElement('span');
+  guard.tabIndex = 0;
+  guard.addEventListener('focus', onFocus);
+  return guard;
+}
+
 class H5p implements PluginImpl {
   #unsubscribe: Array<() => void> = [];
   #close: (() => void) | null = null;
@@ -134,10 +141,16 @@ class H5p implements PluginImpl {
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
 
     dialog.append(header, frame);
-    overlay.element.appendChild(dialog);
+    // No key pressed inside another page's frame is heard here: focus is caught
+    // as it comes out, at either end, and goes round.
+    overlay.element.append(focusGuard(() => frame.focus()), dialog, focusGuard(() => button.focus()));
+    const behind = [...(overlay.element.parentElement?.children ?? [])]
+      .filter((el) => el !== overlay.element && !el.hasAttribute('inert'));
+    for (const el of behind) el.setAttribute('inert', '');
 
     const close = (resume: boolean) => {
       overlay.remove();
+      for (const el of behind) el.removeAttribute('inert');
       this.#close = null;
       (returnTo?.isConnected ? returnTo : player.container).focus();
       if (resume) void player.play().catch(() => {});

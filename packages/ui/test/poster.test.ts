@@ -53,4 +53,24 @@ describe('poster', () => {
     await settle();
     expect(layer.hidden, 'gone once there is media').toBe(true);
   });
+
+  it('pressed with the keyboard, the focus stays in the player', async () => {
+    const engine = slowEngine();
+    const player = new Player({ container: host, manifest: MANIFEST, engines: [engine.factory] });
+    attachControls(player);
+    const button = host.querySelector<HTMLButtonElement>('.sa__poster-play')!;
+    button.focus();
+    button.click();
+    expect(document.activeElement).toBe(host);
+  });
+
+  it('and goes back to the button when it could not play', async () => {
+    const player = new Player({ container: host, manifest: MANIFEST, engines: [] });
+    attachControls(player);
+    const button = host.querySelector<HTMLButtonElement>('.sa__poster-play')!;
+    button.focus();
+    button.click();
+    await settle();
+    expect(document.activeElement).toBe(button);
+  });
 });

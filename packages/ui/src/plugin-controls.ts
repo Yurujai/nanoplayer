@@ -18,6 +18,8 @@ export class PluginControls {
   readonly #controls: BarControlDecl[] = [];
   readonly #buttons = new Map<string, { element: HTMLButtonElement; icon: string }>();
   #removeOverflow: (() => void) | null = null;
+  /** What the overflow panel shows: redrawn only when that changes. */
+  #overflowShown = '';
 
   constructor(
     private readonly doc: Document,
@@ -60,15 +62,25 @@ export class PluginControls {
       if (focused instanceof HTMLElement && shown.includes(focused as HTMLButtonElement)) focused.focus();
     }
 
-    this.#removeOverflow?.();
-    this.#removeOverflow = null;
     const overflow = available.slice(fit);
-    if (overflow.length === 0) return;
+    const showing = JSON.stringify(overflow.map((c) => [c.id, text(c.label), c.pressed?.()]));
+    if (showing === this.#overflowShown) return;
+    this.#overflowShown = showing;
+    if (overflow.length === 0) {
+      this.#removeOverflow?.();
+      this.#removeOverflow = null;
+      return;
+    }
+    // Put in the place of the previous one, not after removing it: that threw
+    // whoever had it open back to the first menu.
     this.#removeOverflow = this.menu().addPanel({
       id: '__overflow',
       label: this.t('ui.more'),
       priority: 900,
-      options: overflow.map((c) => ({ value: c.id, label: text(c.label) })),
+      actions: true,
+      options: overflow.map((c) => ({
+        value: c.id, label: text(c.label), ...(c.pressed ? { pressed: c.pressed } : {}),
+      })),
       getValue: () => '',
       onSelect: (id) => {
         const control = this.#controls.find((c) => c.id === id);

@@ -86,7 +86,8 @@ button.sa__poster-play svg{width:45%;height:45%;fill:currentColor;pointer-events
   animation:sa-spin .9s linear infinite;
 }
 @keyframes sa-pulse{50%{opacity:.35}}
-.sa--with-poster .sa__bar{opacity:0;pointer-events:none}
+/* Hidden, not transparent: the keyboard would go through controls nobody sees. */
+.sa--with-poster .sa__bar{visibility:hidden}
 
 /* Audio only: the poster becomes a backdrop below the bar, or it would cover it. */
 .sa__poster--backdrop{z-index:0;pointer-events:none}
@@ -143,13 +144,13 @@ button.sa__btn[disabled]{opacity:.4;cursor:default}
 }
 .sa__mark{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:rgba(0,0,0,.7)}
 .sa__tip{
-  position:absolute;bottom:calc(100% + .45rem);transform:translateX(-50%);
+  /* Right where the slider's own room ends: the pointer reaches the label without
+     closing it, and the label takes no clicks meant for the bar. */
+  position:absolute;bottom:calc(100% + 14px);transform:translateX(-50%);
   padding:.25rem .55rem;border-radius:4px;
   background:rgba(20,22,26,.94);color:var(--sa-color-control);
   font-size:.78rem;white-space:nowrap;
 }
-/* The gap down to the bar, so the pointer can reach the label without closing it. */
-.sa__tip::after{content:"";position:absolute;left:0;right:0;top:100%;height:.5rem}
 .sa__thumb{
   display:block;margin:0 auto .3rem;border-radius:3px;
   background:#000 no-repeat;
@@ -164,11 +165,16 @@ button.sa__btn[disabled]{opacity:.4;cursor:default}
    show the position by themselves. */
 .sa__range{
   -webkit-appearance:none;appearance:none;
-  width:100%;height:var(--sa-bar-height-active);
+  width:100%;
   margin:0;padding:0;background:transparent;cursor:pointer;
 }
+/* A finger needs more than the line: a taller slider, mostly upwards, away from
+   the buttons, with the line lowered to where it was. */
+.sa__range{height:24px}
+.sa__row--progress .sa__range{--sa-lowered:5px;margin:-14px 0 -4px}
 .sa__range::-webkit-slider-runnable-track{
   height:var(--sa-bar-height);border-radius:99px;
+  transform:translateY(var(--sa-lowered,0));
   background:linear-gradient(to right,
     var(--sa-color-accent) var(--sa-progress,0%),
     var(--sa-color-bar-buffer) var(--sa-progress,0%),
@@ -178,6 +184,7 @@ button.sa__btn[disabled]{opacity:.4;cursor:default}
 }
 .sa__range::-moz-range-track{
   height:var(--sa-bar-height);border-radius:99px;
+  transform:translateY(var(--sa-lowered,0));
   background:linear-gradient(to right,
     var(--sa-color-accent) var(--sa-progress,0%),
     var(--sa-color-bar-buffer) var(--sa-progress,0%),
@@ -194,14 +201,18 @@ button.sa__btn[disabled]{opacity:.4;cursor:default}
 .sa__range::-moz-range-thumb{
   width:13px;height:13px;border-radius:50%;border:0;
   background:var(--sa-color-accent);
-  transform:scale(.7);transition:transform var(--sa-transition);
+  transform:translateY(var(--sa-lowered,0)) scale(.7);transition:transform var(--sa-transition);
 }
 .sa__range:hover::-webkit-slider-thumb,
 .sa__range:focus-visible::-webkit-slider-thumb{transform:scale(1)}
 .sa__range:hover::-moz-range-thumb,
-.sa__range:focus-visible::-moz-range-thumb{transform:scale(1)}
+.sa__range:focus-visible::-moz-range-thumb{transform:translateY(var(--sa-lowered,0)) scale(1)}
 .sa__range:hover::-webkit-slider-runnable-track{height:var(--sa-bar-height-active)}
-.sa__range:focus-visible{outline:3px solid var(--sa-color-focus);outline-offset:4px;border-radius:2px}
+.sa__range:focus-visible{outline:3px solid var(--sa-color-focus);outline-offset:-5px;border-radius:2px}
+@supports selector(:has(a)){
+  .sa__row--progress .sa__range:focus-visible{outline:0}
+  .sa__row--progress:has(.sa__range:focus-visible){outline:3px solid var(--sa-color-focus);outline-offset:4px;border-radius:2px}
+}
 
 .sa__volume{display:flex;align-items:center}
 .sa__volume .sa__range{width:0;opacity:0;transition:width var(--sa-transition),opacity var(--sa-transition)}
@@ -591,6 +602,21 @@ button.sa__dialog-close:focus-visible{outline:3px solid var(--sa-color-focus);ou
   .sa__dialog{border:1px solid CanvasText}
   .sa__error-box{border:1px solid CanvasText}
   .sa__bar{background:Canvas}
+  /* Gradients are dropped too: the line, what has played and the dot, in the
+     system's own colours. */
+  .sa__range,.sa__mark{forced-color-adjust:none}
+  .sa__range::-webkit-slider-runnable-track{
+    box-sizing:border-box;height:var(--sa-bar-height-active);border:1px solid CanvasText;
+    background:linear-gradient(to right,Highlight var(--sa-progress,0%),Canvas var(--sa-progress,0%));
+  }
+  .sa__range::-moz-range-track{
+    box-sizing:border-box;height:var(--sa-bar-height-active);border:1px solid CanvasText;
+    background:linear-gradient(to right,Highlight var(--sa-progress,0%),Canvas var(--sa-progress,0%));
+  }
+  .sa__range::-webkit-slider-thumb{background:CanvasText;margin-top:calc((var(--sa-bar-height-active) - 15px) / 2)}
+  .sa__range::-moz-range-thumb{background:CanvasText}
+  .sa__range:focus-visible{outline-color:Highlight}
+  .sa__mark{background:CanvasText}
 }
 `;
 

@@ -232,6 +232,14 @@ describe('text descriptions', () => {
     expect(panel('captions')!.options.map((o) => o.value)).toEqual(['__off__', 'en']);
   });
 
+  it('subtitles say their language too, whatever the page is in', async () => {
+    const { player, panel, overlays } = await mountWith(withDescriptions);
+    panel('captions')!.onSelect('en');
+    showCues(player, 'subtitles', ['Good morning.']);
+    expect(overlays.get('captions')!.textContent).toBe('Good morning.');
+    expect(overlays.get('captions')!.lang).toBe('en');
+  });
+
   it('have a panel of their own', async () => {
     const { panel } = await mountWith(withDescriptions);
     const descriptions = panel('descriptions')!;
@@ -247,6 +255,7 @@ describe('text descriptions', () => {
     const region = overlays.get('descriptions')!.querySelector('[aria-live]')!;
     expect(region.getAttribute('aria-live')).toBe('polite');
     expect(region.textContent).toBe('A graph of pressure against volume.');
+    expect(region.lang, 'read with the voice of its language').toBe('en');
     expect(region.className, 'visually hidden').toBe('sa__sr');
     expect(overlays.get('captions')!.textContent, 'not mixed into the captions').toBe('');
   });

@@ -133,6 +133,16 @@ describe('chain · skip intro', () => {
     expect(announced()).toBe('Cabecera saltada');
   });
 
+  it('the intro ending by itself keeps the focus in the player too', async () => {
+    const { p, engine } = mount();
+    await p.play();
+    skipButton().focus();
+    engine('intro')._set(4.8);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(p.phase).toBe('main');
+    expect(document.activeElement).toBe(host);
+  });
+
   it('does not exist for the outro', async () => {
     const { p, engine } = mount(OUTRO_ONLY);
     await p.play();

@@ -118,6 +118,7 @@ describe('transcript plugin', () => {
     select.dispatchEvent(new Event('change'));
     await settle(); await settle();
     expect(phrases().map((b) => b.textContent)).toEqual(['0:00Primera']);
+    expect(phrases()[0]!.querySelector<HTMLElement>('[lang]')!.lang, 'for the screen reader').toBe('es');
   });
 
   it('says so when the file cannot be loaded', async () => {

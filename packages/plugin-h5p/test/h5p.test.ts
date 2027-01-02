@@ -87,6 +87,20 @@ describe('H5P plugin', () => {
     expect(document.activeElement).toBe(dialog());
   });
 
+  it('keeps the focus: what is behind cannot be reached, and it goes round', async () => {
+    const { host, at, dialog, overlays } = await mount();
+    const behind = host.appendChild(document.createElement('button'));
+    at(29.8); at(30.1);
+    expect(behind.hasAttribute('inert')).toBe(true);
+    const [first, last] = overlays[0]!.element.querySelectorAll<HTMLElement>(':scope > span');
+    last!.focus();
+    expect(document.activeElement).toBe(dialog()!.querySelector('button'));
+    first!.focus();
+    expect(document.activeElement).toBe(dialog()!.querySelector('iframe'));
+    dialog()!.querySelector<HTMLButtonElement>('button')!.click();
+    expect(behind.hasAttribute('inert')).toBe(false);
+  });
+
   it('continuing closes it, plays on, and gives focus back', async () => {
     const { host, at, play, dialog } = await mount();
     host.focus();

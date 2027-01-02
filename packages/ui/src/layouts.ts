@@ -22,8 +22,12 @@ export function layoutsFor(streamCount: number, t: Translate): LayoutDef[] {
 }
 
 export function applyLayout(root: HTMLElement, layout: LayoutId): void {
-  root.classList.remove(...LAYOUTS.map((id) => `sa--layout-${id}`));
+  clearLayout(root);
   root.classList.add(`sa--layout-${layout}`);
+}
+
+export function clearLayout(root: HTMLElement): void {
+  root.classList.remove(...LAYOUTS.map((id) => `sa--layout-${id}`));
 }
 
 /** Read from the page, as `applyLayout` can be called without the menu knowing. */

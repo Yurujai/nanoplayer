@@ -18,7 +18,7 @@ import { ErrorDisplay } from './error-display.js';
 import { FullscreenButton } from './fullscreen-button.js';
 import { ICONS } from './icons.js';
 import { KeyboardShortcuts } from './keyboard-shortcuts.js';
-import { applyLayout, currentLayout, layoutsFor, type LayoutDef, type LayoutId } from './layouts.js';
+import { applyLayout, clearLayout, currentLayout, layoutsFor, type LayoutDef, type LayoutId } from './layouts.js';
 import { LiveNotices } from './live-notices.js';
 import { LoadingIndicator } from './loading-indicator.js';
 import { PIP_CORNERS, pipCorner, type PipCorner } from './pip-corner.js';
@@ -96,6 +96,8 @@ export class ControlBar implements UiSlots {
   #poster: Poster | null = null;
   #resizeObserver: ResizeObserver | null = null;
   #panels: HTMLElement[] = [];
+  /** The page may have set one itself: only this one is taken away. */
+  #ownTabindex = false;
   #destroyed = false;
 
   constructor(player: Player, options: ControlBarOptions = {}) {
@@ -139,7 +141,10 @@ export class ControlBar implements UiSlots {
     // (WebKit does not tab to buttons, see docs/browser-quirks.md#webkit-tab).
     this.#root.setAttribute('role', 'region');
     this.#root.setAttribute('aria-label', label ?? this.#t('ui.region'));
-    if (!this.#root.hasAttribute('tabindex')) this.#root.tabIndex = 0;
+    if (!this.#root.hasAttribute('tabindex')) {
+      this.#root.tabIndex = 0;
+      this.#ownTabindex = true;
+    }
 
     this.#stage = doc.createElement('div');
     this.#stage.className = 'sa__stage';
@@ -454,9 +459,6 @@ export class ControlBar implements UiSlots {
   }
 
   #skipIntro(): void {
-    // The button is about to hide: keep focus in the player instead of dropping
-    // it to <body> (test: "clicking it skips, hides it and keeps focus in the player").
-    if (this.#root.ownerDocument.activeElement === this.#skipButton) this.#root.focus();
     this.#player.skipIntro();
   }
 
@@ -467,7 +469,11 @@ export class ControlBar implements UiSlots {
     this.#playButton.setAttribute('aria-label', playing ? this.#t('ui.pause') : this.#t('ui.play'));
     this.#progress.render();
     this.#fullscreen.render();
-    this.#skipButton.hidden = !(hasEngine(p.state) && p.canSkip);
+    const canSkip = hasEngine(p.state) && p.canSkip;
+    // Pressed or not, as the intro also ends by itself: hiding it with the focus
+    // would drop that to <body> (test: "keeps focus in the player").
+    if (!canSkip && this.#root.ownerDocument.activeElement === this.#skipButton) this.#root.focus();
+    this.#skipButton.hidden = !canSkip;
     if (playing) this.#autoHide.schedule();
     else this.#wake();
   }
@@ -511,9 +517,11 @@ export class ControlBar implements UiSlots {
     for (const box of [...this.#stage.children]) this.#root.insertBefore(box, this.#stage);
     this.#stage.remove();
     this.#root.classList.remove('sa', 'sa--ratio');
+    clearLayout(this.#root);
     this.#root.style.removeProperty('aspect-ratio');
     delete this.#root.dataset['pipCorner'];
     this.#root.removeAttribute('role');
+    if (this.#ownTabindex) this.#root.removeAttribute('tabindex');
     this.#root.removeAttribute('aria-label');
   }
 }

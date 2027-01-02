@@ -48,6 +48,10 @@ export class Poster {
   async #start(): Promise<void> {
     if (this.#busy) return;
     this.#busy = true;
+    // Disabled or hidden, the button drops the focus to <body>, and with it
+    // the keyboard leaves the player.
+    const hadFocus = this.#root.ownerDocument.activeElement === this.#button;
+    if (hadFocus) this.#root.focus();
     this.#button.disabled = true;
     this.#button.setAttribute('aria-label', this.#t('ui.poster.loading'));
     this.#layer.classList.add('sa__poster--loading');
@@ -58,6 +62,7 @@ export class Poster {
       this.#button.disabled = false;
       this.#button.setAttribute('aria-label', this.#t('ui.poster.play'));
       this.#layer.classList.remove('sa__poster--loading');
+      if (hadFocus && this.#root.ownerDocument.activeElement === this.#root) this.#button.focus();
     } finally {
       this.#busy = false;
     }
@@ -97,6 +102,6 @@ export class Poster {
     for (const off of this.#unsubscribe) off();
     this.#unsubscribe = [];
     this.#layer.remove();
-    this.#root.classList.remove('sa--with-poster');
+    this.#root.classList.remove('sa--with-poster', 'sa--no-poster', 'sa--audio-only');
   }
 }
