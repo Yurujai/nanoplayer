@@ -4,7 +4,7 @@
  *
  * ```js
  * import { create } from 'sweetamp';
- * create('#player', { manifest: '/api/video/123' });
+ * create('#player', { src: '/talk.mp4' });
  * ```
  *
  * The same source gives the file for a `<script>` tag (vite.script.config.ts),
@@ -51,7 +51,7 @@ export function create(target: string | HTMLElement, config: Config): Player {
   return player;
 }
 
-export interface PlaylistConfig extends Omit<Config, 'manifest' | 'loop'> {
+export interface PlaylistConfig extends Omit<Config, 'manifest' | 'src' | 'loop'> {
   items: readonly PlaylistItem[];
   start?: number;
   /** Start the next one when one ends. On by default. */

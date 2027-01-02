@@ -15,6 +15,7 @@
 import { resolveElement } from './dom.js';
 import type { EngineFactory } from './engine.js';
 import type { PlayerError } from './errors.js';
+import { manifestFromSrc } from './from-src.js';
 import type { Catalogues } from './i18n.js';
 import type { Manifest } from './manifest.js';
 import { Player, type ManifestResolver, type PlayerOptions } from './player.js';
@@ -26,8 +27,13 @@ import type { SyncProfile } from './sync.js';
 export const VERSION = '0.4.0';
 
 export interface CreateConfig {
-  /** A loaded manifest, or a URL to fetch it from. */
-  manifest: Manifest | Record<string, unknown> | string;
+  /** A loaded manifest, or a URL to fetch it from. Either this or `src`. */
+  manifest?: Manifest | Record<string, unknown> | string;
+  /**
+   * The address of a single MP4, WebM, HLS or audio file, without a manifest.
+   * Captions, a second video, live and the rest need one.
+   */
+  src?: string;
   /**
    * Which plugins to activate. `false` turns off one that would activate by
    * itself; an object turns it on with configuration. Usually nothing: plugins
@@ -85,7 +91,7 @@ export function create(
 
   const options: PlayerOptions = {
     container,
-    manifest: config.manifest,
+    manifest: manifestOf(config),
     ...(config.engines ? { engines: config.engines } : {}),
     ...(config.manifestResolver ? { manifestResolver: config.manifestResolver } : {}),
     ...(config.poster ? { poster: config.poster } : {}),
@@ -119,6 +125,13 @@ export function create(
   if (config.autoplay) void autoplay(player, config.autoplay);
 
   return player;
+}
+
+function manifestOf({ manifest, src }: CreateConfig): PlayerOptions['manifest'] {
+  if (manifest && src) throw new Error('create() takes either `manifest` or `src`, not both');
+  if (manifest) return manifest;
+  if (src) return manifestFromSrc(src);
+  throw new Error('create() needs what to play: `src`, a video file, or `manifest`');
 }
 
 /** A refusal already travels on the bus as `media/blocked`; the UI shows play again. */

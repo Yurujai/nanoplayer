@@ -32,6 +32,9 @@ writing and maintaining a parser nobody asked for. If your API returns
 something else, `manifestResolver` can translate it: the player only looks at
 the final shape.
 
+For one plain file, `create('#player', { src: '/talk.mp4' })` writes the
+[minimal manifest](../sweetamp/README.md#one-file-or-a-manifest) by itself.
+
 ### Single stream, the minimal case
 
 ```json

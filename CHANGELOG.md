@@ -3,6 +3,11 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
+## 0.5.0
+
+- **No manifest for a single file:** `create('#player', { src: '/talk.mp4' })`
+  plays an MP4, WebM, HLS or audio file. The manifest stays for everything else.
+
 ## 0.4.0
 
 When updating from 0.3: if your page is in Spanish and does not say so, add

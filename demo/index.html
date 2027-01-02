@@ -57,16 +57,20 @@
         <figcaption><span>With npm</span><button type="button" data-copy>Copy</button></figcaption>
         <pre tabindex="0"><code>import { create } from 'sweetamp';
 
-create('#player', { manifest: '/video.json' });</code></pre>
+create('#player', { src: '/talk.mp4' });</code></pre>
       </figure>
       <figure class="code copyable">
         <figcaption><span>Or with a script tag</span><button type="button" data-copy>Copy</button></figcaption>
         <pre tabindex="0"><code>&lt;script src="https://cdn.jsdelivr.net/npm/sweetamp@0.4.0"&gt;&lt;/script&gt;
 &lt;script&gt;
-  SweetAmp.create('#player', { manifest: '/video.json' });
+  SweetAmp.create('#player', { src: '/talk.mp4' });
 &lt;/script&gt;</code></pre>
       </figure>
     </div>
+    <p class="included">
+      <strong>A second video, captions or live?</strong>
+      Pass a <a href="manifest/">manifest</a> instead of <code>src</code>.
+    </p>
     <p class="included">
       <strong>Included, and on only when the video needs it:</strong>
       captions, chapters, transcript, thumbnails, quality, audio tracks, sign language,

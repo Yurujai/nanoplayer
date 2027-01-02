@@ -16,7 +16,7 @@ npm install sweetamp
 ```js
 import { create } from 'sweetamp';
 
-create('#player', { manifest: '/api/video/123' });
+create('#player', { src: '/talk.mp4' });
 ```
 
 Or without npm or a build:
@@ -25,11 +25,26 @@ Or without npm or a build:
 <div id="player"></div>
 <script src="https://cdn.jsdelivr.net/npm/sweetamp@0.4.0"></script>
 <script>
-  SweetAmp.create('#player', { manifest: '/api/video/123' });
+  SweetAmp.create('#player', { src: '/talk.mp4' });
 </script>
 ```
 
 Pin the version, as above, or copy `dist/sweetamp.min.js` to your own server.
+
+## One file, or a manifest
+
+`src` is the address of a single video or sound, and its ending says what it is:
+`.m3u8` is HLS, `.webm`, `.mp3`, `.m4a` and the like are themselves, and anything
+else is taken as MP4.
+
+A second video, captions, chapters, live, a title or several qualities need a
+[manifest](../core/README.md#the-manifest), an object or the address of a JSON
+file. So does an address that changes on every visit, as signed ones do: without
+a manifest the address names the video, and the saved position would be lost.
+
+```js
+create('#player', { manifest: '/api/video/123' });
+```
 
 ## The manifest decides
 

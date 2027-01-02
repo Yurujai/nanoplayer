@@ -25,11 +25,7 @@ const PAGE = `<!doctype html>
 <div id="player" style="width:640px"></div>
 <script src="/sweetamp.min.js"></script>
 <script>
-  window.__p = SweetAmp.create('#player', { manifest: {
-    id: 'x',
-    streams: [{ id: 'cam', role: 'presenter', audio: true,
-                sources: [{ src: '/not-downloaded.mp4', type: 'video/mp4' }] }],
-  } });
+  window.__p = SweetAmp.create('#player', { src: '/not-downloaded.mp4' });
 </script>
 </body></html>`;
 
@@ -38,7 +34,7 @@ const PRESENTER = { id: 'cam', role: 'presenter', audio: true, sources: [{ src: 
 const SLIDES = { id: 'slides', role: 'presentation', audio: false, sources: [{ src: '/media/hls/slides.m3u8', type: HLS_TYPE }] };
 
 // The documented HLS case: hls.js in its own tag first, then the same three lines.
-const hlsPage = (...streams) => `<!doctype html>
+const hlsPage = (config) => `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <body>
@@ -46,7 +42,7 @@ const hlsPage = (...streams) => `<!doctype html>
 <script src="/hls.min.js"></script>
 <script src="/sweetamp.min.js"></script>
 <script>
-  window.__p = SweetAmp.create('#player', { manifest: { id: 'x', streams: ${JSON.stringify(streams)} } });
+  window.__p = SweetAmp.create('#player', ${JSON.stringify(config)});
 </script>
 </body></html>`;
 
@@ -54,7 +50,8 @@ const server = await serve(5201, (path) => {
   if (path === '/sweetamp.min.js') return IIFE;
   if (path === '/hls.min.js') return HLS_BUILD;
   if (path.startsWith('/media/hls/')) return new URL(path.slice('/media/hls/'.length), HLS_MEDIA);
-  return { html: path === '/hls' ? hlsPage(PRESENTER) : path === '/hls-dual' ? hlsPage(PRESENTER, SLIDES) : PAGE };
+  return { html: path === '/hls' ? hlsPage({ src: PRESENTER.sources[0].src })
+    : path === '/hls-dual' ? hlsPage({ manifest: { id: 'x', streams: [PRESENTER, SLIDES] } }) : PAGE };
 });
 
 let failures = 0;

@@ -13,7 +13,7 @@ recorded, and is accessible by design.
 <div id="player"></div>
 <script src="https://cdn.jsdelivr.net/npm/sweetamp@0.4.0"></script>
 <script>
-  SweetAmp.create('#player', { manifest: '/video.json' });
+  SweetAmp.create('#player', { src: '/talk.mp4' });
 </script>
 ```
 
@@ -22,10 +22,17 @@ Or with npm, `npm install sweetamp`:
 ```js
 import { create } from 'sweetamp';
 
+create('#player', { src: '/talk.mp4' });
+```
+
+`src` is an MP4, WebM, HLS or audio file. For a second video, captions, live and
+the rest, pass a manifest instead, an object or the address of a JSON file:
+
+```js
 create('#player', { manifest: '/video.json' });
 ```
 
-The manifest says what to play. This one is a talk with its slides:
+It says what to play. This one is a talk with its slides:
 
 ```json
 {
@@ -43,8 +50,7 @@ The manifest says what to play. This one is a talk with its slides:
 }
 ```
 
-For a single video, leave the second stream out. Everything else is optional
-too, and each feature switches on when the manifest brings it: captions if there
+Everything else is optional, and each feature switches on when the manifest brings it: captions if there
 are tracks, chapters if there are chapters. The
 [manifest reference](https://sweetamp.com/manifest/) has every field and an
 example that plays.
