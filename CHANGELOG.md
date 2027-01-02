@@ -3,7 +3,7 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
-## Unreleased
+## 0.6.1
 
 - **Live:** a stream that drops is retried until it comes back, and playback goes
   on by itself. With two videos, the one still on air no longer waits for ever for
