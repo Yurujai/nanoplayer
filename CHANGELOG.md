@@ -3,11 +3,16 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
-## Unreleased
+## 0.6.0
+
+When updating from 0.5: the bar is a little darker, and a video with text
+descriptions has one more button. If you change `--sa-gradient` or the colours of
+the progress bar, check that the time can still be read over a white picture.
 
 - **Audio description:** it has a button in the bar, next to the subtitles. A text
   description is now spoken with the device's own voice, without a screen reader,
-  and the video goes quieter meanwhile.
+  and the video goes quieter meanwhile, except on iPhone. A description in an audio
+  track of its own has the same button.
 - **Subtitles read aloud:** a new setting, for who cannot follow them by reading.
 - **Contrast:** the time and the progress bar can be told apart over a white slide,
   and the focus ring on a light page. A dot always marks the position.
