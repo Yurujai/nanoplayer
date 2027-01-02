@@ -367,6 +367,29 @@ as it would be said twice.
 **Tests.** `e2e/announcements.mjs`, `packages/ui/test/announcer.test.ts`.
 **Revisit.** Never.
 
+## speech
+
+**What happens.** Three things in `speechSynthesis`:
+
+- `rate` means something else in each browser. Asked for 1.25, Safari speaks
+  almost twice as fast, and at 1.5 nothing is understood; Chrome gives a jump
+  between 1 and 1.01.
+- For US English, Chrome on a Mac takes the first voice by name: Albert, one of
+  the system's joke voices.
+- Chrome has no voices until some tenths of a second after the first time it is
+  asked, and tells with `voiceschanged`.
+
+**Where.** Chrome, Firefox and Playwright's WebKit on macOS (2027-01-02),
+timing the same sentence at each rate.
+
+**What we do.** `rate` is never set. Samantha is chosen by name for US English
+where the browser has no English voice as its default. What was on screen when
+the voices arrive is said then.
+
+**Code.** `packages/plugin-captions/src/speech.ts`.
+**Tests.** `packages/plugin-captions/test/captions.test.ts`.
+**Revisit.** When Chrome picks the system's own voice for the language.
+
 ## safari-ua-frozen
 
 **What happens.** From Safari 26 the user agent reports a frozen OS version: an

@@ -324,11 +324,40 @@ describe('text descriptions', () => {
       player.setVolume(1);
       expect(set, 'changed while it speaks').toHaveBeenLastCalledWith(0.2);
       showCues(player, 'descriptions', ['Second.']);
-      const [first, second] = said;
-      first!.onend!({} as never);
-      expect(set, 'the replaced one ending means nothing').toHaveBeenLastCalledWith(0.2);
-      second!.onend!({} as never);
+      said[0]!.onend!({} as never);
+      expect(set, 'another one follows').toHaveBeenLastCalledWith(0.2);
+      said[1]!.onend!({} as never);
       expect(set).toHaveBeenLastCalledWith(1);
+    });
+
+    it('a sentence is never hurried nor cut: the last one to come waits its turn', async () => {
+      const { player, buttons } = await playing();
+      buttons.get('descriptions')!.onActivate();
+      for (const text of ['First.', 'Second.', 'Third.']) showCues(player, 'descriptions', [text]);
+      expect(said.map((u) => u.text)).toEqual(['First.']);
+      expect(said[0]!.rate, 'the speed of the device').toBeUndefined();
+      said[0]!.onend!({} as never);
+      expect(said.map((u) => u.text)).toEqual(['First.', 'Third.']);
+    });
+
+    it('a seek drops what was being said and what waited', async () => {
+      const { player, buttons } = await playing();
+      buttons.get('descriptions')!.onActivate();
+      for (const text of ['First.', 'Second.']) showCues(player, 'descriptions', [text]);
+      player.bus.emit('seek:start', { from: 1, to: 9 });
+      said[0]!.onend!({} as never);
+      expect(said.map((u) => u.text)).toEqual(['First.']);
+      showCues(player, 'descriptions', ['Third.']);
+      expect(said.at(-1)!.text).toBe('Third.');
+    });
+
+    it('US English avoids the joke voices of a Mac', async () => {
+      const samantha = { name: 'Samantha', lang: 'en-US' };
+      voices = [{ name: 'Albert', lang: 'en-US' }, samantha];
+      const { player, buttons } = await playing();
+      buttons.get('descriptions')!.onActivate();
+      showCues(player, 'descriptions', ['First.']);
+      expect(said[0]!.voice).toBe(samantha);
     });
 
     it('voices that load late still say the cue on screen, once', async () => {
@@ -361,6 +390,7 @@ describe('text descriptions', () => {
       panel('captions')!.onSelect('__off__');
       panel('spoken-captions')!.onSelect('on');
       expect(panel('captions')!.getValue()).toBe('en');
+      said.at(-1)?.onend!({} as never);
       showCues(player, 'subtitles', ['Second']);
       expect(said.at(-1)!.text).toBe('Second');
       expect(overlays.get('captions')!.textContent, 'and still drawn').toBe('Second');

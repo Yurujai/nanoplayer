@@ -1,8 +1,6 @@
 import type { Player } from '@sweetamp/core';
 
-/** What a voice says per second at its normal speed, roughly. */
-const CHARACTERS_PER_SECOND = 14;
-const FASTEST = 2;
+const SLOWEST_MS_PER_CHARACTER = 200;
 /** What is left of the video's volume under the voice. */
 const DUCKED = 0.2;
 
@@ -22,15 +20,25 @@ export function cueText(cues: readonly TextTrackCue[]): string {
     .join(' ').replace(/\s+/g, ' ').trim();
 }
 
+/** Chrome on a Mac takes the first by name for US English: Albert, a joke voice. */
+function plainVoice(voices: readonly SpeechSynthesisVoice[], lang: string): SpeechSynthesisVoice | null {
+  if (!/^en(-us)?$/i.test(lang) || voices.some((v) => v.default && /^en/i.test(v.lang))) return null;
+  return voices.find((v) => v.name === 'Samantha') ?? null;
+}
+
 /**
- * Cues spoken with the device's own voice, hurried just enough to end before
- * the next one. Each replaces the one before: queued, they would fall behind
- * the picture. The video goes quieter meanwhile, except on iPhone, where a page
+ * Cues spoken with the device's own voice and never hurried: each browser takes
+ * `rate` its own way, and a little in one is gibberish in another.
+ * see docs/browser-quirks.md#speech
+ *
+ * A sentence is let finish, and of those that come meanwhile only the last is
+ * said, so the voice is never more than one behind the picture. The video goes quieter meanwhile, except on iPhone, where a page
  * cannot change the volume.
  */
 export class Speaker {
   /** Also keeps it alive: Chrome forgets to say when one nobody holds has ended. */
   #current: SpeechSynthesisUtterance | null = null;
+  #next: SpeechSynthesisUtterance | null = null;
   #timer: ReturnType<typeof setTimeout> | undefined;
   /** Something was left unsaid because the voices had not loaded. */
   #missed = false;
@@ -61,24 +69,25 @@ export class Speaker {
       return false;
     }
     const text = cueText(cues);
-    // A cue that ends lets its sentence finish.
-    if (!text || this.player.paused) return true;
-    const room = (Math.max(...cues.map((c) => c.endTime)) - this.player.toMediaTime(this.player.currentTime))
-      / (this.player.playbackRate || 1);
+    if (!text || this.player.paused || text === this.#current?.text || text === this.#next?.text) return true;
     const speech = new SpeechSynthesisUtterance(text);
     speech.lang = lang;
-    speech.volume = this.player.muted ? 0 : this.player.volume;
-    speech.rate = room > 0 ? Math.min(FASTEST, Math.max(1, text.length / CHARACTERS_PER_SECOND / room)) : 1;
-    // The one it replaces ends after this one starts: only the current one counts.
+    speech.voice = plainVoice(voice.getVoices(), lang);
+    if (this.#current) this.#next = speech;
+    else this.#speak(voice, speech);
+    return true;
+  }
+
+  #speak(voice: SpeechSynthesis, speech: SpeechSynthesisUtterance): void {
+    // Stopped, it ends after the next one has started: only the current one counts.
     speech.onend = speech.onerror = () => { if (this.#current === speech) this.#finish(); };
-    voice.cancel();
+    speech.volume = this.player.muted ? 0 : this.player.volume;
     this.#current = speech;
     this.#duck();
     // Should the browser never say it ended, the video must not stay quiet.
     clearTimeout(this.#timer);
-    this.#timer = setTimeout(speech.onend as () => void, 3000 + (text.length / CHARACTERS_PER_SECOND / speech.rate) * 2000);
+    this.#timer = setTimeout(speech.onend as () => void, 3000 + speech.text.length * SLOWEST_MS_PER_CHARACTER);
     voice.speak(speech);
-    return true;
   }
 
   /** iOS only speaks after speaking once from a tap: call it from the viewer's choice. */
@@ -87,6 +96,7 @@ export class Speaker {
   }
 
   stop(): void {
+    this.#next = null;
     synth()?.cancel();
     this.#finish();
   }
@@ -105,6 +115,10 @@ export class Speaker {
     clearTimeout(this.#timer);
     if (!this.#current) return;
     this.#current = null;
-    this.player.master?.setVolume(this.player.volume);
+    const next = this.#next;
+    this.#next = null;
+    const voice = synth();
+    if (next && voice) this.#speak(voice, next);
+    else this.player.master?.setVolume(this.player.volume);
   }
 }

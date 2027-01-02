@@ -165,6 +165,7 @@ class Captions implements PluginImpl {
     this.#speaker = speaker;
     this.#unsubscribe.push(
       ctx.bus.on('pause', () => { if (this.#speaking()) speaker.stop(); }),
+      ctx.bus.on('seek:start', () => { if (this.#speaking()) speaker.stop(); }),
       // Paused half way through a cue, no change of cue comes to say it again.
       ctx.bus.on('play', () => {
         this.#speakCaptions(captions.cues());
@@ -213,9 +214,9 @@ class Captions implements PluginImpl {
     this.#renderCues(captions.cues());
 
     const select = (key: string) => {
+      if (this.#spoken) this.#speaker?.stop();
       captions.select(key);
       if (key !== OFF) this.#last = key;
-      else if (this.#spoken) this.#speaker?.stop();
       ui.refresh();
     };
 
@@ -286,8 +287,8 @@ class Captions implements PluginImpl {
 
     let last = descriptions.active === OFF ? descriptions.keys[0]! : descriptions.active;
     const select = (key: string) => {
-      if (key === OFF) this.#speaker?.stop();
-      else {
+      this.#speaker?.stop();
+      if (key !== OFF) {
         last = key;
         this.#speaker?.unlock();
       }
