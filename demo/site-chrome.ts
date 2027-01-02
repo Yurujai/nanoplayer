@@ -75,7 +75,8 @@ ${pages.map((page) => `  <url><loc>${SITE}${page}</loc></url>`).join('\n')}
   <p>
     Apache-2.0 · First versions, the API may still change ·
     <a href="https://github.com/Yurujai/sweetamp#readme">Documentation</a> ·
-    <a href="${up}bench/">Test bench</a>
+    <a href="${up}bench/">Test bench</a> ·
+    <a href="https://ko-fi.com/yurujai">Support SweetAmp on Ko-fi</a>
   </p>
 </footer>`;
         return html.replace('<!-- header -->', header).replace('<!-- footer -->', footer)
