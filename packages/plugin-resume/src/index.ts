@@ -120,10 +120,13 @@ class Resume implements PluginImpl {
     let started = false;
     let resumedFrom: number | null = null;
     let lastSaved = -Infinity;
+    /** Until it has really played somewhere, the position says nothing: saved, it erased the good one. */
+    let moved = false;
     let ui: UiSlots | null = null;
     ctx.whenUi((slots) => { ui = slots; });
 
     const save = () => {
+      if (!moved) return;
       const time = player.currentTime;
       const duration = player.duration;
       if (!(duration > 0) || player.phase !== 'main') return;
@@ -160,6 +163,7 @@ class Resume implements PluginImpl {
         started = true;
       }),
       player.on('time', ({ current }) => {
+        if (current > 0) moved = true;
         if (Math.abs(current - lastSaved) >= SAVE_EVERY) save();
       }),
       player.on('pause', save),

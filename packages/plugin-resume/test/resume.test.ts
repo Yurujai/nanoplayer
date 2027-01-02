@@ -105,6 +105,18 @@ describe('resume plugin', () => {
     expect(notice.textContent).toBe('Resuming from 12:30');
   });
 
+  it('leaving before it has played keeps the position saved last time', async () => {
+    localPositionStore.save('lecture-7', { time: 130, duration: 600 });
+    const { player } = await mount();
+    const at = playing(player);
+    window.dispatchEvent(new Event('pagehide'));
+    player.bus.emit('play', { at: 0 });
+    at(0);
+    player.bus.emit('pause', { at: 0 });
+    window.dispatchEvent(new Event('pagehide'));
+    expect(localPositionStore.load('lecture-7')).toEqual({ time: 130, duration: 600 });
+  });
+
   it('a finished lecture starts over next time', async () => {
     const { player } = await mount();
     const at = playing(player);

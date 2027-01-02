@@ -53,8 +53,17 @@ async function mount(config: XapiConfig | false = {}) {
   const drive = {
     play: () => bus.emit('play', { at: now }),
     pause: () => bus.emit('pause', { at: now }),
-    to: (t: number) => { now = t; bus.emit('time', { current: t, duration: 100 }); },
-    seek: (to: number) => { const from = now; bus.emit('seek:start', { from, to }); now = to; },
+    /** Played up to there, in steps as the media reports them. */
+    to: (t: number) => {
+      while (now < t) { now = Math.min(t, now + 0.5); bus.emit('time', { current: now, duration: 100 }); }
+    },
+    seek: (to: number) => { const from = now; bus.emit('seek:start', { from, to }); now = to; bus.emit('seek:end', { at: to }); },
+    /** One the player did not make: the time moves, and its end is said later. */
+    browserSeek: (to: number) => {
+      now = to;
+      bus.emit('time', { current: to, duration: 100 });
+      bus.emit('seek:end', { at: to });
+    },
   };
   const verbs = () => statements.map((s) => (s['verb'] as { display: { 'en-US': string } }).display['en-US']);
   const last = (verb: string) => [...statements].reverse()
@@ -102,6 +111,24 @@ describe('xAPI plugin', () => {
     expect(last('seeked')!.result.extensions).toEqual({ [ext('time-from')]: 10, [ext('time-to')]: 80 });
     expect(last('paused')!.result.extensions).toMatchObject({
       [ext('played-segments')]: '0[.]10[,]80[.]90', [ext('progress')]: 0.2,
+    });
+  });
+
+  it('nor is what a seek made by the browser skips', async () => {
+    const { drive, verbs, last } = await mount({ completionThreshold: 0.5 });
+    drive.play();
+    drive.to(10);
+    drive.browserSeek(80);
+    drive.to(90);
+    await settle();
+    expect(verbs()).not.toContain('completed');
+    expect(last('seeked')!.result.extensions).toEqual({ [ext('time-from')]: 10, [ext('time-to')]: 80 });
+    drive.browserSeek(5);
+    drive.to(6);
+    drive.pause();
+    await settle();
+    expect(last('paused')!.result.extensions).toMatchObject({
+      [ext('played-segments')]: '0[.]10[,]80[.]90[,]5[.]6', [ext('progress')]: 0.2,
     });
   });
 

@@ -51,6 +51,8 @@ type Verb = keyof typeof VERBS;
 const PROFILE = 'https://w3id.org/xapi/video';
 const ACTIVITY_TYPE = 'https://w3id.org/xapi/video/activity-type/video';
 const ext = (name: string) => `https://w3id.org/xapi/video/extensions/${name}`;
+/** `time` comes about four times a second; more than this between two is not playback. */
+const MAX_STEP = 1;
 const DEFAULT_THRESHOLD = 0.9;
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
@@ -103,6 +105,11 @@ class Xapi implements PluginImpl {
     let initialized = false;
     let completed = false;
     let terminated = false;
+    let last = 0;
+    /** A step too long to be playback: a seek the browser made, if it says so later. */
+    let jump: { from: number } | null = null;
+    /** The player announced this seek itself, so its end says nothing new. */
+    let announced = false;
 
     const emit = (verb: Verb, result: Record<string, unknown> = {}, extensions: Record<string, unknown> = {}) => {
       const statement: Statement = {
@@ -149,13 +156,25 @@ class Xapi implements PluginImpl {
       emit('completed', { completion: true, duration: isoDuration(player.duration) }, state());
     };
 
+    const seeked = (from: number, to: number) => {
+      last = to;
+      jump = null;
+      if (!initialized || !inContent()) return;
+      const wasPlaying = segments.playing;
+      segments.end(from);
+      if (wasPlaying) segments.start(to);
+      emit('seeked', {}, { [ext('time-from')]: round(from), [ext('time-to')]: round(to) });
+    };
+
     const begin = () => {
       if (!inContent()) return;
       if (!initialized) {
         initialized = true;
         emit('initialized');
       }
-      segments.start(now());
+      last = now();
+      jump = null;
+      segments.start(last);
       emit('played', {}, { [ext('time')]: round(now()) });
     };
 
@@ -172,13 +191,26 @@ class Xapi implements PluginImpl {
         checkCompletion();
       }),
       player.on('seek:start', ({ from, to }) => {
-        if (!initialized || !inContent()) return;
-        const wasPlaying = segments.playing;
-        segments.end(from);
-        if (wasPlaying) segments.start(to);
-        emit('seeked', {}, { [ext('time-from')]: round(from), [ext('time-to')]: round(to) });
+        announced = true;
+        seeked(from, to);
       }),
-      player.on('time', () => { if (initialized && inContent()) checkCompletion(); }),
+      // The iPhone's full screen and the system's controls seek on their own, and
+      // that is only known once done: the time may have moved before.
+      player.on('seek:end', ({ at }) => {
+        if (!announced) seeked(jump ? jump.from : last, at);
+        announced = false;
+      }),
+      player.on('time', ({ current }) => {
+        if (!initialized || !inContent()) return;
+        const step = current - last;
+        if (step < 0 || step > MAX_STEP) {
+          jump ??= { from: last };
+        } else {
+          jump = null;
+          checkCompletion();
+        }
+        last = current;
+      }),
       player.on('ended', () => {
         if (!initialized) return;
         segments.end(player.duration);
