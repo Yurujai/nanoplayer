@@ -10,7 +10,7 @@ import { resolve } from 'node:path';
 import { CSS } from './dist/index.js';
 
 const target = resolve(process.cwd(), process.argv[2] ?? 'dist/sweetamp.css');
-const header = '/* SweetAmp — default stylesheet.\n'
+const header = '/*! SweetAmp — default stylesheet. (c) Pablo Ogando Ferreira, Apache-2.0.\n'
   + ' * Generated from packages/ui/src/styles.ts; do not edit by hand.\n'
   + ' * Use it with `injectStyles: false` if your CSP does not allow inline styles. */\n';
 

@@ -74,6 +74,12 @@ for (const file of ['sweetamp.css', 'sweetamp.min.js', 'sweetamp.umd.js']) {
 }
 check(readFileSync(new URL('sweetamp.css', dist), 'utf8').includes('.sa__bar'), 'the CSS carries the bar rules');
 
+console.log('\nAuthor and licence, in the files people copy or bundle');
+for (const file of ['sweetamp.min.js', 'sweetamp.umd.js', 'index.js', 'core.js', 'sweetamp.css']) {
+  const first = readFileSync(new URL(file, dist), 'utf8').split('\n', 1)[0];
+  check(/^\/\*! SweetAmp .*\(c\).*Apache-2\.0/.test(first) && (file.endsWith('.css') || first.includes(` ${pkg.version} `)), file, first);
+}
+
 console.log('\nIIFE for the <script> tag');
 const iife = readFileSync(new URL('sweetamp.min.js', dist), 'utf8');
 check(!iife.includes('import('), 'it never tries to import hls.js');

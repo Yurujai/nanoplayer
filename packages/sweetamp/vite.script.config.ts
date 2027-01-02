@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { banner } from './banner.mjs';
 import { alias } from './parts.mjs';
 
 const src = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -20,6 +21,6 @@ export default defineConfig({
     },
     sourcemap: true,
     target: 'es2022',
-    rollupOptions: { output: { exports: 'named' } },
+    rollupOptions: { output: { exports: 'named', postBanner: banner } },
   },
 });

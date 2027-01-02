@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { banner } from './banner.mjs';
 import { alias, parts } from './parts.mjs';
 
 // One build for every entry, so they share the core through common chunks: with
@@ -16,7 +17,14 @@ export default defineConfig({
       formats: ['es'],
       fileName: (_format, entry) => `${entry}.js`,
     },
-    rollupOptions: { external: ['hls.js'], output: { chunkFileNames: 'chunks/[name]-[hash].js' } },
+    rollupOptions: {
+      external: ['hls.js'],
+      output: {
+        chunkFileNames: 'chunks/[name]-[hash].js',
+        // Only the two a player can be created from, not to repeat it in every bundle.
+        postBanner: ({ isEntry, name }) => (isEntry && ['index', 'core'].includes(name) ? banner : ''),
+      },
+    },
     sourcemap: true,
     target: 'es2022',
   },

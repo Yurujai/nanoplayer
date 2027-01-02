@@ -3,6 +3,11 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
+## Unreleased
+
+- **Licence:** the files to copy to your server now say their author, version and
+  licence in the first line.
+
 ## 0.5.0
 
 - **No manifest for a single file:** `create('#player', { src: '/talk.mp4' })`
