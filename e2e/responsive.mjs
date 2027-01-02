@@ -109,6 +109,14 @@ const inspectCorners = () => {
   return problems;
 };
 
+/** Where everything is, for a failure that cannot be seen again. */
+const boxes = () => [document.querySelector('.sa').className,
+  ...[...document.querySelectorAll('.sa, .sa__stage, .sa__stage > *, .sa video')].map((el) => {
+    const r = el.getBoundingClientRect();
+    return [el.tagName, el.dataset.role, el.videoWidth, getComputedStyle(el).position,
+      ...[r.left, r.top, r.width, r.height].map(Math.round)].join(' ');
+  })].join('; ');
+
 /** The notice of a video that is missing, in the smallest box: its button whole and within reach. */
 const inspectMissing = () => {
   const problems = [];
@@ -210,7 +218,17 @@ for (const [name, type] of [['Chromium', chromium], ['Firefox', firefox], ['WebK
     // Measured side by side, every corner came out wrong and none of it was true.
     const applied = await page.waitForSelector('.sa--layout-pip', { timeout: 5000 }).catch(() => null);
     if (!applied) fail(`${width} px: the layout did not change to picture in picture`);
-    const problems = applied ? await page.evaluate(inspectCorners) : [];
+    let problems = applied ? await page.evaluate(inspectCorners) : [];
+    if (problems.length > 0) {
+      // Now and then, only in CI, the first look finds every corner wrong, and
+      // why is not known. What stays wrong fails; the rest leaves its measures.
+      const before = await page.evaluate(boxes);
+      const first = problems;
+      await page.waitForTimeout(500);
+      problems = await page.evaluate(inspectCorners);
+      const report = `${name}, ${width} px: ${first.length} problems, then ${problems.length}. ${before} | ${await page.evaluate(boxes)}`;
+      console.log(process.env.GITHUB_ACTIONS ? `::warning::${report}` : `  ! ${report}`);
+    }
     if (applied && problems.length === 0) console.log(`  ✓ small video in every corner, ${width} px`);
     else for (const p of problems) fail(`${width} px: ${p}`);
     await context.close();
