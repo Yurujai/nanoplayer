@@ -256,6 +256,103 @@ const visible = await page.evaluate(() => {
 if (visible) ok('the bar stays visible with focus inside');
 else fail('the bar hid with focus inside: the control in use is lost from sight');
 
+/* --- what axe does not measure ------------------------------------------- */
+
+const fresh = async (width) => {
+  const p = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: 'light' });
+  await p.goto(DEMO_URL, { waitUntil: 'load' });
+  await p.click('.sa__poster-play');
+  await p.waitForFunction(() => document.querySelector('.sa video')?.currentTime > 0.3);
+  return p;
+};
+const luminance = ([r, g, b]) => {
+  const f = (v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+const contrast = (a, b) => {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+};
+const atLeast = (what, ratio, minimum) =>
+  (ratio >= minimum ? ok : fail)(`${what}: ${ratio.toFixed(1)}, at least ${minimum}`);
+
+for (const width of [1280, 375]) {
+  console.log(`\n[contrast] over a white picture, ${width} px wide`);
+  const p = await fresh(width);
+  await p.addStyleTag({ content: '.sa__stage,.sa__stage *{background:#fff!important}.sa__stage video{visibility:hidden}.sa__overlay--captions{display:none!important}' });
+  // Still, or the dot moves on between the picture and the measure.
+  // With the keyboard, which also keeps the bar from hiding.
+  await p.focus('.sa__bar [aria-label="Pause"]');
+  await p.keyboard.press('Enter');
+  await p.keyboard.press('5');
+  await p.waitForTimeout(400);
+  const png = (await p.screenshot()).toString('base64');
+  const seen = await p.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    const pixel = (x, y) => [...ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3);
+    const bar = document.querySelector('.sa__row--progress .sa__range').getBoundingClientRect();
+    const time = document.querySelector('.sa__time').getBoundingClientRect();
+    const middle = bar.top + bar.height / 2;
+    // The dot is the accent's brightest spot along the bar: look where it must be.
+    const at = bar.left + 6.5 + (bar.width - 13) * Number(document.querySelector('.sa__row--progress .sa__range').value);
+    const color = getComputedStyle(document.querySelector('.sa__time')).color.match(/[\d.]+/g).map(Number);
+    const behind = pixel(time.left + 2, time.top + time.height / 2);
+    const alpha = color[3] ?? 1;
+    return {
+      time: color.slice(0, 3).map((c, i) => c * alpha + behind[i] * (1 - alpha)), behind,
+      track: pixel(bar.left + bar.width * 0.9, middle), above: pixel(bar.left + bar.width * 0.9, bar.top - 4),
+      dot: pixel(at, middle - 3.5), aboveDot: pixel(at, middle - 9),
+    };
+  }, png);
+  atLeast('the time', contrast(seen.time, seen.behind), 4.5);
+  atLeast('the progress bar', contrast(seen.track, seen.above), 3);
+  atLeast('the dot that marks the position', contrast(seen.dot, seen.aboveDot), 3);
+
+  console.log(`\n[EN 301 549, 7.3] as near as play, ${width} px wide`);
+  for (const id of ['captions', 'descriptions']) {
+    const there = await p.evaluate((x) => !!document.querySelector(`.sa__bar [data-control="${x}"]`)?.offsetWidth, id);
+    if (there) ok(`"${id}" is in the bar`);
+    else fail(`"${id}" is not in the bar: it takes more steps than play`);
+  }
+  await p.close();
+}
+
+{
+  console.log('\n[focus] the ring of the player on a light page');
+  const p = await fresh(1280);
+  await p.keyboard.press('Tab');
+  await p.focus('.sa');
+  const edge = await p.evaluate(() => {
+    const style = getComputedStyle(document.querySelector('.sa'));
+    const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+    return { shadow: style.boxShadow === 'none' ? null : rgb(style.boxShadow), ring: rgb(style.outlineColor), page: rgb(getComputedStyle(document.body).backgroundColor) };
+  });
+  if (edge.shadow) {
+    atLeast('its dark edge against the page', contrast(edge.shadow, edge.page), 3);
+    atLeast('the ring against its dark edge', contrast(edge.ring, edge.shadow), 3);
+  } else fail('the ring has no dark edge, and is nearly invisible on a light page');
+
+  console.log('\n[WCAG 1.4.13] the label over the progress bar');
+  const tip = () => p.evaluate(() => !document.querySelector('.sa__tip').hidden);
+  const bar = await p.locator('.sa__row--progress .sa__range').boundingBox();
+  const over = [bar.x + bar.width / 2, bar.y + bar.height / 2];
+  await p.mouse.move(...over);
+  if (await tip()) ok('shows on hover');
+  else fail('does not show on hover');
+  await p.mouse.move(over[0], over[1] - 40, { steps: 20 });
+  if (await tip()) ok('the pointer can go over it');
+  else fail('it goes away when the pointer reaches it');
+  await p.keyboard.press('Escape');
+  if (!(await tip())) ok('Escape closes it');
+  else fail('Escape does not close it');
+  await p.close();
+}
+
 /* --- verdict -------------------------------------------------------------- */
 
 await browser.close();

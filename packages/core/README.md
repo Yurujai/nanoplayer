@@ -132,8 +132,9 @@ configuration**: the plugin declares that it applies when the manifest has
 tracks.
 
 A track with `"kind": "descriptions"` is not offered as subtitles: it gets its
-own entry in the settings menu, and its cues are **read out to screen readers**
-through a live region, never drawn. `"kind": "chapters"` tracks are left alone;
+own button, **Audio description**, and its cues are **spoken** with the device's
+voice, never drawn. Where the browser has no voice they go to a live region, for
+the screen reader. `"kind": "chapters"` tracks are left alone;
 chapters come from `annotations`.
 
 ### Audio description and other languages
@@ -144,7 +145,7 @@ exposes them (Safari; Chrome does not). With
 `sweetamp/audio-tracks` loaded, an **Audio** entry appears in the
 settings menu once the media reports more than one track. A rendition with
 `CHARACTERISTICS="public.accessibility.describes-video"` is marked as audio
-description.
+description, and gets a button in the bar that switches to it and back.
 
 ```text
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="Español",LANGUAGE="es",DEFAULT=YES,URI="es.m3u8"

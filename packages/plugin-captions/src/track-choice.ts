@@ -30,6 +30,10 @@ export class TrackChoice {
     return this.#active;
   }
 
+  get def(): TextTrackDef | undefined {
+    return this.defs[this.keys.indexOf(this.#active)];
+  }
+
   /**
    * The video comes from this player, never from a page-wide lookup: with two
    * players sharing a stream id, that put the tracks on the other player.

@@ -8,18 +8,20 @@
  * once the engine reports more than one.
  */
 import {
-  plugins, strings,
+  icon, plugins, strings,
   type AudioTrackInfo, type PluginContext, type PluginImpl, type Translate, type UiSlots,
 } from '@sweetamp/core';
 
 strings.register('es', {
   'audio.label': 'Audio',
   'audio.describes': 'audiodescripción',
+  'audio.description': 'Audiodescripción',
   'audio.track': 'Pista {n}',
 });
 strings.register('en', {
   'audio.label': 'Audio',
   'audio.describes': 'audio description',
+  'audio.description': 'Audio description',
   'audio.track': 'Track {n}',
 });
 
@@ -55,6 +57,18 @@ class AudioTracks implements PluginImpl {
     const { player } = ctx;
     let ui: UiSlots | null = null;
 
+    const choose = (id: string) => {
+      this.#wanted = id;
+      player.setAudioTrack(id);
+    };
+    const current = () => player.audioTracks.find((x) => x.id === player.audioTrack);
+    /** The one with description, or without, closest to what is playing. */
+    const other = () => {
+      const now = current();
+      const rest = player.audioTracks.filter((x) => x.describes !== (now?.describes ?? false));
+      return rest.find((x) => x.lang === now?.lang) ?? rest[0];
+    };
+
     const render = (tracks: AudioTrackInfo[]) => {
       this.#removePanel?.();
       this.#removePanel = null;
@@ -66,10 +80,7 @@ class AudioTracks implements PluginImpl {
         priority: 7,
         options: tracks.map((track, i) => ({ value: track.id, label: trackLabel(track, i, ctx.t) })),
         getValue: () => player.audioTrack ?? '',
-        onSelect: (id) => {
-          this.#wanted = id;
-          player.setAudioTrack(id);
-        },
+        onSelect: choose,
       });
     };
 
@@ -78,10 +89,22 @@ class AudioTracks implements PluginImpl {
         player.setAudioTrack(this.#wanted);
       }
       render(tracks);
+      ui?.refresh();
     }));
 
     ctx.whenUi((slots) => {
       ui = slots;
+      // In the bar and not only in the settings: EN 301 549 (7.3) asks for it as
+      // close at hand as play.
+      this.#unsubscribe.push(slots.addBarControl({
+        id: 'audio-description',
+        priority: 31,
+        icon: () => icon.described(current()?.describes ?? false),
+        label: ctx.t('audio.description'),
+        pressed: () => current()?.describes ?? false,
+        onActivate: () => { const to = other(); if (to) choose(to.id); },
+        available: () => new Set(player.audioTracks.map((x) => x.describes)).size === 2,
+      }));
       render(player.audioTracks);
     });
   }

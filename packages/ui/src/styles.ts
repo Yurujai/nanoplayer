@@ -16,15 +16,17 @@ export const CSS = `
   --sa-color-bg:#000;
   --sa-color-control:#fff;
   --sa-color-control-dim:rgba(255,255,255,.72);
-  --sa-color-bar-bg:rgba(255,255,255,.28);
-  --sa-color-bar-buffer:rgba(255,255,255,.45);
+  --sa-color-bar-bg:rgba(255,255,255,.5);
+  --sa-color-bar-buffer:rgba(255,255,255,.68);
   --sa-color-focus:#ffb648;
   --sa-control-size:2.5rem;
   --sa-bar-height:4px;
   --sa-bar-height-active:6px;
   --sa-radius:6px;
   --sa-font:system-ui,-apple-system,sans-serif;
-  --sa-gradient:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,0));
+  /* Dark up to the progress bar: over a white slide the time and the bar
+     could not be told apart (e2e/a11y.mjs measures both). */
+  --sa-gradient:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.74) 70%,rgba(0,0,0,0));
   --sa-transition:120ms ease;
 
   /* One stacking scale: loose z-indexes let picture-in-picture cover the menu. */
@@ -42,7 +44,8 @@ export const CSS = `
   overflow:hidden;
   line-height:1;
 }
-.sa:focus-visible{outline:3px solid var(--sa-color-focus);outline-offset:2px}
+/* The dark edge is for light pages, where the ring alone is nearly invisible. */
+.sa:focus-visible{outline:3px solid var(--sa-color-focus);outline-offset:2px;box-shadow:0 0 0 7px #16181d}
 .sa__stage{position:relative;display:flex;width:100%;touch-action:manipulation}
 .sa__stage>[data-stream]{position:relative;flex:1;min-width:0}
 /* A live stream not on air has no video, hence no height for its notice. */
@@ -69,7 +72,7 @@ button.sa__poster-play{
   cursor:pointer;transition:background var(--sa-transition),transform var(--sa-transition);
 }
 button.sa__poster-play:hover:not([disabled]){background:rgba(0,0,0,.75);transform:scale(1.06)}
-button.sa__poster-play:focus-visible{outline:3px solid var(--sa-color-focus);outline-offset:3px}
+button.sa__poster-play:focus-visible{outline:3px solid var(--sa-color-focus);outline-offset:3px;box-shadow:0 0 0 8px #16181d}
 button.sa__poster-play svg{width:45%;height:45%;fill:currentColor;pointer-events:none}
 .sa__poster-play{position:relative}
 .sa__poster--loading button{cursor:progress;background:rgba(0,0,0,.72)}
@@ -143,8 +146,10 @@ button.sa__btn[disabled]{opacity:.4;cursor:default}
   position:absolute;bottom:calc(100% + .45rem);transform:translateX(-50%);
   padding:.25rem .55rem;border-radius:4px;
   background:rgba(20,22,26,.94);color:var(--sa-color-control);
-  font-size:.78rem;white-space:nowrap;pointer-events:none;
+  font-size:.78rem;white-space:nowrap;
 }
+/* The gap down to the bar, so the pointer can reach the label without closing it. */
+.sa__tip::after{content:"";position:absolute;left:0;right:0;top:100%;height:.5rem}
 .sa__thumb{
   display:block;margin:0 auto .3rem;border-radius:3px;
   background:#000 no-repeat;
@@ -154,7 +159,9 @@ button.sa__btn[disabled]{opacity:.4;cursor:default}
 .sa__tip span:last-child{display:block;text-align:center}
 .sa__plugins{display:inline-flex;align-items:center}
 
-/* --- sliders: native range inputs keep keyboard, touch and announcements --- */
+/* --- sliders: native range inputs keep keyboard, touch and announcements ---
+   The dot is always there: the colours before and after it are too alike to
+   show the position by themselves. */
 .sa__range{
   -webkit-appearance:none;appearance:none;
   width:100%;height:var(--sa-bar-height-active);
@@ -182,12 +189,12 @@ button.sa__btn[disabled]{opacity:.4;cursor:default}
   width:13px;height:13px;border-radius:50%;border:0;
   background:var(--sa-color-accent);
   margin-top:calc((var(--sa-bar-height) - 13px) / 2);
-  transform:scale(0);transition:transform var(--sa-transition);
+  transform:scale(.7);transition:transform var(--sa-transition);
 }
 .sa__range::-moz-range-thumb{
   width:13px;height:13px;border-radius:50%;border:0;
   background:var(--sa-color-accent);
-  transform:scale(0);transition:transform var(--sa-transition);
+  transform:scale(.7);transition:transform var(--sa-transition);
 }
 .sa__range:hover::-webkit-slider-thumb,
 .sa__range:focus-visible::-webkit-slider-thumb{transform:scale(1)}
@@ -214,6 +221,9 @@ button.sa__btn[disabled]{opacity:.4;cursor:default}
   transition:bottom var(--sa-transition);
 }
 .sa:not(.sa--inactive) .sa__overlay--captions{bottom:5.25rem}
+/* Over the bar's shade, which dimmed their last line; under its thumbnails. */
+.sa__overlay--captions{z-index:var(--sa-z-poster)}
+.sa:has(.sa__tip:not([hidden])) .sa__overlay--captions{z-index:var(--sa-z-overlay)}
 
 /* Caption styling: the API to replace the native caption preferences we lose. */
 .sa__cue{
@@ -558,7 +568,8 @@ button.sa__dialog-close:focus-visible{outline:3px solid var(--sa-color-focus);ou
   font:inherit;line-height:1.4;text-align:left;cursor:pointer;
 }
 .sa-transcript__cue:hover{background:rgba(127,127,127,.15)}
-.sa-transcript__cue:focus-visible{outline:3px solid #ffb648;outline-offset:-3px}
+/* The text's colour: this one sits on the page, light or dark. */
+.sa-transcript__cue:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
 /* Not colour alone: the current phrase is also bold. */
 .sa-transcript__cue[aria-current="true"]{background:rgba(106,169,255,.25);font-weight:600}
 .sa-transcript__time{flex:0 0 auto;font-variant-numeric:tabular-nums;opacity:.8}

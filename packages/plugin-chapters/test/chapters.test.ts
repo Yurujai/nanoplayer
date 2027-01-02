@@ -75,7 +75,7 @@ describe('chapters · progress bar', () => {
     const tip = host.querySelector<HTMLElement>('.sa__tip')!;
     expect(tip.hidden).toBe(false);
     expect(tip.textContent).toBe('0:20 · The first law');
-    range.dispatchEvent(new PointerEvent('pointerleave'));
+    range.parentElement!.dispatchEvent(new PointerEvent('pointerleave'));
     expect(tip.hidden).toBe(true);
   });
 

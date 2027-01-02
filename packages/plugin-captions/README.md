@@ -26,8 +26,11 @@ Already included in [`sweetamp`](../sweetamp/).
   WebVTT and handles the timing.
 - **Caption style** in the settings menu: size, text colour, background and its
   opacity, font and edge. Remembered between visits.
-- **Description tracks** (`"kind": "descriptions"`) get their own entry and are
-  read out to screen readers, never drawn.
+- **Read subtitles aloud**, in the settings menu: the subtitles that are on, spoken
+  with the device's own voice. Not offered where the browser cannot speak.
+- **Description tracks** (`"kind": "descriptions"`) get an **Audio description**
+  button in the bar. They are spoken too, never drawn; without a voice in the
+  browser they are left to the screen reader.
 
 ```json
 "textTracks": [

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  create, strings, type AudioTrackInfo, type EngineCallbacks, type EngineFactory, type Manifest,
+  create, strings, type BarControlDecl, type AudioTrackInfo, type EngineCallbacks, type EngineFactory, type Manifest,
   type SettingsChoiceDecl, type SettingsPanelDecl,
 } from '@sweetamp/core';
 import { trackLabel } from '../src/index.js';
@@ -49,9 +49,10 @@ async function mount(tracks: AudioTrackInfo[]) {
   await player.resolve();
   await new Promise((r) => setTimeout(r, 0));
   let panel: SettingsChoiceDecl | undefined;
+  let button: BarControlDecl | undefined;
   const removed = vi.fn();
   player.setUi({
-    addBarControl: () => () => {},
+    addBarControl: (c) => { button = c; return () => {}; },
     addSettingsPanel: (p: SettingsPanelDecl) => {
       panel = p as SettingsChoiceDecl;
       return () => { removed(); panel = undefined; };
@@ -63,7 +64,7 @@ async function mount(tracks: AudioTrackInfo[]) {
   await player.attach();
   // The media reports its tracks once loaded.
   engine.changed();
-  return { player, engine, panel: () => panel };
+  return { player, engine, panel: () => panel, button: () => button! };
 }
 
 describe('audio tracks plugin', () => {
@@ -97,6 +98,24 @@ describe('audio tracks plugin', () => {
     engine.state.active = '0';
     engine.changed();
     expect(engine.state.active).toBe('1');
+  });
+});
+
+describe('audio description button', () => {
+  it('goes to the described track in the same language, and back', async () => {
+    const { button, player } = await mount([ENGLISH, SPANISH, { ...DESCRIBED, id: '3', lang: 'en' }, DESCRIBED]);
+    player.setAudioTrack('0');
+    expect(button().pressed!()).toBe(false);
+    button().onActivate();
+    expect(player.audioTrack).toBe('1');
+    expect(button().pressed!()).toBe(true);
+    button().onActivate();
+    expect(player.audioTrack).toBe('0');
+  });
+
+  it('is only there when there is one track with description and one without', async () => {
+    expect((await mount([SPANISH, ENGLISH])).button().available!()).toBe(false);
+    expect((await mount([SPANISH, DESCRIBED])).button().available!()).toBe(true);
   });
 });
 

@@ -8,6 +8,10 @@
  * No masks: they need ids, and several players on a page would repeat them.
  * A shape with holes is drawn already rounded and cut with `cut`.
  */
+const BOX = 'M5.5 5h13A3.5 3.5 0 0 1 22 8.5v7a3.5 3.5 0 0 1-3.5 3.5h-13A3.5 3.5 0 0 1 2 15.5v-7A3.5 3.5 0 0 1 5.5 5z';
+const AD = 'M5 15.7 7.9 8.3H9.9L12.8 15.7H10.8L10.3 14.3H7.5L7 15.7ZM8.05 12.7H9.75L8.9 10.2Z'
+  + 'M13.9 8.3H16A3.7 3.7 0 0 1 16 15.7H13.9ZM15.7 10V14H16A2 2 0 0 0 16 10Z';
+
 export const icon = {
   /** The `<svg>`, hidden from screen readers: the button's label names it. */
   svg: (...parts: string[]): string =>
@@ -23,4 +27,7 @@ export const icon = {
     `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
   /** A pre-rounded shape with holes, cut with `evenodd`. */
   cut: (d: string): string => `<path d="${d}" fill="currentColor" fill-rule="evenodd"/>`,
+  /** Audio description, which two plugins offer: a voice of the media's, or a text read out. */
+  described: (on: boolean): string =>
+    (on ? icon.svg(icon.cut(BOX + AD)) : icon.svg(icon.outline(BOX), icon.cut(AD))),
 } as const;

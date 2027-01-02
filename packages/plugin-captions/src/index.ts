@@ -9,13 +9,14 @@
  * the way are made up for with a caption style panel and the `--sa-cue-*` CSS
  * variables.
  *
- * Description tracks travel the same way but are read out, not drawn.
+ * Description tracks travel the same way but are spoken, not drawn.
  */
 import {
   icon, isCaption, plugins, strings, trackName,
-  type PluginContext, type PluginImpl, type SettingsChoiceDecl, type TextTrackDef, type Translate,
+  type Player, type PluginContext, type PluginImpl, type SettingsChoiceDecl, type TextTrackDef, type Translate,
   type UiSlots,
 } from '@sweetamp/core';
+import { canSpeak, cueText, Speaker } from './speech.js';
 import { CHOICES, captionStyle, cssVariables, type CaptionStyleKey } from './style.js';
 import { OFF, TrackChoice } from './track-choice.js';
 
@@ -40,7 +41,10 @@ const ICON_OFF = icon.svg(icon.outline(BOX), icon.outline(LINES));
 strings.register('es', {
   'captions.label': 'Subtítulos',
   'captions.off': 'Desactivados',
-  'captions.descriptions': 'Descripciones (lector de pantalla)',
+  'captions.no': 'No',
+  'captions.yes': 'Sí',
+  'captions.descriptions': 'Audiodescripción',
+  'captions.spoken': 'Leer los subtítulos en voz alta',
   'captions.style': 'Estilo de subtítulos',
   'captions.style.size': 'Tamaño',
   'captions.style.color': 'Color del texto',
@@ -70,7 +74,10 @@ strings.register('es', {
 strings.register('en', {
   'captions.label': 'Subtitles',
   'captions.off': 'Off',
-  'captions.descriptions': 'Descriptions (screen reader)',
+  'captions.no': 'Off',
+  'captions.yes': 'On',
+  'captions.descriptions': 'Audio description',
+  'captions.spoken': 'Read subtitles aloud',
   'captions.style': 'Caption style',
   'captions.style.size': 'Size',
   'captions.style.color': 'Text color',
@@ -124,6 +131,7 @@ function stylePanel(key: CaptionStyleKey, t: Translate): SettingsChoiceDecl {
 }
 
 const isDescription = (t: TextTrackDef) => t.kind === 'descriptions';
+const langOf = (tracks: TrackChoice | null) => tracks?.def?.lang ?? '';
 
 class Captions implements PluginImpl {
   #captions: TrackChoice | null = null;
@@ -132,18 +140,34 @@ class Captions implements PluginImpl {
   #announcer: HTMLElement | null = null;
   #removeLayers: Array<() => void> = [];
   #last: string | null = null;
+  #speaker: Speaker | null = null;
+  /** Captions are spoken as well as drawn. */
+  #spoken = false;
   /** The intro and outro are not the content: its cues do not belong over them. */
   #inContent: () => boolean = () => true;
   #unsubscribe: Array<() => void> = [];
 
   activate(ctx: PluginContext): void {
     const defs = ctx.player.manifest?.textTracks ?? [];
-    const captions = new TrackChoice(defs.filter(isCaption), (cues) => this.#renderCues(cues));
+    const captions = new TrackChoice(defs.filter(isCaption), (cues) => {
+      this.#renderCues(cues);
+      this.#speakCaptions(cues);
+    });
     const descriptions = new TrackChoice(defs.filter(isDescription), (cues) => this.#announce(cues));
     if (captions.defs.length === 0 && descriptions.defs.length === 0) return;
     this.#captions = captions;
     this.#descriptions = descriptions;
     if (captions.active !== OFF) this.#last = captions.active;
+    const speaker = new Speaker(ctx.player);
+    this.#speaker = speaker;
+    this.#unsubscribe.push(
+      ctx.bus.on('pause', () => { if (this.#speaking()) speaker.stop(); }),
+      // Paused half way through a cue, no change of cue comes to say it again.
+      ctx.bus.on('play', () => {
+        this.#speakCaptions(captions.cues());
+        this.#speakDescriptions(descriptions.cues());
+      }),
+    );
     // The content waits behind the intro at its first frame, its first cue
     // active, and that caption was drawn over the intro.
     this.#inContent = () => ctx.player.phase === 'main';
@@ -161,11 +185,12 @@ class Captions implements PluginImpl {
 
     ctx.whenUi((ui) => {
       if (captions.defs.length > 0) this.#addCaptions(ui, captions, t);
-      if (descriptions.defs.length > 0) this.#addDescriptions(ui, descriptions, t);
+      if (descriptions.defs.length > 0) this.#addDescriptions(ui, ctx.player, descriptions, t);
     });
   }
 
   deactivate(): void {
+    if (this.#speaking()) this.#speaker?.stop();
     for (const off of this.#unsubscribe) off();
     this.#unsubscribe = [];
     this.#captions?.unmount();
@@ -187,6 +212,7 @@ class Captions implements PluginImpl {
     const select = (key: string) => {
       captions.select(key);
       if (key !== OFF) this.#last = key;
+      else if (this.#spoken) this.#speaker?.stop();
       ui.refresh();
     };
 
@@ -213,6 +239,24 @@ class Captions implements PluginImpl {
       onSelect: select,
     }));
 
+    if (canSpeak()) {
+      this.#unsubscribe.push(ui.addSettingsPanel({
+        id: 'spoken-captions',
+        label: t('captions.spoken'),
+        priority: 51,
+        options: [{ value: OFF, label: t('captions.no') }, { value: 'on', label: t('captions.yes') }],
+        getValue: () => (this.#spoken && captions.active !== OFF ? 'on' : OFF),
+        onSelect: (value) => {
+          this.#spoken = value === 'on';
+          if (!this.#spoken) { this.#speaker?.stop(); return; }
+          this.#speaker?.unlock();
+          // Only what is on can be read.
+          if (captions.active === OFF) select(this.#last ?? captions.keys[0]!);
+          else this.#speakCaptions(captions.cues());
+        },
+      }));
+    }
+
     this.#unsubscribe.push(ui.addSettingsPanel({
       id: 'caption-style',
       label: t('captions.style'),
@@ -223,10 +267,12 @@ class Captions implements PluginImpl {
   }
 
   /**
-   * Text descriptions are for screen readers: read out through a live region,
-   * not drawn. Sighted viewers have the picture they describe.
+   * Text descriptions are spoken, not drawn: sighted viewers have the picture
+   * they describe. Without a voice in the browser, a live region leaves them to
+   * the screen reader. The button is in the bar and not only in the settings
+   * because EN 301 549 (7.3) asks for it as close at hand as play.
    */
-  #addDescriptions(ui: UiSlots, descriptions: TrackChoice, t: Translate): void {
+  #addDescriptions(ui: UiSlots, player: Player, descriptions: TrackChoice, t: Translate): void {
     const overlay = ui.addOverlay({ id: 'descriptions', position: 'fill' });
     this.#removeLayers.push(overlay.remove);
     const region = document.createElement('div');
@@ -235,16 +281,37 @@ class Captions implements PluginImpl {
     overlay.element.appendChild(region);
     this.#announcer = region;
 
+    let last = descriptions.active === OFF ? descriptions.keys[0]! : descriptions.active;
+    const select = (key: string) => {
+      if (key === OFF) this.#speaker?.stop();
+      else {
+        last = key;
+        this.#speaker?.unlock();
+      }
+      descriptions.select(key);
+      ui.refresh();
+    };
+    this.#unsubscribe.push(ui.addBarControl({
+      id: 'descriptions',
+      priority: 31,
+      icon: () => icon.described(descriptions.active !== OFF),
+      label: t('captions.descriptions'),
+      pressed: () => descriptions.active !== OFF,
+      onActivate: () => select(descriptions.active === OFF ? last : OFF),
+      // A recorded voice is better, and the audio tracks plugin has its button.
+      available: () => !player.audioTracks.some((track) => track.describes),
+    }));
+
     this.#unsubscribe.push(ui.addSettingsPanel({
       id: 'descriptions',
       label: t('captions.descriptions'),
       priority: 6,
       options: [
-        { value: OFF, label: t('captions.off') },
+        { value: OFF, label: t('captions.no') },
         ...descriptions.defs.map((x, i) => ({ value: descriptions.keys[i]!, label: trackName(x) })),
       ],
       getValue: () => descriptions.active,
-      onSelect: (key) => descriptions.select(key),
+      onSelect: select,
     }));
   }
 
@@ -280,12 +347,19 @@ class Captions implements PluginImpl {
   /** An emptied region is not read, so a cue ending says nothing. */
   #announce(cues: TextTrackCue[]): void {
     if (!this.#announcer || !this.#inContent()) return;
-    this.#announcer.textContent = cues
-      .map((cue) => {
-        const vtt = cue as VTTCue & { getCueAsHTML?: () => DocumentFragment };
-        return vtt.getCueAsHTML?.().textContent ?? vtt.text ?? '';
-      })
-      .join(' ');
+    this.#announcer.textContent = this.#speakDescriptions(cues) ? '' : cueText(cues);
+  }
+
+  #speakDescriptions(cues: TextTrackCue[]): boolean {
+    return cues.length > 0 && this.#inContent() && !!this.#speaker?.say(cues, langOf(this.#descriptions));
+  }
+
+  #speakCaptions(cues: TextTrackCue[]): void {
+    if (this.#spoken && cues.length > 0 && this.#inContent()) this.#speaker?.say(cues, langOf(this.#captions));
+  }
+
+  #speaking(): boolean {
+    return this.#spoken || (this.#descriptions !== null && this.#descriptions.active !== OFF);
   }
 }
 

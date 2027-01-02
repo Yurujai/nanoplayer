@@ -26,6 +26,7 @@ not the manifest: the audio renditions of an HLS playlist, or the tracks of the
 file where the browser exposes them (Safari does; Chrome does not).
 
 A rendition with `CHARACTERISTICS="public.accessibility.describes-video"` is
-marked as audio description.
+marked as audio description, and gets a button in the bar that switches to it and
+back.
 
 More in the core's documentation: [Audio description and other languages](../core/README.md#audio-description-and-other-languages).

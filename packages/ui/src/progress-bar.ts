@@ -43,6 +43,8 @@ export class ProgressBar {
   /** Duration the segments were laid out for: they are rebuilt only when it changes. */
   #segmentsFor = -1;
   #dragging = false;
+  /** Closed with Escape: it stays closed until the pointer leaves. */
+  #tipDismissed = false;
   /** The bar's position as last painted, and where the viewer is taking it. */
   #painted = 0;
   #target: number | null = null;
@@ -106,7 +108,17 @@ export class ProgressBar {
     this.#listeners.on(this.#range, 'change', () => this.#commit());
     this.#listeners.on(this.#range, 'keydown', () => { this.#dragging = false; });
     this.#listeners.on(this.#range, 'pointermove', (ev: PointerEvent) => this.#hover(ev));
-    this.#listeners.on(this.#range, 'pointerleave', () => { this.#tip.hidden = true; });
+    // The row and not the bar: the label is in it, and can be pointed at too.
+    this.#listeners.on(this.row, 'pointerleave', () => {
+      this.#tip.hidden = true;
+      this.#tipDismissed = false;
+    });
+    // Anywhere on the page: what the pointer opened has no focus of its own.
+    this.#listeners.on(doc, 'keydown', (ev: KeyboardEvent) => {
+      if (ev.key !== 'Escape' || this.#tip.hidden) return;
+      this.#tip.hidden = true;
+      this.#tipDismissed = true;
+    }, true);
   }
 
   /** Marks named segments on the bar. Times come in media time, as in the manifest. */
@@ -300,7 +312,7 @@ export class ProgressBar {
 
   #hover(ev: PointerEvent): void {
     const box = this.#range.getBoundingClientRect();
-    if (box.width <= 0) return;
+    if (box.width <= 0 || this.#tipDismissed) return;
     const frac = Math.min(1, Math.max(0, (ev.clientX - box.left) / box.width));
     const text = this.#tipText(frac);
     if (text === null) {

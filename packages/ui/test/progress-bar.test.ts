@@ -57,6 +57,22 @@ describe('progress bar · time under the pointer', () => {
   });
 });
 
+describe('progress bar · closing the label (WCAG 1.4.13)', () => {
+  const escape = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+  it('Escape closes it wherever the focus is, until the pointer comes back', () => {
+    const { progress, tip, hover } = bar({});
+    hover(50);
+    escape();
+    expect(tip.hidden).toBe(true);
+    hover(60);
+    expect(tip.hidden, 'a small move does not bring it back').toBe(true);
+    progress.row.dispatchEvent(new PointerEvent('pointerleave'));
+    hover(60);
+    expect(tip.hidden).toBe(false);
+  });
+});
+
 describe('progress bar · thumbnails', () => {
   it('draws the sprite region for the media time under the pointer', () => {
     const asked: number[] = [];

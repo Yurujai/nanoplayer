@@ -83,6 +83,9 @@ Not an intention: it is checked in CI on every change.
 | A `role="status"` region | For what is only perceived by looking: playing, buffering, errors, and any change made away from its control, as the volume with a shortcut or the position by dragging |
 | One message at a time | Starting a video fires play, pause and play again: it is said once. Buffering is only mentioned when it lasts |
 | Buffering and errors are also on screen | A spinner while a stream has no data (after a short delay, so seeks do not flash it), and the error text with **Try again** when retrying can help. Neither is a live region: the status region already said it |
+| Subtitles and audio description have buttons in the bar | As many steps as play, which EN 301 549 (7.3) asks for. In a very narrow player they move to **Settings → More** |
+| A dark edge round the focus ring | The ring alone is nearly invisible on a light page |
+| The bar darkens the picture under it | The time and the progress bar have to be told apart over a white slide. `e2e/a11y.mjs` measures it; check it again if you change `--sa-gradient` or the colours |
 | No Shadow DOM | ARIA relationships do not cross that boundary well, and it would force a `::part` per element to allow styling |
 
 An arrow key on the progress bar moves five seconds, whatever the length of the

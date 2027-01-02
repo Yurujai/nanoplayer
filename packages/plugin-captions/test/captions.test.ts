@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  create, type EngineFactory, type Manifest, type Player, type SettingsChoiceDecl,
+  create, type BarControlDecl, type EngineFactory, type Manifest, type Player, type SettingsChoiceDecl,
   type SettingsGroupDecl, type SettingsPanelDecl, type UiSlots,
 } from '@sweetamp/core';
 import '../src/index.js';
@@ -203,8 +203,9 @@ describe('text descriptions', () => {
     const panels: SettingsPanelDecl[] = [];
     const overlays = new Map<string, HTMLElement>();
     const bar: string[] = [];
+    const buttons = new Map<string, BarControlDecl>();
     player.setUi({
-      addBarControl: (c) => { bar.push(c.id); return () => {}; },
+      addBarControl: (c) => { bar.push(c.id); buttons.set(c.id, c); return () => {}; },
       addSettingsPanel: (p) => { panels.push(p); return () => {}; },
       addTimelineMarkers: () => () => {},
       addOverlay: (d) => {
@@ -215,7 +216,7 @@ describe('text descriptions', () => {
       refresh: () => {},
     });
     const panel = (id: string) => panels.find((p) => p.id === id) as SettingsChoiceDecl | undefined;
-    return { player, panel, overlays, bar };
+    return { player, panel, overlays, bar, buttons };
   }
 
   /** Makes a mounted track report these cues as showing, as the browser would. */
@@ -231,10 +232,10 @@ describe('text descriptions', () => {
     expect(panel('captions')!.options.map((o) => o.value)).toEqual(['__off__', 'en']);
   });
 
-  it('have a panel of their own that says who they are for', async () => {
+  it('have a panel of their own', async () => {
     const { panel } = await mountWith(withDescriptions);
     const descriptions = panel('descriptions')!;
-    expect(descriptions.label).toBe('Descriptions (screen reader)');
+    expect(descriptions.label).toBe('Audio description');
     expect(descriptions.options.map((o) => o.label)).toEqual(['Off', 'English descriptions']);
     expect(descriptions.getValue()).toBe('__off__');
   });
@@ -248,6 +249,88 @@ describe('text descriptions', () => {
     expect(region.textContent).toBe('A graph of pressure against volume.');
     expect(region.className, 'visually hidden').toBe('sa__sr');
     expect(overlays.get('captions')!.textContent, 'not mixed into the captions').toBe('');
+  });
+
+  it('turn on and off from the bar, as near as play', async () => {
+    const { player, panel, buttons, overlays } = await mountWith(withDescriptions);
+    const button = buttons.get('descriptions')!;
+    expect(button.pressed!()).toBe(false);
+    button.onActivate();
+    expect(button.pressed!()).toBe(true);
+    expect(panel('descriptions')!.getValue()).toBe('en');
+    showCues(player, 'descriptions', ['A graph.']);
+    expect(overlays.get('descriptions')!.textContent).toBe('A graph.');
+    button.onActivate();
+    expect(button.pressed!()).toBe(false);
+  });
+
+  it('leave the bar to a recorded description when the media brings one', async () => {
+    const { player, buttons } = await mountWith(withDescriptions);
+    expect(buttons.get('descriptions')!.available!()).toBe(true);
+    vi.spyOn(player, 'audioTracks', 'get').mockReturnValue([{ id: '1', label: '', lang: 'en', describes: true }]);
+    expect(buttons.get('descriptions')!.available!()).toBe(false);
+  });
+
+  describe('with a voice in the browser', () => {
+    let said: SpeechSynthesisUtterance[];
+    const synth = { getVoices: () => [{}], speak: (u: SpeechSynthesisUtterance) => { if (u.text) said.push(u); }, cancel: vi.fn() };
+    beforeEach(() => {
+      said = [];
+      synth.cancel.mockClear();
+      vi.stubGlobal('speechSynthesis', synth);
+      (window as never as Record<string, unknown>)['speechSynthesis'] = synth;
+      vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(readonly text: string) {} });
+    });
+    afterEach(() => {
+      delete (window as never as Record<string, unknown>)['speechSynthesis'];
+      vi.unstubAllGlobals();
+    });
+
+    async function playing(manifest = withDescriptions) {
+      const mounted = await mountWith(manifest);
+      vi.spyOn(mounted.player, 'paused', 'get').mockReturnValue(false);
+      return mounted;
+    }
+
+    it('are spoken in their language, and not left to the screen reader too', async () => {
+      const { player, buttons, overlays } = await playing();
+      buttons.get('descriptions')!.onActivate();
+      showCues(player, 'descriptions', ['A graph of\npressure.']);
+      expect(said.map((u) => [u.text, u.lang])).toEqual([['A graph of pressure.', 'en']]);
+      expect(overlays.get('descriptions')!.textContent).toBe('');
+    });
+
+    it('stop with the video and when turned off', async () => {
+      const { player, buttons } = await playing();
+      buttons.get('descriptions')!.onActivate();
+      synth.cancel.mockClear();
+      player.bus.emit('pause', { at: 1 });
+      expect(synth.cancel).toHaveBeenCalledTimes(1);
+      buttons.get('descriptions')!.onActivate();
+      expect(synth.cancel).toHaveBeenCalledTimes(2);
+    });
+
+    it('subtitles are read aloud only when asked, turning them on if needed', async () => {
+      const { player, panel, overlays } = await playing();
+      panel('captions')!.onSelect('en');
+      showCues(player, 'subtitles', ['First']);
+      expect(said).toEqual([]);
+      panel('captions')!.onSelect('__off__');
+      panel('spoken-captions')!.onSelect('on');
+      expect(panel('captions')!.getValue()).toBe('en');
+      showCues(player, 'subtitles', ['Second']);
+      expect(said.at(-1)!.text).toBe('Second');
+      expect(overlays.get('captions')!.textContent, 'and still drawn').toBe('Second');
+      said = [];
+      panel('spoken-captions')!.onSelect('__off__');
+      showCues(player, 'subtitles', ['Third']);
+      expect(said).toEqual([]);
+    });
+  });
+
+  it('without speech in the browser there is no offer to read subtitles', async () => {
+    const { panel } = await mountWith(withDescriptions);
+    expect(panel('spoken-captions')).toBeUndefined();
   });
 
   it('read nothing while off', async () => {
