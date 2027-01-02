@@ -207,8 +207,11 @@ for (const [name, type] of [['Chromium', chromium], ['Firefox', firefox], ['WebK
   for (const width of [320, 480, 520, 640, 1024]) {
     const { context, page } = await open(browser, width, { interpreter: true });
     await page.click('[data-layout="pip"]');
-    const problems = await page.evaluate(inspectCorners);
-    if (problems.length === 0) console.log(`  ✓ small video in every corner, ${width} px`);
+    // Measured side by side, every corner came out wrong and none of it was true.
+    const applied = await page.waitForSelector('.sa--layout-pip', { timeout: 5000 }).catch(() => null);
+    if (!applied) fail(`${width} px: the layout did not change to picture in picture`);
+    const problems = applied ? await page.evaluate(inspectCorners) : [];
+    if (applied && problems.length === 0) console.log(`  ✓ small video in every corner, ${width} px`);
     else for (const p of problems) fail(`${width} px: ${p}`);
     await context.close();
   }
