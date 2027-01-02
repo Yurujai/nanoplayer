@@ -4,6 +4,7 @@ import type { Stream } from '@sweetamp/core';
 
 type Fake = {
   startLoad: ReturnType<typeof vi.fn>; stopLoad: ReturnType<typeof vi.fn>;
+  destroy: ReturnType<typeof vi.fn>; recoverMediaError: ReturnType<typeof vi.fn>;
   levels: Array<{ details?: { live: boolean } }>; emit(ev: string, data?: unknown): void;
 };
 const instances: Fake[] = [];
@@ -22,8 +23,8 @@ vi.mock('hls.js', () => {
     off() {}
     attachMedia() {}
     loadSource() { queueMicrotask(() => this.emit('manifestParsed')); }
-    destroy() {}
-    recoverMediaError() {}
+    destroy = vi.fn();
+    recoverMediaError = vi.fn();
   }
   return { default: FakeHls };
 });
@@ -108,5 +109,48 @@ describe('HlsEngine · a piece that does not arrive', () => {
     fails(60000, 404, true);
     expect(onError).not.toHaveBeenCalled();
     expect(hls.startLoad).toHaveBeenCalled();
+  });
+});
+
+describe('HlsEngine · a picture that cannot be decoded', () => {
+  const broken = (hls: Fake) => hls.emit('error', { type: 'mediaError', details: 'bufferAppendError', fatal: true });
+
+  it('is recovered a few times, then reported', async () => {
+    const { hls, onError } = await attached();
+    for (let i = 0; i < 3; i++) { now += 1000; broken(hls); }
+    expect(hls.recoverMediaError).toHaveBeenCalledTimes(3);
+    expect(onError).not.toHaveBeenCalled();
+    broken(hls);
+    expect(hls.recoverMediaError).toHaveBeenCalledTimes(3);
+    expect(onError.mock.calls[0]![0]).toMatchObject({ code: 'media/decode' });
+  });
+
+  it('now and then over a long video, is always recovered', async () => {
+    const { hls, onError } = await attached();
+    for (let i = 0; i < 10; i++) { now += 30_000; broken(hls); }
+    expect(onError).not.toHaveBeenCalled();
+  });
+});
+
+describe('HlsEngine · released while it loads', () => {
+  it('hls.js itself: no instance is made', async () => {
+    let arrive = () => {};
+    const e = new HlsEngine(() => new Promise((resolve) => {
+      arrive = () => { void import('hls.js').then((m) => resolve(m.default)); };
+    }));
+    const attaching = e.attach(document.createElement('div'), stream).catch((error) => error);
+    e.destroy();
+    arrive();
+    expect((await attaching).message).toMatch(/released/);
+    expect(instances).toHaveLength(0);
+  });
+
+  it('the playlist: whoever waits for it is told', async () => {
+    const e = new HlsEngine(async () => (await import('hls.js')).default);
+    const attaching = e.attach(document.createElement('div'), stream).catch((error) => error);
+    await vi.waitFor(() => expect(instances).toHaveLength(1));
+    e.destroy();
+    expect(instances[0]!.destroy).toHaveBeenCalled();
+    await attaching;
   });
 });

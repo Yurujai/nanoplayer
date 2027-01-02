@@ -3,6 +3,7 @@ import {
   type Player, type TimelineImage, type TimelineMarkerDecl, type TimelinePreviewDecl, type Translate,
 } from '@sweetamp/core';
 import { createRange, Listeners } from './dom.js';
+import { seekToFraction } from './seek.js';
 
 /**
  * Minimum DVR window worth showing a bar for, in seconds. Below it there is
@@ -302,12 +303,7 @@ export class ProgressBar {
     const p = this.player;
     const frac = this.#target ?? Number(this.#range.value);
     this.#target = null;
-    if (p.manifest?.live) {
-      // In a live stream 100 % is the edge.
-      p.seek(Math.max(0, p.liveEdge - (1 - frac) * p.dvrWindow));
-      return;
-    }
-    p.seek(frac * (p.duration || 0));
+    seekToFraction(p, frac);
   }
 
   #hover(ev: PointerEvent): void {

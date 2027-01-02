@@ -399,6 +399,16 @@ describe('Player · destruction', () => {
     expect(fn).not.toHaveBeenCalled();
   });
 
+  it('what listens to the end still sees the position', async () => {
+    const { p, created } = setup({ ...MONO, duration: undefined });
+    await p.play();
+    created[0]!['_set'](30);
+    const seen: number[] = [];
+    p.on('destroy', () => seen.push(p.currentTime, p.duration));
+    p.destroy();
+    expect(seen).toEqual([30, 60]);
+  });
+
   it('destroying twice does not fail', async () => {
     const { p } = setup(MONO);
     await p.attach();

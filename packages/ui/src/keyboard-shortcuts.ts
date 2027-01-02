@@ -1,5 +1,5 @@
 import type { Player } from '@sweetamp/core';
-import { seekBy } from './seek.js';
+import { seekBy, seekToFraction } from './seek.js';
 
 const SHORT_SEEK = 5;
 const LONG_SEEK = 10;
@@ -83,10 +83,10 @@ export class KeyboardShortcuts {
       { keys: ['m', 'M'], seeks: false, run: () => actions.toggleMute() },
       { keys: ['f', 'F'], seeks: false, run: () => actions.toggleFullscreen() },
       { keys: ['?'], seeks: false, run: () => actions.showHelp() },
-      { keys: ['Home'], seeks: true, run: (p) => p.seek(0) },
-      { keys: ['End'], seeks: true, run: (p) => p.seek(p.duration || 0) },
+      { keys: ['Home'], seeks: true, run: (p) => seekToFraction(p, 0) },
+      { keys: ['End'], seeks: true, run: (p) => (p.manifest?.live ? p.seekToLive() : seekToFraction(p, 1)) },
       ...['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].map((key) => ({
-        keys: [key], seeks: true, run: (p: Player) => p.seek((Number(key) / 10) * (p.duration || 0)),
+        keys: [key], seeks: true, run: (p: Player) => seekToFraction(p, Number(key) / 10),
       })),
     ];
   }

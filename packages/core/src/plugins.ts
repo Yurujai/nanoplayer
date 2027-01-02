@@ -214,7 +214,9 @@ export class PluginRegistry {
     this.#active.delete(player);
     for (const [, entry] of [...active].reverse()) {
       try {
-        await entry.impl.deactivate?.(entry.ctx);
+        // In the same turn when they can: after it the player has no engine to read.
+        const leaving = entry.impl.deactivate?.(entry.ctx);
+        if (leaving instanceof Promise) await leaving;
       } catch {
         // A failure deactivating one must not stop the rest.
       }

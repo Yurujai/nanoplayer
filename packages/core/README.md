@@ -544,7 +544,9 @@ They usually mean different things. If missing, the poster is used.
 
 **A stream that is not broadcasting does not stop the rest from playing.** The
 notice appears in the missing stream's slot, and it is retried with growing
-delays until it starts. The status is read with `player.liveStatus` and
+delays until it starts. The same when one drops halfway, or goes 15 seconds
+without sending anything: until then the others wait for it, to stay together.
+The status is read with `player.liveStatus` and
 `player.liveStatusOf(id)`, and arrives through the `live:status` event.
 
 This is for live streams; for recorded ones see

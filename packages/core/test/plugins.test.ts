@@ -222,6 +222,17 @@ describe('registration and activation', () => {
     expect(r.activeFor(player)).toEqual(['a']);
   });
 
+  it('all of them in the same turn: later there is nothing left to read', async () => {
+    const trace: string[] = [];
+    const r = new PluginRegistry();
+    r.register(plug('a', {}, trace));
+    r.register(plug('b', {}, trace));
+    await r.activate(player, { a: true, b: true });
+    trace.length = 0;
+    player.destroy();
+    expect(trace).toEqual(['deactivate:b', 'deactivate:a']);
+  });
+
   it('deactivates in reverse order, for the dependencies', async () => {
     const trace: string[] = [];
     const r = new PluginRegistry();

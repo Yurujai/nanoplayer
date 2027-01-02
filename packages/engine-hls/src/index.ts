@@ -23,6 +23,9 @@ const PLAYLIST_TIMEOUT_MS = 20000;
 const STUCK_MS = 30000;
 /** The server answered that it is not there: waiting changes little. */
 const MISSING_MS = 5000;
+/** Recoveries of a picture that cannot be decoded: more, this close together, would go on for ever. */
+const MAX_RECOVERIES = 3;
+const RECOVERIES_WITHIN_MS = 60000;
 
 let loading: Promise<HlsConstructor> | null = null;
 function loadFromPackage(): Promise<HlsConstructor> {
@@ -51,6 +54,8 @@ export class HlsEngine extends MediaElementEngine {
     }
 
     const Hls = await this.loadHls();
+    // Released while hls.js downloaded: nobody would destroy an instance made now.
+    if (this.element !== el) throw playerError('internal', 'The engine was released while it loaded');
     if (!Hls.isSupported()) {
       throw playerError('engine/unsupported',
         'hls.js cannot run in this browser: no Media Source Extensions');
@@ -96,6 +101,10 @@ export class HlsEngine extends MediaElementEngine {
       }, PLAYLIST_TIMEOUT_MS);
       hls.on(Hls.Events.MANIFEST_PARSED, ok);
       hls.on(Hls.Events.ERROR, fail as never);
+      this.onDetach(() => {
+        cleanUp();
+        reject(playerError('internal', 'The engine was released while it loaded'));
+      });
     });
   }
 
@@ -117,6 +126,14 @@ export class HlsEngine extends MediaElementEngine {
       const missing = code >= 400 && code < 500;
       return waited >= (missing ? MISSING_MS : STUCK_MS);
     };
+    let recoveries: number[] = [];
+    const canRecover = (): boolean => {
+      const now = performance.now();
+      recoveries = recoveries.filter((at) => now - at < RECOVERIES_WITHIN_MS);
+      if (recoveries.length >= MAX_RECOVERIES) return false;
+      recoveries.push(now);
+      return true;
+    };
     const onError = (_e: unknown, data: {
       fatal?: boolean; type?: string; details?: string; response?: { code?: number };
     }) => {
@@ -132,8 +149,12 @@ export class HlsEngine extends MediaElementEngine {
         return;
       }
       if (!data?.fatal) return;
-      if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
-      else this.callbacks.onError?.(this.#toPlayerError(data));
+      if (data.type === Hls.ErrorTypes.MEDIA_ERROR && canRecover()) {
+        hls.recoverMediaError();
+        return;
+      }
+      hls.stopLoad();
+      this.callbacks.onError?.(this.#toPlayerError(data));
     };
     hls.on(Hls.Events.ERROR, onError as never);
     this.onDetach(() => hls.off(Hls.Events.ERROR, onError as never));
