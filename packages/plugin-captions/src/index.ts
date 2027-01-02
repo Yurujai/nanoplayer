@@ -158,7 +158,10 @@ class Captions implements PluginImpl {
     this.#captions = captions;
     this.#descriptions = descriptions;
     if (captions.active !== OFF) this.#last = captions.active;
-    const speaker = new Speaker(ctx.player);
+    const speaker = new Speaker(ctx.player, () => {
+      this.#speakCaptions(captions.cues());
+      this.#announce(descriptions.cues());
+    });
     this.#speaker = speaker;
     this.#unsubscribe.push(
       ctx.bus.on('pause', () => { if (this.#speaking()) speaker.stop(); }),
@@ -190,7 +193,7 @@ class Captions implements PluginImpl {
   }
 
   deactivate(): void {
-    if (this.#speaking()) this.#speaker?.stop();
+    this.#speaker?.destroy();
     for (const off of this.#unsubscribe) off();
     this.#unsubscribe = [];
     this.#captions?.unmount();

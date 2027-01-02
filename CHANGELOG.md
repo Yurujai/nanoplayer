@@ -6,7 +6,8 @@ the API and a patch (0.1.1) never does.
 ## Unreleased
 
 - **Audio description:** it has a button in the bar, next to the subtitles. A text
-  description is now spoken with the device's own voice, without a screen reader.
+  description is now spoken with the device's own voice, without a screen reader,
+  and the video goes quieter meanwhile.
 - **Subtitles read aloud:** a new setting, for who cannot follow them by reading.
 - **Contrast:** the time and the progress bar can be told apart over a white slide,
   and the focus ring on a light page. A dot always marks the position.

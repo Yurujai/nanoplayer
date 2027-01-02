@@ -26,6 +26,8 @@ Already included in [`sweetamp`](../sweetamp/).
   WebVTT and handles the timing.
 - **Caption style** in the settings menu: size, text colour, background and its
   opacity, font and edge. Remembered between visits.
+- **A voice** for what follows: while it speaks the video goes quieter, except on
+  iPhone, where a page cannot change the volume.
 - **Read subtitles aloud**, in the settings menu: the subtitles that are on, spoken
   with the device's own voice. Not offered where the browser cannot speak.
 - **Description tracks** (`"kind": "descriptions"`) get an **Audio description**

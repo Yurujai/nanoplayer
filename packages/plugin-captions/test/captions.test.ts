@@ -273,9 +273,12 @@ describe('text descriptions', () => {
 
   describe('with a voice in the browser', () => {
     let said: SpeechSynthesisUtterance[];
-    const synth = { getVoices: () => [{}], speak: (u: SpeechSynthesisUtterance) => { if (u.text) said.push(u); }, cancel: vi.fn() };
+    let voices: unknown[];
+    let loaded: () => void;
+    const synth = { getVoices: () => voices, addEventListener: (_: string, fn: () => void) => { loaded = fn; }, removeEventListener: () => {}, speak: (u: SpeechSynthesisUtterance) => { if (u.text) said.push(u); }, cancel: vi.fn() };
     beforeEach(() => {
       said = [];
+      voices = [{}];
       synth.cancel.mockClear();
       vi.stubGlobal('speechSynthesis', synth);
       (window as never as Record<string, unknown>)['speechSynthesis'] = synth;
@@ -308,6 +311,46 @@ describe('text descriptions', () => {
       expect(synth.cancel).toHaveBeenCalledTimes(1);
       buttons.get('descriptions')!.onActivate();
       expect(synth.cancel).toHaveBeenCalledTimes(2);
+    });
+
+    it('the video goes quieter meanwhile, without touching the viewer\'s volume', async () => {
+      const { player, buttons } = await playing();
+      player.setVolume(0.5);
+      const set = vi.spyOn(player.master!, 'setVolume');
+      buttons.get('descriptions')!.onActivate();
+      showCues(player, 'descriptions', ['First.']);
+      expect(set).toHaveBeenLastCalledWith(0.1);
+      expect(player.volume).toBe(0.5);
+      player.setVolume(1);
+      expect(set, 'changed while it speaks').toHaveBeenLastCalledWith(0.2);
+      showCues(player, 'descriptions', ['Second.']);
+      const [first, second] = said;
+      first!.onend!({} as never);
+      expect(set, 'the replaced one ending means nothing').toHaveBeenLastCalledWith(0.2);
+      second!.onend!({} as never);
+      expect(set).toHaveBeenLastCalledWith(1);
+    });
+
+    it('voices that load late still say the cue on screen, once', async () => {
+      voices = [];
+      const { player, buttons, overlays } = await playing();
+      buttons.get('descriptions')!.onActivate();
+      showCues(player, 'descriptions', ['First.']);
+      expect(said).toEqual([]);
+      expect(overlays.get('descriptions')!.textContent, 'the screen reader has it').toBe('First.');
+      voices = [{}];
+      loaded();
+      loaded();
+      expect(said.map((u) => u.text)).toEqual(['First.']);
+    });
+
+    it('the volume comes back on a pause', async () => {
+      const { player, buttons } = await playing();
+      const set = vi.spyOn(player.master!, 'setVolume');
+      buttons.get('descriptions')!.onActivate();
+      showCues(player, 'descriptions', ['First.']);
+      player.bus.emit('pause', { at: 1 });
+      expect(set).toHaveBeenLastCalledWith(1);
     });
 
     it('subtitles are read aloud only when asked, turning them on if needed', async () => {
