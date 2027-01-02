@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>React, Vue, Svelte and Angular · SweetAmp</title>
-<meta name="description" content="A SweetAmp video component to copy for React, Vue, Svelte and Angular, also with Next.js, Nuxt and SvelteKit.">
+<meta name="description" content="SweetAmp in a plain HTML page, and a video component to copy for React, Vue, Svelte and Angular, also with Next.js, Nuxt and SvelteKit.">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/src/site.css">
 </head>
@@ -14,18 +14,13 @@
   <div class="head">
     <h1>Frameworks</h1>
     <p>
-    Install <code>sweetamp</code>, copy the component, use it. There is no other
+    A component to copy for each one, or a plain HTML page. There is no other
     package to add.
     </p>
   </div>
 
-  <p>
-    Each one does the same: it creates the player when the component appears,
-    starts over when <code>src</code> changes, and closes it when the component
-    goes, so nothing keeps playing on the next page.
-  </p>
-
   <ul class="toc" aria-label="On this page">
+    <li><a href="#html">Plain HTML</a></li>
     <li><a href="#react">React</a></li>
     <li><a href="#vue">Vue</a></li>
     <li><a href="#svelte">Svelte</a></li>
@@ -34,6 +29,39 @@
     <li><a href="#manifest">Captions, a second video and the rest</a></li>
     <li><a href="#events">Events</a></li>
   </ul>
+
+  <h2 id="html">Plain HTML</h2>
+  <figure class="code copyable">
+    <figcaption><span>index.html</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;My talk&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="player"&gt;&lt;/div&gt;
+
+  &lt;script src="https://cdn.jsdelivr.net/npm/sweetamp@0.4.0"&gt;&lt;/script&gt;
+  &lt;script&gt;
+    SweetAmp.create('#player', { src: 'talk.mp4' });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+  </figure>
+  <p class="after">
+    Put <code>talk.mp4</code> next to it and open it: nothing to install or
+    build. HLS needs <a href="https://github.com/Yurujai/sweetamp/blob/main/packages/sweetamp/README.md#hls">one more tag</a>.
+  </p>
+
+  <h2 id="components">In a framework</h2>
+  <p>
+    Run <code>npm install sweetamp</code> and copy the component. They all do the
+    same: create the player when the component appears, start over when
+    <code>src</code> changes, and close it when the component goes, so nothing
+    keeps playing on the next page.
+  </p>
 
   <h2 id="react">React</h2>
   <figure class="code copyable">

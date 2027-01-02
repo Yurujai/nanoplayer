@@ -29,6 +29,7 @@ if (set !== -1) {
     ['README.md', /(npm\/sweetamp@)[\w.-]+/g],
     ['packages/sweetamp/README.md', /(npm\/sweetamp@)[\w.-]+/g],
     ['demo/index.html', /(npm\/sweetamp@)[\w.-]+/g],
+    ['demo/frameworks/index.html', /(npm\/sweetamp@)[\w.-]+/g],
   ]) writeFileSync(join(root, file), read(file).replace(version, `$1${next}`));
   console.log(`Set to ${next}`);
   process.exit();
