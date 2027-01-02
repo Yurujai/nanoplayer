@@ -10,8 +10,9 @@ export const CSS = `
   display:none!important;
 }
 
-.sa{
-  /* --- theming API: override these variables --- */
+/* --- theming API: override these variables ---
+   Without weight, so a site's own .sa{…} wins wherever it loads. */
+:where(.sa){
   --sa-color-accent:#6aa9ff;
   --sa-color-bg:#000;
   --sa-color-control:#fff;
@@ -35,7 +36,8 @@ export const CSS = `
   --sa-z-bar:3;
   --sa-z-poster:4;
   --sa-z-alert:5;
-
+}
+.sa{
   position:relative;
   container-type:inline-size;
   background:var(--sa-color-bg);

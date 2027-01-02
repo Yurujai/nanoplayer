@@ -56,7 +56,7 @@ export interface PlayerOptions {
   /** Delay between retries while a live stream is not broadcasting yet. */
   liveRetry?: RetryPolicy;
   /**
-   * UI language. Defaults to the container document's `lang`, then `es`.
+   * UI language. Defaults to the container document's `lang`, then English.
    * Resolved here, not in the controls, so plugins do not each work it out.
    */
   lang?: string;

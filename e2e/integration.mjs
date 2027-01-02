@@ -31,13 +31,21 @@ const AMD = `
 
 const PAGES = {
   '/csp': {
-    csp: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; img-src 'self' data:",
+    // The policy of the documentation, which also blocks a script with code inside.
+    csp: "default-src 'self'; media-src 'self' blob:; worker-src 'self' blob:",
     html: `<link rel="stylesheet" href="/sweetamp.css">
 <div id="p"></div>
 <script src="/sweetamp.min.js"></script>
-<script>
-  window.__p = SweetAmp.create('#p', { manifest: ${MANIFEST}, controls: { injectStyles: false } });
-</script>`,
+<script src="/my-player.js"></script>`,
+  },
+  '/my-player.js': {
+    type: 'text/javascript',
+    html: `window.__p = SweetAmp.create('#p', { manifest: ${MANIFEST}, controls: { injectStyles: false } });`,
+  },
+  '/theme': {
+    html: `<style>.sa { --sa-color-accent: rgb(1, 2, 3); }</style><div id="p"></div>
+<script src="/sweetamp.min.js"></script>
+<script>SweetAmp.create('#p', { manifest: ${MANIFEST} });</script>`,
   },
   '/amd-iife': {
     html: `<div id="p"></div><script>${AMD}</script>
@@ -55,6 +63,7 @@ const DIST = new URL('../packages/sweetamp/dist/', import.meta.url);
 const server = await serve(5203, (path) => {
   if (path.startsWith('/sweetamp.')) return new URL(path.slice(1), DIST);
   const p = PAGES[path];
+  if (p?.type) return { html: p.html, headers: { 'content-type': p.type } };
   return p && {
     html: `<!doctype html><html lang="en"><meta charset="utf-8"><body>${p.html}</body></html>`,
     headers: p.csp ? { 'content-security-policy': p.csp } : {},
@@ -91,6 +100,15 @@ console.log('\nWith a strict CSP (style-src \'self\', no unsafe-inline)');
 
   const inline = await page.evaluate(() => !!document.getElementById('sweetamp-styles'));
   check(!inline, 'no inline <style> was injected');
+  await page.close();
+}
+
+console.log('\nWith colours of the site, before the player adds its styles');
+{
+  const page = await browser.newPage();
+  await page.goto('http://127.0.0.1:5203/theme', { waitUntil: 'load' });
+  const accent = await page.evaluate(() => getComputedStyle(document.querySelector('#p')).getPropertyValue('--sa-color-accent').trim());
+  check(accent === 'rgb(1, 2, 3)', 'a plain .sa rule wins', accent);
   await page.close();
 }
 
