@@ -64,9 +64,11 @@ await page.waitForSelector('.sa video');
 await page.waitForSelector('.sa-transcript__cue');
 await audit('home page, playing with the transcript open');
 
-for (const path of ['live/', 'playlist/', 'bench/', 'manifest/', 'frameworks/', 'analytics/']) {
+for (const path of ['live/', 'playlist/', 'bench/', 'manifest/', 'frameworks/', 'analytics/', 'api/', 'guides/', 'help/']) {
   await page.goto(new URL(path, BASE_URL).href, { waitUntil: 'load' });
-  const ready = { 'bench/': '#stage', 'frameworks/': '[data-copy]' }[path] ?? '#player .sa__poster-play';
+  const ready = {
+    'bench/': '#stage', 'frameworks/': '[data-copy]', 'api/': '#events', 'guides/': '[data-copy]', 'help/': '#codes',
+  }[path] ?? '#player .sa__poster-play';
   await page.waitForSelector(ready);
   await audit(path);
 }

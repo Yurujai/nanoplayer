@@ -11,11 +11,10 @@ npm install sweetamp
 ```
 
 ```ts
-import { createPlayer } from 'sweetamp/core';
+import { create } from 'sweetamp/core';
 import { attachControls } from 'sweetamp/ui';
 
-const player = createPlayer({ container, manifest: '/api/video/123', lang: 'es' });
-await player.attach();
+const player = create('#player', { manifest: '/api/video/123', lang: 'es' });
 attachControls(player);
 ```
 
@@ -295,17 +294,24 @@ new language is covered without touching the test. It fails if:
 brings its own table**:
 
 ```ts
-plugins.register({ id: 'mine', load: () => ({
-  activate(ctx) {
-    ctx.whenUi((ui) => ui.addBarControl({
-      id: 'mine', icon: ICON, label: () => ctx.t('mine.label'), onActivate,
-    }));
-  },
-}) });
-
-// When loaded, the plugin adds its strings to the shared catalogue:
+// Its strings go to the shared catalogue.
 strings.register('en', { 'mine.label': 'Mine' });
+
+plugins.register({
+  id: 'mine',
+  // Without this it waits for `plugins: { mine: true }` in create().
+  activateWhen: () => true,
+  load: () => ({
+    activate(ctx) {
+      ctx.whenUi((ui) => ui.addBarControl({
+        id: 'mine', icon: ICON, label: () => ctx.t('mine.label'), onActivate,
+      }));
+    },
+  }),
+});
 ```
+
+A complete one: [writing a plugin](https://sweetamp.com/guides/#plugin).
 
 Integrators can override them with `strings` without touching the plugin.
 

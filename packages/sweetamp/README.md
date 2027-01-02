@@ -131,19 +131,34 @@ without `'unsafe-inline'` blocks it **silently**: the player has no styles and
 there is no error to look at. That is the normal case on sites with
 strict security rules.
 
-The way out is to serve the stylesheet as one more resource:
+The way out is to serve the stylesheet as one more resource, and your own code
+as a file too, since the same policies block a `<script>` with code inside:
 
 ```html
 <link rel="stylesheet" href="/path/sweetamp.css">
 <div id="player"></div>
 <script src="/path/sweetamp.min.js"></script>
-<script>
-  SweetAmp.create('#player', {
-    manifest: '/api/video/123',
-    controls: { injectStyles: false },
-  });
-</script>
+<script src="/path/my-player.js"></script>
 ```
+
+```js
+// my-player.js
+SweetAmp.create('#player', {
+  manifest: '/api/video/123',
+  controls: { injectStyles: false },
+});
+```
+
+With everything on your own server, this is the whole policy. The last line is
+only for HLS, which hls.js feeds to the video as `blob:`:
+
+```text
+default-src 'self';
+media-src 'self' blob:; worker-src 'self' blob:
+```
+
+If the videos, captions or manifests are on another server, add it to
+`media-src` and `connect-src`; H5P activities, to `frame-src`.
 
 Through npm, import the stylesheet like this:
 
@@ -189,7 +204,7 @@ more tag, from any CDN or your own server, before the player.
 | | HLS |
 |---|---|
 | Chrome, Firefox, Edge | **With hls.js** on the page (`window.Hls`) |
-| Safari and iOS | **Yes**, natively, with or without hls.js |
+| Safari and iOS | **Yes**, with or without hls.js. With it on the page, hls.js plays, except on iPhones before iOS 17.1 |
 | MP4 everywhere | Yes, nothing extra |
 
 - **Why not inside.** It is far heavier than the whole player, and MP4-only
@@ -199,8 +214,8 @@ more tag, from any CDN or your own server, before the player.
   hash holds.
 - **`defer` and `async` work.** The engine is chosen when playback starts, not
   when the player is created, so hls.js only has to be there by then.
-- **Without it,** nothing breaks: Safari and iOS play HLS natively, and so do
-  browsers that learn to.
+- **Without it,** Safari and iOS play HLS by themselves, and so do browsers that
+  learn to. The others say that they cannot play the video.
 
 Checked in CI on the built file in Chrome and Firefox (`e2e/script-tag.mjs`): the page's
 hls.js plays the stream, and the file contains none of it.

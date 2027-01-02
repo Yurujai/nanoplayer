@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>API reference · SweetAmp</title>
+<meta name="description" content="Every option, method, property and event of the SweetAmp player, and the browsers it works in.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/src/site.css">
+</head>
+<body>
+<!-- header -->
+<main>
+  <div class="head">
+    <h1>API reference</h1>
+    <p>
+    Every option, method, property and event of the player.
+    </p>
+  </div>
+
+  <ul class="toc" aria-label="On this page">
+    <li><a href="#create">create()</a></li>
+    <li><a href="#methods">Methods</a></li>
+    <li><a href="#properties">Properties</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#plugins">Plugins</a></li>
+    <li><a href="#playlist">Playlists</a></li>
+    <li><a href="#registry">Several players</a></li>
+    <li><a href="#browsers">Browsers</a></li>
+  </ul>
+
+  <h2 id="create">create(target, options)</h2>
+  <p>Makes a player with its controls inside <code>target</code>, an element or a selector, and returns it. Nothing is downloaded until someone presses play.</p>
+  <pre tabindex="0"><code>import { create } from 'sweetamp';          // with the script tag: SweetAmp.create
+
+const player = create('#player', { src: '/talk.mp4', poster: '/talk.jpg' });</code></pre>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>src</code></td><td></td><td>Address of one MP4, WebM, HLS or audio file. Either this or <code>manifest</code>.</td></tr>
+      <tr><td><code>manifest</code></td><td></td><td>What to play, as an object or the address of a JSON file: <a href="../manifest/">every field</a>.</td></tr>
+      <tr><td><code>poster</code></td><td>the manifest's</td><td>The image before playback, known without fetching the manifest.</td></tr>
+      <tr><td><code>controls</code></td><td><code>true</code></td><td><code>false</code> leaves the controls out; an object <a href="#controls">configures them</a>.</td></tr>
+      <tr><td><code>plugins</code></td><td><code>{}</code></td><td>By name: <code>false</code> turns one off, <code>true</code> or its settings turn it on. <a href="#plugins">Plugins</a>.</td></tr>
+      <tr><td><code>autoplay</code></td><td><code>false</code></td><td><code>true</code> tries with sound, <code>'muted'</code> starts muted, <code>'any'</code> tries with sound and then muted. The video downloads at once.</td></tr>
+      <tr><td><code>loop</code></td><td><code>false</code></td><td>Starts over at the end, without the intro.</td></tr>
+      <tr><td><code>muted</code></td><td><code>false</code></td><td>Starts without sound.</td></tr>
+      <tr><td><code>volume</code></td><td><code>1</code></td><td>0 to 1. iPhones ignore it: there only the buttons of the phone change it.</td></tr>
+      <tr><td><code>lang</code></td><td>the page's</td><td>Language of the controls. English and Spanish are built in.</td></tr>
+      <tr><td><code>strings</code></td><td></td><td>Your own texts by language, to <a href="https://github.com/Yurujai/sweetamp/blob/main/packages/ui/README.md#languages">add one or change a word</a>.</td></tr>
+      <tr><td><code>registry</code></td><td>the page's</td><td>The group of players that pause each other. <code>false</code> leaves this one out. <a href="../guides/#many">Many players</a>.</td></tr>
+      <tr><td><code>manifestResolver</code></td><td><code>fetch</code></td><td><code>(address) =&gt; Promise&lt;object&gt;</code>, to fetch the manifest your way: with credentials, or many at once.</td></tr>
+      <tr><td><code>engines</code></td><td>hls.js, then the browser</td><td>What can play each format, by preference.</td></tr>
+      <tr><td><code>syncProfile</code></td><td>by browser</td><td>How two videos are kept together. Nothing to change here normally.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="ref" id="controls">controls</h3>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>aspectRatio</code></td><td>none</td><td>A fixed shape, such as <code>'16:9'</code>, with the videos fitted inside. Without it, as tall as the video.</td></tr>
+      <tr><td><code>timeDisplay</code></td><td><code>'elapsed'</code></td><td><code>'remaining'</code> counts down to the end.</td></tr>
+      <tr><td><code>hideAfterMs</code></td><td><code>2500</code></td><td>Idle time before the bar hides; <code>0</code> keeps it visible.</td></tr>
+      <tr><td><code>pipCorner</code></td><td><code>'bottom-right'</code></td><td>Corner where the small video starts: <code>'bottom-left'</code>, <code>'top-right'</code> or <code>'top-left'</code>.</td></tr>
+      <tr><td><code>poster</code></td><td><code>true</code></td><td>The image and the big play button before there is video.</td></tr>
+      <tr><td><code>label</code></td><td>“Video player”</td><td>Name of the player for screen readers.</td></tr>
+      <tr><td><code>injectStyles</code></td><td><code>true</code></td><td><code>false</code> when the page loads <code>sweetamp.css</code> by itself.</td></tr>
+      <tr><td><code>lang</code>, <code>strings</code></td><td>the player's</td><td>Only to differ from the player.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="methods">Methods</h2>
+  <pre tabindex="0"><code>playButton.onclick = () =&gt; player.play();
+chapterTwo.onclick = () =&gt; player.seek(95);</code></pre>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Method</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>play()</code></td><td>Plays, loading what is missing. A promise: it is rejected if the browser or the video refuses.</td></tr>
+      <tr><td><code>pause()</code></td><td>Pauses.</td></tr>
+      <tr><td><code>seek(seconds)</code></td><td>Goes to a second. Before playback, it is where it will start.</td></tr>
+      <tr><td><code>setVolume(0…1)</code>, <code>setMuted(boolean)</code></td><td>Sound.</td></tr>
+      <tr><td><code>setPlaybackRate(rate)</code></td><td>Speed: <code>1.5</code> is one and a half times.</td></tr>
+      <tr><td><code>setQuality(id)</code></td><td>One of <code>qualities</code>, or <code>'auto'</code>.</td></tr>
+      <tr><td><code>setAudioTrack(id)</code></td><td>One of <code>audioTracks</code>.</td></tr>
+      <tr><td><code>skipIntro()</code></td><td>Goes to the content. Does nothing outside the intro.</td></tr>
+      <tr><td><code>seekToLive()</code></td><td>Live only: back to what is happening now.</td></tr>
+      <tr><td><code>retryStream(id)</code></td><td>Asks again for a video that could not be loaded.</td></tr>
+      <tr><td><code>on(event, listener)</code></td><td>Listens to an <a href="#events">event</a>. Returns the function that stops listening.</td></tr>
+      <tr><td><code>destroy()</code></td><td>Stops, releases everything and takes the controls away. The player cannot be used again.</td></tr>
+    </tbody>
+  </table></div>
+  <p>To load in steps, before play or to free memory:</p>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Method</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>resolve()</code></td><td>Fetches and checks the manifest. A promise of the manifest.</td></tr>
+      <tr><td><code>attach()</code></td><td>Loads the video, without playing.</td></tr>
+      <tr><td><code>detach()</code></td><td>Unloads the video and keeps the position. <code>play()</code> loads it again.</td></tr>
+      <tr><td><code>toMediaTime(seconds)</code>, <code>toVisibleTime(seconds)</code></td><td>Between the player's time and the file's, which differ when the manifest trims the video.</td></tr>
+      <tr><td><code>setUi(slots)</code></td><td>For <a href="https://github.com/Yurujai/sweetamp/blob/main/packages/ui/README.md">controls of your own</a>: where plugins add theirs.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="properties">Properties</h2>
+  <p>All of them are read only: the methods change them.</p>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Property</th><th>Type</th><th>What it says</th></tr></thead>
+    <tbody>
+      <tr><td><code>currentTime</code>, <code>duration</code></td><td>seconds</td><td>Position and length. The length is 0 until it is known.</td></tr>
+      <tr><td><code>paused</code></td><td>boolean</td><td>Waiting for data is not paused.</td></tr>
+      <tr><td><code>volume</code>, <code>muted</code>, <code>playbackRate</code></td><td>number, boolean, number</td><td></td></tr>
+      <tr><td><code>state</code></td><td>string</td><td><code>'idle'</code> (nothing asked for), <code>'resolving'</code>, <code>'resolved'</code> (manifest known), <code>'attaching'</code>, <code>'attached'</code> (video loaded), <code>'active'</code> (playing) or <code>'destroyed'</code>.</td></tr>
+      <tr><td><code>phase</code></td><td>string</td><td><code>'intro'</code>, <code>'main'</code> or <code>'outro'</code>.</td></tr>
+      <tr><td><code>canSkip</code></td><td>boolean</td><td>Whether it is in the intro.</td></tr>
+      <tr><td><code>manifest</code></td><td>object or <code>null</code></td><td>Once fetched and checked.</td></tr>
+      <tr><td><code>qualities</code></td><td><code>{ id, height, bitrate, label }[]</code></td><td>What can be chosen; empty if nothing can.</td></tr>
+      <tr><td><code>quality</code>, <code>playingQuality</code></td><td>id or <code>null</code></td><td>The one chosen, or <code>'auto'</code>, and the one on screen.</td></tr>
+      <tr><td><code>autoQuality</code></td><td>boolean</td><td>Whether the quality can choose itself: HLS with hls.js.</td></tr>
+      <tr><td><code>audioTracks</code>, <code>audioTrack</code></td><td><code>{ id, label, lang, describes }[]</code>, id</td><td>Other languages and audio description, and the one playing.</td></tr>
+      <tr><td><code>unavailableStreams</code></td><td>Map of id to error</td><td>Videos the others go on without.</td></tr>
+      <tr><td><code>poster</code>, <code>liveWaitingImage</code></td><td>URL</td><td></td></tr>
+      <tr><td><code>audioOnly</code></td><td>boolean</td><td>There is no picture.</td></tr>
+      <tr><td><code>trim</code></td><td><code>{ start, end }</code> or <code>null</code></td><td>In the file's time.</td></tr>
+      <tr><td><code>resumeAt</code></td><td>seconds</td><td>Where it will start when it loads.</td></tr>
+      <tr><td><code>container</code>, <code>lang</code></td><td>element, string</td><td></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="ref">Live</h3>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Property</th><th>Type</th><th>What it says</th></tr></thead>
+    <tbody>
+      <tr><td><code>liveStatus</code>, <code>liveStatusOf(id)</code></td><td>string</td><td><code>'waiting'</code> (not started), <code>'live'</code>, <code>'interrupted'</code> or <code>'unknown'</code>; of the whole, or of one video.</td></tr>
+      <tr><td><code>behindLive</code></td><td>seconds</td><td>How far behind the present.</td></tr>
+      <tr><td><code>atLiveEdge</code></td><td>boolean</td><td>Whether it is showing the present.</td></tr>
+      <tr><td><code>liveEdge</code>, <code>dvrWindow</code></td><td>seconds</td><td>The latest position, and how far back it can go.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Plugins and interfaces also use <code>bus</code> (<code>once</code>, <code>off</code> and <code>onAny</code>, which hears every event), <code>t</code> (translates a text), <code>ui</code> and <code>master</code> (what plays the video with the sound).</p>
+
+  <h2 id="events">Events</h2>
+  <pre tabindex="0"><code>player.on('ended', () =&gt; showNextLesson());
+player.on('time', ({ current, duration }) =&gt; setProgress(current / duration));
+
+const stop = player.on('play', ({ at }) =&gt; console.log('from', at));
+stop();                                            // no longer listens
+player.bus.onAny((event, data) =&gt; console.log(event, data));</code></pre>
+
+  <h3 class="ref">Playback</h3>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Event</th><th>Data</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td><code>play</code>, <code>pause</code>, <code>ended</code></td><td><code>{ at }</code></td><td>Started, paused, reached the end.</td></tr>
+      <tr><td><code>time</code></td><td><code>{ current, duration }</code></td><td>Several times a second while it plays.</td></tr>
+      <tr><td><code>seek:start</code></td><td><code>{ from, to }</code></td><td>The position is changing.</td></tr>
+      <tr><td><code>seek:end</code></td><td><code>{ at }</code></td><td>It changed.</td></tr>
+      <tr><td><code>volumechange</code></td><td><code>{ volume, muted }</code></td><td></td></tr>
+      <tr><td><code>ratechange</code></td><td><code>{ rate }</code></td><td>Speed.</td></tr>
+      <tr><td><code>quality:change</code></td><td><code>{ qualities, selected, playing }</code></td><td>What can be chosen, what was chosen or what is on screen.</td></tr>
+      <tr><td><code>audio:tracks</code></td><td><code>{ tracks, active }</code></td><td>The same for the sound.</td></tr>
+      <tr><td><code>layout:change</code></td><td><code>{ layout }</code></td><td>How two videos are arranged.</td></tr>
+      <tr><td><code>stall:start</code></td><td><code>{ stream }</code></td><td>Waiting for data.</td></tr>
+      <tr><td><code>stall:end</code></td><td><code>{ stream, durationMs }</code></td><td>It arrived.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="ref">When something fails</h3>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Event</th><th>Data</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td><code>error</code></td><td><code>{ error }</code></td><td>Nothing can be played. <a href="../help/#codes">What each code means</a>.</td></tr>
+      <tr><td><code>stream:unavailable</code></td><td><code>{ stream, error }</code></td><td>One of several videos failed and the rest go on.</td></tr>
+      <tr><td><code>stream:available</code></td><td><code>{ stream }</code></td><td>It is back.</td></tr>
+      <tr><td><code>chain:unavailable</code></td><td><code>{ phase, error }</code></td><td>The intro or the outro failed and was left out.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="ref">Live</h3>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Event</th><th>Data</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td><code>live:status</code></td><td><code>{ stream, status, retryInMs? }</code></td><td>Waiting, live or interrupted, and when it will be tried again.</td></tr>
+      <tr><td><code>sync:unavailable</code></td><td><code>{ reason }</code></td><td>Two live videos that cannot be kept together: they lack <code>EXT-X-PROGRAM-DATE-TIME</code>.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="ref">Loading</h3>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Event</th><th>Data</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td><code>manifest:resolve:start</code></td><td><code>{}</code></td><td>Asking for the manifest.</td></tr>
+      <tr><td><code>manifest:resolve:ok</code></td><td><code>{ manifest }</code></td><td></td></tr>
+      <tr><td><code>manifest:resolve:fail</code></td><td><code>{ error }</code></td><td></td></tr>
+      <tr><td><code>engine:attach:start</code></td><td><code>{}</code></td><td>Loading the video.</td></tr>
+      <tr><td><code>engine:attach:ok</code></td><td><code>{ engine, resumeAt }</code></td><td>Loaded.</td></tr>
+      <tr><td><code>engine:attach:fail</code></td><td><code>{ error }</code></td><td></td></tr>
+      <tr><td><code>engine:detach</code></td><td><code>{ at }</code></td><td>Unloaded; the position is kept.</td></tr>
+      <tr><td><code>state:change</code></td><td><code>{ from, to }</code></td><td>Between the values of <code>state</code>.</td></tr>
+      <tr><td><code>ui:ready</code></td><td><code>{}</code></td><td>The controls are there.</td></tr>
+      <tr><td><code>destroy</code></td><td><code>{}</code></td><td>The last one.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="ref">Intro, outro and two videos</h3>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Event</th><th>Data</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td><code>chain:phase</code></td><td><code>{ from, to, skipped }</code></td><td>Between the values of <code>phase</code>.</td></tr>
+      <tr><td><code>chain:time</code></td><td><code>{ phase, current, duration }</code></td><td>Progress of the intro or the outro.</td></tr>
+      <tr><td><code>sync:drift</code></td><td><code>{ stream, drift, action }</code></td><td>How far apart two videos are, many times a second.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="plugins">Plugins</h2>
+  <p>They come included and most switch on by themselves, from what the manifest has. Under <code>plugins</code>, <code>false</code> turns one off:</p>
+  <pre tabindex="0"><code>create('#player', {
+  manifest: '/talk.json',
+  plugins: { cast: false, analytics: { endpoint: '/collect' } },
+});</code></pre>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Name</th><th>Switches on</th><th>Settings</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-captions/README.md"><code>captions</code></a></td><td>With subtitles or descriptions</td><td>None</td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-transcript/README.md"><code>transcript</code></a></td><td>With subtitles</td><td>None</td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-chapters/README.md"><code>chapters</code></a></td><td>With chapters</td><td>None</td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-thumbnails/README.md"><code>thumbnails</code></a></td><td>With <code>thumbnails</code></td><td>None</td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-sign-language/README.md"><code>sign-language</code></a></td><td>With an interpreter</td><td>None</td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-h5p/README.md"><code>h5p</code></a></td><td>With H5P activities</td><td>None</td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-quality/README.md"><code>quality</code></a></td><td>Always</td><td>None</td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-audio-tracks/README.md"><code>audio-tracks</code></a></td><td>Always</td><td>None</td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-pip/README.md"><code>pip</code></a></td><td>Always, except audio only</td><td>None</td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-cast/README.md"><code>cast</code></a></td><td>Always</td><td>None</td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-media-session/README.md"><code>media-session</code></a></td><td>Always</td><td>None</td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-resume/README.md"><code>resume</code></a></td><td>Always, except live</td><td><code>store</code>, to <a href="https://github.com/Yurujai/sweetamp/blob/main/packages/core/README.md#resuming">keep the position in your server</a></td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-time-links/README.md"><code>time-links</code></a></td><td>Always, except live</td><td>None</td></tr>
+      <tr><td><a href="../analytics/#options"><code>analytics</code></a></td><td>Only with settings</td><td><code>endpoint</code> or <code>send</code>, and <a href="../analytics/#options">more</a></td></tr>
+      <tr><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-xapi/README.md"><code>xapi</code></a></td><td>Only with settings</td><td><code>endpoint</code> or <code>send</code>, <code>auth</code>, <code>actor</code> and <a href="https://github.com/Yurujai/sweetamp/blob/main/packages/core/README.md#progress-to-the-lms-xapi">more</a></td></tr>
+    </tbody>
+  </table></div>
+  <p>To add one of yours: <a href="../guides/#plugin">writing a plugin</a>.</p>
+
+  <h2 id="playlist">createPlaylist(target, options)</h2>
+  <pre tabindex="0"><code>import { createPlaylist } from 'sweetamp';   // with the script tag: SweetAmp.createPlaylist
+
+const list = createPlaylist('#player', {
+  items: ['/one.json', { manifest: '/two.json', title: 'Second part' }],
+});</code></pre>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>items</code></td><td></td><td>Manifests, or <code>{ manifest, title }</code> to name one before it is loaded.</td></tr>
+      <tr><td><code>start</code></td><td><code>0</code></td><td>Which one to open with.</td></tr>
+      <tr><td><code>autoAdvance</code></td><td><code>true</code></td><td>Goes on to the next at the end.</td></tr>
+      <tr><td><code>loop</code></td><td><code>false</code></td><td>After the last, the first.</td></tr>
+      <tr><td>the rest</td><td></td><td>Any option of <code>create()</code>, for every video.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>In the list</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>next()</code>, <code>previous()</code>, <code>go(index)</code></td><td>Change video.</td></tr>
+      <tr><td><code>onChange(listener)</code></td><td>Calls with the index each time it changes. Returns the function that stops.</td></tr>
+      <tr><td><code>player</code></td><td>The player of the current video. A new one each time.</td></tr>
+      <tr><td><code>index</code>, <code>length</code>, <code>hasNext</code>, <code>hasPrevious</code></td><td>Where it is.</td></tr>
+      <tr><td><code>destroy()</code></td><td>Takes the list and its player away.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="registry">Several players</h2>
+  <p>Those on one page share a <code>registry</code>, and starting one pauses the others. To set its limits, give them one of yours: <a href="../guides/#many">many players on a page</a>.</p>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Option of <code>new PlayerRegistry()</code></th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>exclusive</code></td><td><code>true</code></td><td>Starting one pauses the others.</td></tr>
+      <tr><td><code>maxAttached</code></td><td>no limit</td><td>How many keep their video loaded. Over it, the one unused for longest is unloaded, keeping its position.</td></tr>
+      <tr><td><code>resolveWhenVisible</code></td><td><code>false</code></td><td>Fetches the manifest as the player comes into view.</td></tr>
+      <tr><td><code>rootMargin</code></td><td><code>'200px'</code></td><td>How far before it comes into view.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>In the registry</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>pauseAll()</code>, <code>detachAll()</code></td><td>Pauses them, or unloads their videos.</td></tr>
+      <tr><td><code>players()</code>, <code>size</code>, <code>attachedCount</code></td><td>Those there are, and how many have their video loaded.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="browsers">Browsers</h2>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th></th><th>From version</th></tr></thead>
+    <tbody>
+      <tr><td>Chrome, Edge and others based on Chromium</td><td>105</td></tr>
+      <tr><td>Firefox</td><td>121</td></tr>
+      <tr><td>Safari, on Mac, iPhone and iPad</td><td>16</td></tr>
+    </tbody>
+  </table></div>
+  <p>That is what the code needs. What is tested on every change is the current version of each.</p>
+  <p>With the script tag, HLS also needs <a href="https://github.com/Yurujai/sweetamp/blob/main/packages/sweetamp/README.md#hls">hls.js</a> in Firefox and in older versions of Chrome and Edge.</p>
+</main>
+<!-- footer -->
+</body>
+</html>

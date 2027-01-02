@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guides · SweetAmp</title>
+<meta name="description" content="SweetAmp in Moodle and WordPress, with many players on a page, on your own server, coming from video.js, and how to write a plugin.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/src/site.css">
+</head>
+<body>
+<!-- header -->
+<main>
+  <div class="head">
+    <h1>Guides</h1>
+    <p>
+    Moodle, WordPress, catalogues, your own server, and plugins of yours.
+    </p>
+  </div>
+
+  <ul class="toc" aria-label="On this page">
+    <li><a href="#links">Links</a></li>
+    <li><a href="#moodle">Moodle</a></li>
+    <li><a href="#wordpress">WordPress</a></li>
+    <li><a href="#many">Many players</a></li>
+    <li><a href="#own-server">Your own server</a></li>
+    <li><a href="#videojs">From video.js</a></li>
+    <li><a href="#plugin">Writing a plugin</a></li>
+  </ul>
+
+  <h2 id="links">Links that become players</h2>
+  <p>For any site where others write the pages: they put a link to the video, and this turns it into a player. It goes once, at the end of every page.</p>
+  <figure class="code copyable">
+    <figcaption><span>At the end of the page</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>&lt;script src="https://cdn.jsdelivr.net/npm/sweetamp@0.6.1"&gt;&lt;/script&gt;
+&lt;script&gt;
+  for (const link of document.querySelectorAll('a.sweetamp, .sweetamp a')) {
+    const box = document.createElement('div');
+    link.replaceWith(box);
+    const isManifest = new URL(link.href).pathname.endsWith('.json');
+    SweetAmp.create(box, isManifest ? { manifest: link.href } : { src: link.href });
+  }
+&lt;/script&gt;</code></pre>
+  </figure>
+  <p class="after"><code>&lt;a class="sweetamp" href="/talk.mp4"&gt;My talk&lt;/a&gt;</code> is then a player. Where the code does not run, as in an e-mail, it is still a link to the video. A link to a <code>.json</code> is taken as a <a href="../manifest/">manifest</a>, for captions, a second video and the rest; the addresses inside it count from the page, so write them from <code>/</code> or whole.</p>
+
+  <h2 id="moodle">Moodle</h2>
+  <p>Without installing a plugin, and with an administrator for the first step:</p>
+  <ol>
+    <li>In <strong>Site administration → Appearance → Additional HTML</strong>, paste <a href="#links">the code above</a> in <strong>Before BODY is closed</strong>.</li>
+    <li>In a page, a label or a lesson, open the HTML view of the editor and write the link with these two classes:</li>
+  </ol>
+  <figure class="code copyable">
+    <figcaption><span>In the editor</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>&lt;a class="sweetamp nomediaplugin" href="https://www.example.org/talk.mp4"&gt;My talk&lt;/a&gt;</code></pre>
+  </figure>
+  <p class="after"><code>nomediaplugin</code> keeps Moodle from putting its own player first. In the Moodle app it stays a link.</p>
+  <p>Moodle loads its code with RequireJS, and the file above is the one that works with it. To load it from a module of yours, use <a href="https://github.com/Yurujai/sweetamp/blob/main/packages/sweetamp/README.md#files"><code>sweetamp.umd.js</code></a>. To report progress there is <a href="../analytics/">xAPI</a>.</p>
+
+  <h2 id="wordpress">WordPress</h2>
+  <p>A file in <code>wp-content/plugins/</code>, switched on in <strong>Plugins</strong>:</p>
+  <figure class="code copyable">
+    <figcaption><span>sweetamp.php</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>&lt;?php
+/* Plugin Name: SweetAmp */
+
+add_action( 'wp_enqueue_scripts', function () {
+  wp_enqueue_script( 'sweetamp', 'https://cdn.jsdelivr.net/npm/sweetamp@0.6.1', array(), null, true );
+  wp_add_inline_script( 'sweetamp', &lt;&lt;&lt;'JS'
+    for (const link of document.querySelectorAll('a.sweetamp, .sweetamp a')) {
+      const box = document.createElement('div');
+      link.replaceWith(box);
+      const isManifest = new URL(link.href).pathname.endsWith('.json');
+      SweetAmp.create(box, isManifest ? { manifest: link.href } : { src: link.href });
+    }
+JS
+  );
+} );</code></pre>
+  </figure>
+  <p class="after">Then, in the editor: a paragraph with a link to the video, and <code>sweetamp</code> in <strong>Advanced → Additional CSS class(es)</strong>.</p>
+  <p>Videos and <code>.vtt</code> captions can go in the media library. It does not take <code>.json</code>: a manifest goes in the theme, or in any other folder of the server.</p>
+
+  <h2 id="many">Many players on a page</h2>
+  <p>Nothing to do for a few: none downloads anything until its play is pressed, and starting one pauses the others. For a catalogue or a feed, with a manifest each:</p>
+  <figure class="code copyable">
+    <figcaption><span>catalogue.js</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>import { create, createBatchResolver, PlayerRegistry } from 'sweetamp';
+
+// Each manifest as its player comes into view, and at most four videos loaded.
+const registry = new PlayerRegistry({ resolveWhenVisible: true, maxAttached: 4 });
+
+// One request for all those asked at once.
+const manifestResolver = createBatchResolver(async (ids) =&gt; {
+  const res = await fetch('/api/videos?ids=' + ids.join(','));
+  return res.json();                           // { "12": { …manifest }, "15": { …manifest } }
+});
+
+for (const box of document.querySelectorAll('[data-video]')) {
+  create(box, { manifest: box.dataset.video, poster: box.dataset.poster, registry, manifestResolver });
+}</code></pre>
+  </figure>
+  <p class="after">With <code>&lt;div data-video="12" data-poster="/12.jpg"&gt;&lt;/div&gt;</code> for each one. Browsers only hold so many loaded videos: over four, the one unused for longest lets go of its own and keeps its position.</p>
+
+  <h2 id="own-server">Everything on your own server</h2>
+  <p>SweetAmp asks nothing of anyone: no accounts, no fonts, no statistics. With npm it is already in your build. Without it, copy these files and change the address in the tag:</p>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>File</th><th>For</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://cdn.jsdelivr.net/npm/sweetamp@0.6.1/dist/sweetamp.min.js"><code>sweetamp.min.js</code></a></td><td>Everything</td></tr>
+      <tr><td><a href="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"><code>hls.min.js</code></a></td><td>HLS only, in its own tag before the other</td></tr>
+      <tr><td><a href="https://cdn.jsdelivr.net/npm/sweetamp@0.6.1/dist/sweetamp.css"><code>sweetamp.css</code></a></td><td>Only with a <a href="../help/#csp">strict security policy</a></td></tr>
+    </tbody>
+  </table></div>
+  <p>To update, copy them again: the <a href="https://github.com/Yurujai/sweetamp/blob/main/CHANGELOG.md">changelog</a> says what changes. What the server has to send with the videos is in <a href="../help/#server">when something fails</a>.</p>
+
+  <h2 id="videojs">Coming from video.js</h2>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>video.js</th><th>SweetAmp</th></tr></thead>
+    <tbody>
+      <tr><td><code>&lt;video class="video-js" data-setup&gt;</code></td><td><code>&lt;div id="player"&gt;&lt;/div&gt;</code></td></tr>
+      <tr><td><code>videojs('player', { sources })</code></td><td><code>create('#player', { src })</code></td></tr>
+      <tr><td><code>&lt;track&gt;</code></td><td><code>textTracks</code>, in the <a href="../manifest/#text-tracks">manifest</a></td></tr>
+      <tr><td><code>fluid: true</code></td><td>Always. <code>controls: { aspectRatio: '16:9' }</code> for a fixed shape</td></tr>
+      <tr><td><code>controls</code>, <code>autoplay</code>, <code>muted</code>, <code>loop</code>, <code>poster</code></td><td>The same</td></tr>
+      <tr><td><code>preload</code></td><td>Nothing is downloaded until play; <code>player.attach()</code> loads it</td></tr>
+      <tr><td><code>player.currentTime()</code></td><td><code>player.currentTime</code></td></tr>
+      <tr><td><code>player.currentTime(30)</code></td><td><code>player.seek(30)</code></td></tr>
+      <tr><td><code>player.volume(0.5)</code>, <code>player.muted(true)</code></td><td><code>player.setVolume(0.5)</code>, <code>player.setMuted(true)</code></td></tr>
+      <tr><td><code>player.playbackRate(1.5)</code></td><td><code>player.setPlaybackRate(1.5)</code></td></tr>
+      <tr><td><code>player.on('timeupdate')</code></td><td><code>player.on('time', ({ current }) =&gt; …)</code></td></tr>
+      <tr><td><code>player.on('volumechange')</code>, <code>'ratechange'</code>, <code>'ended'</code>, <code>'error'</code></td><td>The same</td></tr>
+      <tr><td><code>player.on('seeked')</code>, <code>'waiting'</code></td><td><code>'seek:end'</code>, <code>'stall:start'</code></td></tr>
+      <tr><td><code>player.src(…)</code></td><td><code>player.destroy()</code> and <code>create()</code> again, or a <a href="../api/#playlist">playlist</a></td></tr>
+      <tr><td><code>player.dispose()</code></td><td><code>player.destroy()</code></td></tr>
+      <tr><td><code>videojs.registerPlugin()</code></td><td><a href="#plugin">Writing a plugin</a></td></tr>
+      <tr><td>Themes in CSS</td><td><a href="https://github.com/Yurujai/sweetamp/blob/main/packages/ui/README.md#theming">CSS variables</a></td></tr>
+    </tbody>
+  </table></div>
+  <p>Not in SweetAmp: advertising, DRM, DASH and the YouTube and Vimeo players.</p>
+
+  <h2 id="plugin">Writing a plugin</h2>
+  <p>This one adds a button to report a problem at the moment being watched:</p>
+  <figure class="code copyable">
+    <figcaption><span>report.js</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>import { icon, plugins, strings } from 'sweetamp';     // with the script tag: const { … } = SweetAmp
+
+strings.register('en', { 'report.label': 'Report a problem' });
+strings.register('es', { 'report.label': 'Informar de un problema' });
+
+const FLAG = icon.svg(icon.solid('M6 4h13l-3 4 3 4H8v8H6z'));
+
+plugins.register({
+  id: 'report',
+  activateWhen: (manifest) =&gt; !manifest?.live,
+  load: () =&gt; {
+    let remove = () =&gt; {};
+    return {
+      activate({ player, config, t, whenUi }) {
+        whenUi((ui) =&gt; {
+          remove = ui.addBarControl({
+            id: 'report',
+            icon: FLAG,
+            label: t('report.label'),
+            onActivate: () =&gt; {
+              const at = Math.round(player.currentTime);
+              location.href = `${config.url ?? '/report'}?video=${encodeURIComponent(player.manifest.id)}&amp;at=${at}`;
+            },
+          });
+        });
+      },
+      deactivate: () =&gt; remove(),
+    };
+  },
+});</code></pre>
+  </figure>
+  <p class="after">Import it before creating the player. Its settings come from <code>create('#player', { src, plugins: { report: { url: '/help' } } })</code>, and <code>report: false</code> turns it off.</p>
+  <ul>
+    <li><strong>When it is on.</strong> <code>activateWhen</code> decides from the manifest. Without it, the plugin waits for its name in <code>plugins</code>.</li>
+    <li><strong>The button is not yours to draw.</strong> You say what it is and the player makes it, so it works with the keyboard and screen readers, and moves to the menu when it does not fit.</li>
+    <li><strong>Clean up.</strong> <code>player.on()</code> needs nothing; what you add to the page goes in <code>deactivate</code>.</li>
+    <li><strong>Heavy code</strong> can wait: <code>load</code> may be <code>() =&gt; import('./report-impl.js')</code>, if that file exports <code>activate</code>.</li>
+  </ul>
+  <p>Besides the bar, it can add to the interface:</p>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>In <code>ui</code></th><th>What it adds</th></tr></thead>
+    <tbody>
+      <tr><td><code>addBarControl()</code></td><td>A button in the bar</td></tr>
+      <tr><td><code>addSettingsPanel()</code></td><td>An entry in the settings menu: a choice, a group of them or an action</td></tr>
+      <tr><td><code>addTimelineMarkers()</code></td><td>Named parts on the progress bar</td></tr>
+      <tr><td><code>addTimelinePreview()</code></td><td>Pictures over the progress bar</td></tr>
+      <tr><td><code>addOverlay()</code></td><td>A layer over the video</td></tr>
+      <tr><td><code>addPanel()</code></td><td>A region under the player, with its button</td></tr>
+    </tbody>
+  </table></div>
+  <p>The <a href="https://github.com/Yurujai/sweetamp/blob/main/packages/core/src/slots.ts">types</a> say what each one takes, and the plugins that come included are the best examples: <a href="https://github.com/Yurujai/sweetamp/blob/main/packages/plugin-chapters/src/index.ts">chapters</a> is the shortest.</p>
+</main>
+<!-- footer -->
+<script type="module" src="/src/copy.ts"></script>
+</body>
+</html>

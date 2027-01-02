@@ -4,7 +4,10 @@ const SITE = 'https://sweetamp.com/';
 
 const TABS = {
   Demos: [['video/', 'Every option'], ['live/', 'Live'], ['playlist/', 'Playlist']],
-  Reference: [['manifest/', 'Manifest'], ['frameworks/', 'Frameworks'], ['analytics/', 'Analytics and xAPI']],
+  Reference: [
+    ['manifest/', 'Manifest'], ['api/', 'API'], ['frameworks/', 'Frameworks'], ['guides/', 'Guides'],
+    ['analytics/', 'Analytics and xAPI'], ['help/', 'When something fails'],
+  ],
 } as const;
 
 /**

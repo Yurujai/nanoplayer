@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>When something fails · SweetAmp</title>
+<meta name="description" content="What each SweetAmp error means, and what to look at: autoplay, captions, HLS, CORS, security policies and servers.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/src/site.css">
+</head>
+<body>
+<!-- header -->
+<main>
+  <div class="head">
+    <h1>When something fails</h1>
+    <p>
+    What each error means, and what to look at.
+    </p>
+  </div>
+
+  <ul class="toc" aria-label="On this page">
+    <li><a href="#find">Find out</a></li>
+    <li><a href="#codes">Error codes</a></li>
+    <li><a href="#autoplay">Autoplay</a></li>
+    <li><a href="#captions">Captions</a></li>
+    <li><a href="#seek">Seeking</a></li>
+    <li><a href="#hls">HLS</a></li>
+    <li><a href="#server">Server and CORS</a></li>
+    <li><a href="#csp">Security policy</a></li>
+    <li><a href="#colours">Colours</a></li>
+    <li><a href="#plugin">Plugins</a></li>
+  </ul>
+
+  <h2 id="find">Find out what happened</h2>
+  <p>The player tells the viewer something short, and the page the details:</p>
+  <pre tabindex="0"><code>player.on('error', ({ error }) =&gt; console.error(error.code, error.message));</code></pre>
+  <p>When only one of several videos fails the rest go on, and it is not an <code>error</code> but <code>stream:unavailable</code>. If there is no error and something is missing, the browser console says why: look there for “CORS”, “Content Security Policy” or a 404.</p>
+
+  <h2 id="codes">What each code means</h2>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>Code</th><th>What happened</th><th>What to look at</th></tr></thead>
+    <tbody>
+      <tr><td><code>manifest/fetch</code></td><td>The manifest did not arrive.</td><td>Its address, and <a href="#cors">CORS</a> if it is on another server.</td></tr>
+      <tr><td><code>manifest/invalid</code></td><td>It arrived with something wrong.</td><td><code>error.message</code> names the field. <a href="../manifest/">Every field</a>.</td></tr>
+      <tr><td><code>engine/failed</code></td><td>The video did not load.</td><td>Its address, which counts from the page even when it is inside a manifest, and its <a href="#server">type</a>; for HLS in Firefox, <a href="#hls">hls.js</a>.</td></tr>
+      <tr><td><code>engine/unsupported</code></td><td>Nothing here can play that format.</td><td>The <code>type</code> of the source, and <a href="#hls">hls.js</a>.</td></tr>
+      <tr><td><code>media/network</code></td><td>The connection was lost.</td><td><code>error.retryable</code> is true, and the viewer has a “Try again” button.</td></tr>
+      <tr><td><code>media/decode</code></td><td>The video is damaged or in a format the browser does not have.</td><td>Whether it plays in another browser. H.264 with AAC plays in all. Also <a href="#csp">the security policy</a>.</td></tr>
+      <tr><td><code>media/blocked</code></td><td>The browser wants the viewer to press play.</td><td><a href="#autoplay">Autoplay</a>. It is not a failure.</td></tr>
+      <tr><td><code>internal</code></td><td>A mistake in the code: the player was already removed, for example.</td><td><code>error.message</code>.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="autoplay">It does not start by itself</h2>
+  <p>Browsers only let a video with sound start after the viewer has used the page. Start it muted, or try with sound first:</p>
+  <pre tabindex="0"><code>create('#player', { src: '/talk.mp4', autoplay: 'muted' });
+create('#player', { src: '/talk.mp4', autoplay: 'any' });      // with sound and, if refused, muted</code></pre>
+  <p>Inside an <code>iframe</code>, it also needs <code>allow="autoplay; fullscreen; picture-in-picture"</code>, which full screen needs too.</p>
+
+  <h2 id="captions">The captions do not appear</h2>
+  <ul>
+    <li><strong>On another server.</strong> Chrome and Firefox refuse captions that are not on the same domain as the page, even with CORS. Serve the <code>.vtt</code> from your own.</li>
+    <li><strong>Not WebVTT.</strong> The file starts with the line <code>WEBVTT</code>, and its times use a point, <code>00:01.500</code>. An <code>.srt</code> has to be converted.</li>
+    <li><strong>They are off.</strong> They start on with <code>"default": true</code>, and the viewer turns them on with the button.</li>
+  </ul>
+
+  <h2 id="seek">It always goes back to where it was</h2>
+  <p>The server does not send pieces of the file, so Chrome cannot move to a part it has not downloaded. It has to answer <code>206 Partial Content</code> to a request with <code>Range</code>. Most servers do; a file sent by a script of yours often does not. To see it:</p>
+  <pre tabindex="0"><code>curl -sI -H 'Range: bytes=0-99' https://www.example.org/talk.mp4</code></pre>
+
+  <h2 id="hls">HLS does not play</h2>
+  <ul>
+    <li><strong>With the script tag,</strong> Firefox and older versions of Chrome need <a href="https://github.com/Yurujai/sweetamp/blob/main/packages/sweetamp/README.md#hls">hls.js</a> in a tag of its own. With npm it comes included.</li>
+    <li><strong>With the parts,</strong> importing <code>sweetamp/hls</code> does nothing by itself: pass it <a href="https://github.com/Yurujai/sweetamp/blob/main/packages/engine-hls/README.md">in <code>engines</code></a>.</li>
+    <li><strong>In a manifest,</strong> the type is <code>application/vnd.apple.mpegurl</code>.</li>
+    <li><strong>On another server,</strong> it needs <a href="#cors">CORS</a> for the playlists and for every piece.</li>
+    <li><strong>Two live videos that drift apart</strong> need <code>EXT-X-PROGRAM-DATE-TIME</code> in both playlists.</li>
+  </ul>
+
+  <h2 id="server">What the server has to send</h2>
+  <div class="table-wrap"><table class="ref">
+    <thead><tr><th>File</th><th>Content-Type</th></tr></thead>
+    <tbody>
+      <tr><td><code>.mp4</code></td><td><code>video/mp4</code>. Firefox refuses it as text</td></tr>
+      <tr><td><code>.webm</code></td><td><code>video/webm</code></td></tr>
+      <tr><td><code>.m3u8</code></td><td><code>application/vnd.apple.mpegurl</code></td></tr>
+      <tr><td><code>.ts</code>, <code>.m4s</code></td><td><code>video/mp2t</code>, <code>video/iso.segment</code></td></tr>
+      <tr><td><code>.vtt</code></td><td><code>text/vtt</code></td></tr>
+      <tr><td><code>.json</code></td><td><code>application/json</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="ref" id="cors">From another domain (CORS)</h3>
+  <p>An MP4 plays from anywhere. Manifests, HLS, the transcript and thumbnails need the other server to allow your page:</p>
+  <pre tabindex="0"><code>Access-Control-Allow-Origin: https://www.example.org</code></pre>
+
+  <h2 id="csp">With a strict security policy (CSP)</h2>
+  <p>Without <code>'unsafe-inline'</code> the player loses its styles, and the code of a <code>&lt;script&gt;</code> in the page does not run. Use files for both:</p>
+  <pre tabindex="0"><code>&lt;link rel="stylesheet" href="/sweetamp.css"&gt;
+&lt;div id="player"&gt;&lt;/div&gt;
+&lt;script src="/sweetamp.min.js"&gt;&lt;/script&gt;
+&lt;script src="/my-player.js"&gt;&lt;/script&gt;</code></pre>
+  <pre tabindex="0"><code>// my-player.js
+SweetAmp.create('#player', { src: '/talk.mp4', controls: { injectStyles: false } });</code></pre>
+  <p>This policy is enough with everything on your server. <code>blob:</code> is for HLS: without it hls.js cannot give the video to the browser.</p>
+  <pre tabindex="0"><code>Content-Security-Policy: default-src 'self'; media-src 'self' blob:; worker-src 'self' blob:</code></pre>
+  <p>What is on another server goes in <code>media-src</code> (videos), <code>connect-src</code> (manifests, HLS, analytics), <code>img-src</code> (posters) or <code>frame-src</code> (H5P).</p>
+
+  <h2 id="colours">My colours do nothing</h2>
+  <p>Up to 0.6, the styles of the player win over <code>.sa { … }</code>. Write <code>.sa.sa { … }</code>, which works in every version:</p>
+  <pre tabindex="0"><code>.sa.sa { --sa-color-accent: #c8102e; }</code></pre>
+
+  <h2 id="plugin">A plugin does not appear</h2>
+  <ul>
+    <li><strong>It needs something.</strong> Chapters appear with chapters, and quality with more than one to choose. <a href="../api/#plugins">When each one switches on</a>.</li>
+    <li><strong>Casting</strong> only shows its button when there is a device on the network, and not in Firefox.</li>
+    <li><strong>With <code>createPlayer()</code></strong> plugins are not switched on. Use <code>create()</code>.</li>
+    <li><strong>One of yours</strong> needs <code>activateWhen</code>, or its name in <code>plugins</code>: <a href="../guides/#plugin">writing a plugin</a>.</li>
+  </ul>
+
+  <h2 id="ask">Something else</h2>
+  <p><a href="https://github.com/Yurujai/sweetamp/issues/new/choose">Open an issue</a> with the browser, the manifest and what <code>error.message</code> says. What browsers do differently is written down in <a href="https://github.com/Yurujai/sweetamp/blob/main/docs/browser-quirks.md">browser quirks</a>.</p>
+</main>
+<!-- footer -->
+</body>
+</html>

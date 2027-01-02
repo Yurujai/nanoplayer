@@ -20,8 +20,8 @@ h1,main>h2,main>section>h2{font-family:var(--display)}
 h2{font-size:1.45rem;font-weight:650;letter-spacing:-.02em;margin:clamp(2.2rem,6vw,3.6rem) 0 1rem}
 h3{font-size:1rem;margin:0 0 .2rem}
 p{margin:0 0 .9rem;max-width:66ch}
-main>ul:not([class]){padding-left:1.2rem;margin:0 0 1rem}
-main>ul:not([class]) li{margin:.4rem 0;max-width:72ch}
+main>:is(ul,ol):not([class]){padding-left:1.2rem;margin:0 0 1rem}
+main>:is(ul,ol):not([class]) li{margin:.4rem 0;max-width:72ch}
 a{color:var(--accent)}
 a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{
   outline:3px solid var(--accent);outline-offset:3px}

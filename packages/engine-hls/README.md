@@ -1,23 +1,25 @@
 # sweetamp/hls
 
 HLS engine on top of [hls.js](https://github.com/video-dev/hls.js). It is the
-second `MediaEngine` implementation, and proof the abstraction holds: you
-register it and that is all, without touching the core.
+second `MediaEngine` implementation, and proof the abstraction holds: you pass
+it in `engines` and that is all, without touching the core.
 
 ```bash
 npm install sweetamp
 ```
 
 ```ts
-import { createPlayer, nativeEngineFactory } from 'sweetamp/core';
+import { create, nativeEngineFactory } from 'sweetamp/core';
 import { enginesWithHls } from 'sweetamp/hls';
 
-createPlayer({
-  container,
+create('#player', {
   manifest: '/api/video/123',
   engines: enginesWithHls(nativeEngineFactory),
 });
 ```
+
+Importing it is not enough: unlike a plugin, an engine is only used by the
+players that get it. `sweetamp`'s own `create()` already passes it.
 
 ## hls.js is loaded lazily
 
@@ -52,8 +54,7 @@ That is what the `<script>` file does. It never mentions the package, so no
 | With MSE or ManagedMediaSource | `probably` | **hls.js** |
 | Without MSE (older iOS) | `no` | native |
 
-The whole decision lives in `canPlay`. Registering this engine first is
-enough; there are no conditionals scattered through the code.
+The whole decision lives in `canPlay`. Passing this engine first is enough; there are no conditionals scattered through the code.
 
 **It never decides from `canPlayType`.** Spike S2 measured that it returns
 `"maybe"` for the HLS MIME type in all five browsers tested, including desktop

@@ -21,10 +21,10 @@ It is **JSON**, with no format of its own. It can be passed in two ways:
 
 ```js
 // An object, if the page already has the data
-createPlayer({ container, manifest: { id: 'x', streams: [...] } });
+create('#player', { manifest: { id: 'x', streams: [...] } });
 
 // A URL, fetched and parsed as JSON
-createPlayer({ container, manifest: '/api/video/123' });
+create('#player', { manifest: '/api/video/123' });
 ```
 
 JSON because any backend emits it effortlessly. A format of its own would mean
@@ -90,6 +90,7 @@ Identical, changing the sources' MIME type:
 
 ```json
 {
+  "id": "my-talk",
   "streams": [
     {
       "id": "camera", "role": "presenter", "audio": true,
@@ -101,7 +102,7 @@ Identical, changing the sources' MIME type:
 }
 ```
 
-With `sweetamp/hls` registered, that type makes hls.js win where
+With `sweetamp`, or `sweetamp/hls` passed in `engines`, that type makes hls.js win where
 there is MediaSource and the native engine where there is not. **Nothing else
 in the manifest changes.**
 
@@ -320,7 +321,7 @@ create('#player', {
   plugins: {
     analytics: {
       endpoint: 'https://stats.example.org/collect',        // POSTs a JSON array
-      // send: (events) => events.forEach((e) => gtag('event', e.type, e)),
+      // send: (events) => events.forEach((e) => gtag('event', e.type.replaceAll(':', '_'), e)),
       context: { course: 'PHY-101' },                        // added to every event
       // events: ['play', 'pause', 'ended'] or 'all'; sample: 0.1
     },
@@ -594,6 +595,9 @@ A trim on a live stream is rejected: it makes no sense.
 
 ## Playback options
 
+All of them, with methods, properties and events, are in the
+[API reference](https://sweetamp.com/api/). About playing:
+
 ```js
 create('#player', { manifest, autoplay: 'muted', loop: true });
 ```
@@ -619,7 +623,7 @@ player is created. Sound that starts on its own needs a way to stop it (WCAG
 | `id` | `string` | **Required** |
 | `streams` | `Stream[]` | **Required**, at least one |
 | `title` | `string` | |
-| `poster` | `string` | Can also be passed to `createPlayer` to have it without resolving |
+| `poster` | `string` | Can also be passed to `create()` to have it without resolving |
 | `duration` | `number` | Seconds |
 | `intro` | `Bumper` | Can be skipped. Not allowed live |
 | `outro` | `Bumper` | Cannot be skipped. Not allowed live |
@@ -657,6 +661,12 @@ player is created. Sound that starts on its own needs a way to stop it (WCAG
 ---
 
 ## Errors: a code for the UI, a message for whoever debugs
+
+```js
+player.on('error', ({ error }) => console.error(error.code, error.message));
+```
+
+What to look at for each one: [when something fails](https://sweetamp.com/help/).
 
 `PlayerError` always carries both, and they serve different audiences:
 

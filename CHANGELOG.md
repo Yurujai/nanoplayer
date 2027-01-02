@@ -3,6 +3,15 @@
 Until 1.0, a minor version (0.2.0) may change
 the API and a patch (0.1.1) never does.
 
+## Unreleased
+
+- **Colours:** `.sa { --sa-color-accent: … }` in the site's own CSS now works, as
+  the documentation said. A rule like that in your pages, without effect until
+  now, starts to apply.
+- **Documentation:** an [API reference](https://sweetamp.com/api/),
+  [guides](https://sweetamp.com/guides/) for Moodle, WordPress and others, and
+  [what to look at when something fails](https://sweetamp.com/help/).
+
 ## 0.6.1
 
 - **Live:** a stream that drops is retried until it comes back, and playback goes

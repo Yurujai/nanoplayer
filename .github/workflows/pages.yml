@@ -8,6 +8,9 @@ name: Publish the site and the spikes
 #   /playlist/               playlist demo (three videos in a row)
 #   /bench/                  core test bench
 #   /manifest/               manifest reference, with a complete example
+#   /api/                    API reference
+#   /guides/                 Moodle, WordPress and other guides
+#   /help/                   what to look at when something fails
 #   /analytics/              how analytics and xAPI send data
 #   /demo/                   redirects from the old addresses
 #   /spikes/s1-dual-sync/    dual-stream sync spike

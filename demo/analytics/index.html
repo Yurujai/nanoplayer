@@ -155,7 +155,7 @@ create('#player', {
   <h3 class="ref">Google Analytics 4</h3>
 <pre><code>analytics: {
   send: (events) => events.forEach((e) =>
-    gtag('event', e.type.replace(':', '_'), { video_id: e.video, position: e.position, ...e.data })),
+    gtag('event', e.type.replaceAll(':', '_'), { video_id: e.video, position: e.position, ...e.data })),
 }</code></pre>
   <h3 class="ref">Matomo</h3>
 <pre><code>analytics: {

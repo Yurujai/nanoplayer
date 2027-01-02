@@ -85,6 +85,8 @@ example that plays.
 | Safari on iPhone | Tested by hand. iOS only allows full screen for one of the two videos |
 | Edge and other Chromium browsers | Same engine as Chrome |
 
+The code needs Chrome or Edge 105, Firefox 121 or Safari 16, or later.
+
 What each browser does differently, and how the player deals with it, is in
 [browser quirks](docs/browser-quirks.md).
 
@@ -95,6 +97,9 @@ What each browser does differently, and how the player deals with it, is in
 | [Installing it](packages/sweetamp/README.md) | npm, `<script>`, Moodle and other AMD loaders, strict CSP, HLS, playlists |
 | [React, Vue, Svelte and Angular](https://sweetamp.com/frameworks/) | A component to copy, also for Next.js, Nuxt and SvelteKit |
 | [The manifest](packages/core/README.md#the-manifest) | Captions, chapters, live, audio only and the rest, with examples |
+| [API reference](https://sweetamp.com/api/) | Options, methods, properties and events |
+| [Guides](https://sweetamp.com/guides/) | Moodle, WordPress, many players on a page, coming from video.js, writing a plugin |
+| [When something fails](https://sweetamp.com/help/) | What each error means: autoplay, captions, HLS, CORS, security policies |
 | [Controls](packages/ui/README.md) | Options, keyboard, theming, languages and iframes |
 | [Analytics and xAPI](https://sweetamp.com/analytics/) | What is sent, when, and how to receive it |
 | [Demos](https://sweetamp.com/video/) | Every option, [live](https://sweetamp.com/live/) and a [playlist](https://sweetamp.com/playlist/) |
