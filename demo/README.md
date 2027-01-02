@@ -1,6 +1,6 @@
 # Demo
 
-The project's public website. Seven pages served by the same Vite, published at
+The project's public website. Eight pages served by the same Vite, published at
 the root of GitHub Pages:
 
 | | |
@@ -11,6 +11,7 @@ the root of GitHub Pages:
 | [`playlist/`](playlist/index.html) | **Playlist demo.** Three items in a row: one video, two in sync with chapters, and two with intro and outro |
 | [`bench/`](bench/index.html) | **Test bench** for the core, with the raw lifecycle |
 | [`manifest/`](manifest/index.html) | **Manifest reference.** Every field, and a complete example that plays |
+| [`frameworks/`](frameworks/index.html) | **Frameworks.** A component to copy for React, Vue, Svelte and Angular |
 | [`analytics/`](analytics/index.html) | **Analytics and xAPI.** How viewing data is sent and what, with a live log |
 
 The manifest reference shows [`public/manifest/example.json`](public/manifest/example.json)

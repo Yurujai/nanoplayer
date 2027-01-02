@@ -46,6 +46,30 @@ a manifest the address names the video, and the saved position would be lost.
 create('#player', { manifest: '/api/video/123' });
 ```
 
+## React, Vue, Svelte and Angular
+
+Create the player when the component appears and destroy it when it goes. In
+React:
+
+```jsx
+import { useEffect, useRef } from 'react';
+import { create } from 'sweetamp';
+
+export function Video({ src, poster }) {
+  const box = useRef(null);
+
+  useEffect(() => {
+    const player = create(box.current, { src, poster });
+    return () => player.destroy();
+  }, [src, poster]);
+
+  return <div ref={box} />;
+}
+```
+
+The others, and Next.js, Nuxt and SvelteKit:
+[sweetamp.com/frameworks](https://sweetamp.com/frameworks/).
+
 ## The manifest decides
 
 Everything comes included, and each plugin switches on from what the

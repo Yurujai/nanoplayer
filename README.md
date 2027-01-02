@@ -93,6 +93,7 @@ What each browser does differently, and how the player deals with it, is in
 | | |
 |---|---|
 | [Installing it](packages/sweetamp/README.md) | npm, `<script>`, Moodle and other AMD loaders, strict CSP, HLS, playlists |
+| [React, Vue, Svelte and Angular](https://sweetamp.com/frameworks/) | A component to copy, also for Next.js, Nuxt and SvelteKit |
 | [The manifest](packages/core/README.md#the-manifest) | Captions, chapters, live, audio only and the rest, with examples |
 | [Controls](packages/ui/README.md) | Options, keyboard, theming, languages and iframes |
 | [Analytics and xAPI](https://sweetamp.com/analytics/) | What is sent, when, and how to receive it |

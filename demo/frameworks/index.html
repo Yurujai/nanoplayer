@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>React, Vue, Svelte and Angular · SweetAmp</title>
+<meta name="description" content="A SweetAmp video component to copy for React, Vue, Svelte and Angular, also with Next.js, Nuxt and SvelteKit.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/src/site.css">
+</head>
+<body>
+<!-- header -->
+<main>
+  <div class="head">
+    <h1>Frameworks</h1>
+    <p>
+    Install <code>sweetamp</code>, copy the component, use it. There is no other
+    package to add.
+    </p>
+  </div>
+
+  <p>
+    Each one does the same: it creates the player when the component appears,
+    starts over when <code>src</code> changes, and closes it when the component
+    goes, so nothing keeps playing on the next page.
+  </p>
+
+  <ul class="toc" aria-label="On this page">
+    <li><a href="#react">React</a></li>
+    <li><a href="#vue">Vue</a></li>
+    <li><a href="#svelte">Svelte</a></li>
+    <li><a href="#angular">Angular</a></li>
+    <li><a href="#server">Next.js, Nuxt and SvelteKit</a></li>
+    <li><a href="#manifest">Captions, a second video and the rest</a></li>
+    <li><a href="#events">Events</a></li>
+  </ul>
+
+  <h2 id="react">React</h2>
+  <figure class="code copyable">
+    <figcaption><span>Video.jsx</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>'use client'; // only Next.js needs this line
+
+import { useEffect, useRef } from 'react';
+import { create } from 'sweetamp';
+
+export function Video({ src, poster }) {
+  const box = useRef(null);
+
+  useEffect(() =&gt; {
+    const player = create(box.current, { src, poster });
+    return () =&gt; player.destroy();
+  }, [src, poster]);
+
+  return &lt;div ref={box} /&gt;;
+}</code></pre>
+  </figure>
+  <p class="after">
+    <code>&lt;Video src="/talk.mp4" poster="/talk.jpg" /&gt;</code>. In TypeScript,
+    write <code>useRef&lt;HTMLDivElement&gt;(null)</code> and
+    <code>box.current!</code>.
+  </p>
+
+  <h2 id="vue">Vue</h2>
+  <figure class="code copyable">
+    <figcaption><span>Video.vue</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>&lt;script setup&gt;
+import { useTemplateRef, watchEffect } from 'vue';
+import { create } from 'sweetamp';
+
+const props = defineProps({ src: String, poster: String });
+const box = useTemplateRef('box');
+
+watchEffect((onCleanup) =&gt; {
+  const player = create(box.value, { src: props.src, poster: props.poster });
+  onCleanup(() =&gt; player.destroy());
+}, { flush: 'post' });
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div ref="box"&gt;&lt;/div&gt;
+&lt;/template&gt;</code></pre>
+  </figure>
+  <p class="after">
+    <code>&lt;Video src="/talk.mp4" poster="/talk.jpg" /&gt;</code>, with Vue 3.5 or
+    later. To keep the player, use a plain variable or <code>shallowRef</code>: inside a <code>ref</code> it
+    stops working.
+  </p>
+
+  <h2 id="svelte">Svelte</h2>
+  <figure class="code copyable">
+    <figcaption><span>Video.svelte</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>&lt;script&gt;
+  import { create } from 'sweetamp';
+
+  let { src, poster } = $props();
+  let box = $state();
+
+  $effect(() =&gt; {
+    const player = create(box, { src, poster });
+    return () =&gt; player.destroy();
+  });
+&lt;/script&gt;
+
+&lt;div bind:this={box}&gt;&lt;/div&gt;</code></pre>
+  </figure>
+  <p class="after"><code>&lt;Video src="/talk.mp4" poster="/talk.jpg" /&gt;</code>, with Svelte 5.</p>
+
+  <h2 id="angular">Angular</h2>
+  <figure class="code copyable">
+    <figcaption><span>video.ts</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>import { afterRenderEffect, Component, ElementRef, input, viewChild } from '@angular/core';
+import { create } from 'sweetamp';
+
+@Component({ selector: 'app-video', template: '&lt;div #box&gt;&lt;/div&gt;' })
+export class Video {
+  readonly src = input.required&lt;string&gt;();
+  readonly poster = input('');
+  private readonly box = viewChild.required&lt;ElementRef&lt;HTMLElement&gt;&gt;('box');
+
+  constructor() {
+    afterRenderEffect((onCleanup) =&gt; {
+      const player = create(this.box().nativeElement, { src: this.src(), poster: this.poster() });
+      onCleanup(() =&gt; player.destroy());
+    });
+  }
+}</code></pre>
+  </figure>
+  <p class="after"><code>&lt;app-video src="/talk.mp4" poster="/talk.jpg" /&gt;</code>, with Angular 20 or later.</p>
+
+  <h2 id="server">Next.js, Nuxt and SvelteKit</h2>
+  <p>
+    The same components work. SweetAmp can be loaded on the server, and the
+    player itself is only created in the browser. In Next.js, keep the
+    <code>'use client'</code> line at the top of the React one.
+  </p>
+
+  <h2 id="manifest">Captions, a second video and the rest</h2>
+  <p>
+    Pass a <a href="../manifest/">manifest</a> in place of <code>src</code>, by its
+    address or as an object. In React, an object written inside the component is
+    a new one each time it draws, and the player would start over: keep it
+    outside, or in <code>useMemo</code>.
+  </p>
+  <figure class="code copyable">
+    <figcaption><span>Talk.jsx</span><button type="button" data-copy>Copy</button></figcaption>
+    <pre tabindex="0"><code>'use client'; // only Next.js needs this line
+
+import { useEffect, useRef } from 'react';
+import { create } from 'sweetamp';
+
+const TALK = {
+  id: 'my-talk',
+  streams: [
+    { id: 'camera', role: 'presenter', audio: true,
+      sources: [{ src: '/camera.mp4', type: 'video/mp4' }] },
+    { id: 'slides', role: 'presentation', audio: false,
+      sources: [{ src: '/slides.mp4', type: 'video/mp4' }] },
+  ],
+  textTracks: [{ src: '/en.vtt', lang: 'en', label: 'English' }],
+};
+
+export function Talk() {
+  const box = useRef(null);
+
+  useEffect(() =&gt; {
+    const player = create(box.current, { manifest: TALK });
+    return () =&gt; player.destroy();
+  }, []);
+
+  return &lt;div ref={box} /&gt;;
+}</code></pre>
+  </figure>
+
+  <h2 id="events">Events</h2>
+  <p>
+    Listen where the player is created. There is nothing to undo:
+    <code>destroy()</code> does it.
+  </p>
+  <pre tabindex="0"><code>const player = create(box.current, { src, poster });
+player.on('ended', () =&gt; showNextLesson());
+player.on('time', ({ current, duration }) =&gt; setProgress(current / duration));</code></pre>
+</main>
+<!-- footer -->
+<script type="module" src="/src/copy.ts"></script>
+</body>
+</html>

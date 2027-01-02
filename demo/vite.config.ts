@@ -57,6 +57,7 @@ export default defineConfig({
         bench: fileURLToPath(new URL('bench/index.html', import.meta.url)),
         playlist: fileURLToPath(new URL('playlist/index.html', import.meta.url)),
         manifest: fileURLToPath(new URL('manifest/index.html', import.meta.url)),
+        frameworks: fileURLToPath(new URL('frameworks/index.html', import.meta.url)),
         analytics: fileURLToPath(new URL('analytics/index.html', import.meta.url)),
       },
     },
